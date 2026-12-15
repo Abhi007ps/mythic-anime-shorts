@@ -1,0 +1,47 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #wipe-clip { position: absolute; inset: 0; clip-path: inset(0 100% 0 0); }
+    #scene-grade { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); }
+    #scene-camera { position: absolute; inset: 0; transform-origin: 70% 50%; }
+    #scene-bg { position: absolute; left: -12%; top: -12%; width: 124%; height: 124%; object-fit: cover; }
+    .sil {
+      position: absolute; bottom: 160px; object-fit: contain;
+      filter: brightness(0.08) contrast(1.5) drop-shadow(0 0 22px #f5a623);
+    }
+    #sil-k { right: 160px; width: 420px; height: 920px; }
+    #sil-r { right: 40px; width: 450px; height: 1120px; }
+    #wiper {
+      position: absolute; top: -10%; left: -240px; width: 220px; height: 120%;
+      background: linear-gradient(90deg, #07060b 0%, #1c172b 50%, #f5b82e 92%, #07060b 100%);
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.9); pointer-events: none; z-index: 50;
+    }
+  </style>
+  <div id="root" data-composition-id="beat07" data-width="1080" data-height="1920">
+    <div id="wipe-clip" data-layout-allow-overflow>
+      <div id="scene-grade" data-layout-allow-overflow>
+        <div id="scene-camera" data-layout-allow-overflow>
+          <img id="scene-bg" src="assets/bg-shadow-pillars.png" alt="Temple Shadow Pillars" data-layout-ignore />
+          <img id="sil-r" class="sil" src="assets/revati.png" alt="Revati Silhouette" data-layout-ignore />
+          <img id="sil-k" class="sil" src="assets/kakudmi.png" alt="Kakudmi Silhouette" data-layout-ignore />
+        </div>
+      </div>
+    </div>
+    <div id="wiper" data-layout-ignore></div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const dur = 2.50;
+      // OBJECT_PASS_WIPE (0.32s power4.inOut)
+      tl.fromTo("#wipe-clip", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.32, ease: "power4.inOut" }, 0);
+      tl.fromTo("#wiper", { x: 0, opacity: 1 }, { x: 1380, opacity: 1, duration: 0.32, ease: "power4.inOut" }, 0);
+      tl.set("#wiper", { opacity: 0 }, 0.33);
+      // Continuous Diagonal Drift
+      tl.fromTo("#scene-bg", { x: -24, y: -18, scale: 1.05 }, { x: 24, y: 18, scale: 1.12, duration: dur, ease: "none" }, 0);
+      tl.fromTo("#sil-k", { x: -12, y: 10 }, { x: 18, y: -12, duration: dur, ease: "power1.out" }, 0);
+      tl.fromTo("#sil-r", { x: -8, y: 8 }, { x: 14, y: -10, duration: dur, ease: "power1.out" }, 0);
+      window.__timelines["beat07"] = tl;
+    })();
+  </script>
+</template>

@@ -1,0 +1,30 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #b3-grade { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); }
+    #b3-camera { position: absolute; inset: 0; transform-origin: 50% 42%; }
+    #b3-bg { position: absolute; left: -15%; top: -15%; width: 130%; height: 130%; object-fit: cover; filter: blur(4px) brightness(0.65); }
+    #b3-eyes { position: absolute; left: -55%; top: -18%; width: 210%; height: 210%; object-fit: contain; filter: drop-shadow(0 0 36px rgba(255, 210, 74, 0.55)); }
+    #b3-vignette-frame { position: absolute; inset: 0; border: 28px solid #07060b; box-shadow: inset 0 0 120px rgba(0, 0, 0, 0.85); pointer-events: none; }
+  </style>
+  <div id="root" data-composition-id="beat03" data-width="1080" data-height="1920">
+    <div id="b3-grade" data-layout-allow-overflow>
+      <div id="b3-camera" data-layout-allow-overflow>
+        <img id="b3-bg" src="assets/bg-storm-conflict.png" alt="Dark reflection" data-layout-ignore />
+        <img id="b3-eyes" src="assets/buddha.png" alt="Buddha ECU eyes" data-layout-ignore />
+      </div>
+      <div id="b3-vignette-frame" data-layout-ignore></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      // ZOOM_THROUGH settle from 1.25 -> 1.0 + pull-back
+      tl.fromTo("#b3-grade", { opacity: 0 }, { opacity: 1, duration: 0.22, ease: "power2.out" }, 0)
+        .fromTo("#b3-camera", { scale: 1.28 }, { scale: 1.0, duration: 2.40, ease: "power2.out" }, 0)
+        .fromTo("#b3-bg", { x: -20, y: 15 }, { x: 20, y: -15, duration: 2.40, ease: "none" }, 0)
+        .fromTo("#b3-eyes", { y: 18 }, { y: -12, duration: 2.40, ease: "none" }, 0);
+      window.__timelines["beat03"] = tl;
+    })();
+  </script>
+</template>

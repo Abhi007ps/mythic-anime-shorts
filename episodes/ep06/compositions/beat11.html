@@ -1,0 +1,60 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #wipe-clip { position: absolute; inset: 0; clip-path: polygon(0 0, 0 0, 0 100%, 0 100%); }
+    #scene-grade { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); }
+    #scene-camera { position: absolute; inset: 0; transform-origin: 42% 40%; }
+    #scene-bg { position: absolute; left: -12%; top: -12%; width: 124%; height: 124%; object-fit: cover; filter: hue-rotate(-15deg) brightness(0.75); }
+    #kakudmi-ecu {
+      position: absolute; left: -40px; top: 18%; width: 112%; height: 125%;
+      object-fit: cover; object-position: 50% 14%;
+      filter: drop-shadow(0 0 36px rgba(255, 160, 40, 0.65));
+    }
+    #speedlines { position: absolute; inset: 0; pointer-events: none; opacity: 0; z-index: 30; }
+    #flash-overlay { position: absolute; inset: 0; pointer-events: none; opacity: 0; z-index: 40; }
+    #slash {
+      position: absolute; top: -20%; left: -30%; width: 160px; height: 140%;
+      background: linear-gradient(90deg, transparent 0%, #f5b82e 15%, #09080c 30%, #09080c 70%, #f5b82e 85%, transparent 100%);
+      transform: rotate(14deg); pointer-events: none; z-index: 50;
+    }
+  </style>
+  <script src="assets/vfx/vfx-kit.js"></script>
+  <div id="root" data-composition-id="beat11" data-width="1080" data-height="1920">
+    <div id="wipe-clip" data-layout-allow-overflow>
+      <div id="scene-grade" data-layout-allow-overflow>
+        <div id="scene-camera" data-layout-allow-overflow>
+          <img id="scene-bg" src="assets/bg-cosmic-portal.png" alt="Shock Backdrop" data-layout-ignore />
+          <img id="kakudmi-ecu" src="assets/kakudmi.png" alt="Kakudmi Shocked" data-layout-ignore />
+          <div id="speedlines" data-layout-ignore></div>
+          <div id="flash-overlay" data-layout-ignore></div>
+        </div>
+      </div>
+    </div>
+    <div id="slash" data-layout-ignore></div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const dur = 2.40;
+      tl.set("#flash-overlay", { opacity: 0 }, 0);
+      tl.set("#speedlines", { opacity: 0 }, 0);
+      // INK_SLASH_WIPE
+      tl.fromTo("#wipe-clip",
+        { clipPath: "polygon(0 0, 0 0, 0 100%, 0 100%)" },
+        { clipPath: "polygon(0 0, 125% 0, 110% 100%, 0 100%)", duration: 0.30, ease: "power4.inOut" }, 0
+      );
+      tl.fromTo("#slash", { x: -200, opacity: 1 }, { x: 1420, opacity: 0.9, duration: 0.30, ease: "power4.inOut" }, 0);
+      tl.set("#slash", { opacity: 0 }, 0.31);
+      // Continuous Push-In + 1-frame Shock Recoil Pose Snap at t=0.45s
+      tl.fromTo("#scene-bg", { scale: 1.04 }, { scale: 1.15, duration: dur, ease: "none" }, 0);
+      tl.fromTo("#kakudmi-ecu", { scale: 1.0 }, { scale: 1.08, duration: 0.44, ease: "power1.out" }, 0);
+      tl.set("#kakudmi-ecu", { scale: 1.16, y: 18 }, 0.45);
+      tl.to("#kakudmi-ecu", { scale: 1.22, y: 8, duration: dur - 0.45, ease: "power2.out" }, 0.46);
+      if (window.VFXKit) {
+        window.VFXKit.IMPACT_FLASH(tl, document.getElementById("scene-camera"), document.getElementById("flash-overlay"), 0.45, { seed: 611, amp: 13 });
+        window.VFXKit.SPEEDLINES(tl, document.getElementById("speedlines"), 0.45, { seed: 612, duration: 0.45 });
+      }
+      window.__timelines["beat11"] = tl;
+    })();
+  </script>
+</template>

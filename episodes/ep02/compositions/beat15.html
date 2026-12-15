@@ -1,0 +1,44 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #b15-grade { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); }
+    #b15-camera { position: absolute; inset: 0; }
+    #b15-bg { position: absolute; left: -12%; top: -14%; width: 124%; height: 128%; object-fit: cover; }
+    #b15-arch { position: absolute; left: -4%; top: -4%; width: 108%; height: 108%; pointer-events: none; }
+    #b15-mandala { position: absolute; left: 50%; top: 50%; width: 900px; height: 900px; margin-left: -450px; margin-top: -450px; pointer-events: none; opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="beat15" data-width="1080" data-height="1920">
+    <div id="b15-grade" data-layout-allow-overflow>
+      <div id="b15-camera" data-layout-allow-overflow>
+        <img id="b15-bg" src="assets/bg-khatu-temple.png" alt="Khatu Shyam Temple" data-layout-ignore />
+        <svg id="b15-arch" viewBox="0 0 1080 1920" preserveAspectRatio="none" data-layout-ignore>
+          <path d="M0,0 L1080,0 L1080,1920 L950,1920 L950,320 Q540,120 130,320 L130,1920 L0,1920 Z" fill="#1a1416" opacity="0.82" />
+        </svg>
+      </div>
+      <svg id="b15-mandala" viewBox="0 0 200 200" data-layout-ignore>
+        <circle cx="100" cy="100" r="88" fill="none" stroke="#ffd24a" stroke-width="3" stroke-dasharray="10 6" />
+        <circle cx="100" cy="100" r="68" fill="none" stroke="#ff9e2c" stroke-width="2" />
+      </svg>
+    </div>
+  </div>
+  <script src="assets/vfx/living-motion-kit.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const dur = 3.90;
+
+      // MANDALA_IRIS_REVEAL
+      tl.fromTo("#b15-grade", { clipPath: "circle(0% at 50% 50%)" }, { clipPath: "circle(85% at 50% 50%)", duration: 0.35, ease: "power3.out" }, 0);
+      tl.fromTo("#b15-mandala", { scale: 0.2, rotation: 0, opacity: 0.9 }, { scale: 2.2, rotation: -90, opacity: 0, duration: 0.38, ease: "power3.out" }, 0);
+
+      // Tilt Down
+      tl.fromTo("#b15-bg", { y: -55, scale: 1.06 }, { y: 40, scale: 1.12, duration: dur, ease: "none" }, 0);
+
+      if (window.LivingMotionKit) {
+        window.LivingMotionKit.applyDynamicLight(tl, document.getElementById("b15-camera"), dur, "divine-shimmer", { seed: 1515 });
+      }
+
+      window.__timelines["beat15"] = tl;
+    })();
+  </script>
+</template>

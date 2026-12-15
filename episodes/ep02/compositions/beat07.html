@@ -1,0 +1,47 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #b07-grade { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); }
+    #b07-camera { position: absolute; inset: 0; }
+    #b07-bg { position: absolute; left: -12%; top: -12%; width: 124%; height: 124%; object-fit: cover; }
+    #b07-hero-wrap { position: absolute; left: -8%; top: 8%; width: 84%; height: 92%; pointer-events: none; }
+    #b07-hero { width: 100%; height: 100%; object-fit: contain; }
+    #b07-mandala { position: absolute; left: 50%; top: 50%; width: 900px; height: 900px; margin-left: -450px; margin-top: -450px; pointer-events: none; opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="beat07" data-width="1080" data-height="1920">
+    <div id="b07-grade" data-layout-allow-overflow>
+      <div id="b07-camera" data-layout-allow-overflow>
+        <img id="b07-bg" src="assets/bg-pipal-grove.png" alt="Pipal grove" data-layout-ignore />
+        <div id="b07-hero-wrap" data-layout-ignore>
+          <img id="b07-hero" src="assets/krishna-brahmin-a.png" alt="Krishna Brahmin" data-layout-ignore />
+        </div>
+      </div>
+      <svg id="b07-mandala" viewBox="0 0 200 200" data-layout-ignore>
+        <circle cx="100" cy="100" r="88" fill="none" stroke="#ffd24a" stroke-width="3" stroke-dasharray="10 6" />
+        <circle cx="100" cy="100" r="68" fill="none" stroke="#ff9e2c" stroke-width="2" />
+      </svg>
+    </div>
+  </div>
+  <script src="assets/vfx/living-motion-kit.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const dur = 3.50;
+
+      // MANDALA_IRIS_REVEAL
+      tl.fromTo("#b07-grade", { clipPath: "circle(0% at 50% 50%)" }, { clipPath: "circle(85% at 50% 50%)", duration: 0.35, ease: "power3.out" }, 0);
+      tl.fromTo("#b07-mandala", { scale: 0.2, rotation: 0, opacity: 0.9 }, { scale: 2.2, rotation: 90, opacity: 0, duration: 0.38, ease: "power3.out" }, 0);
+
+      // Push-In on Rule-of-Thirds Left
+      tl.fromTo("#b07-bg", { scale: 1.02, x: -20 }, { scale: 1.12, x: 24, duration: dur, ease: "none" }, 0);
+      tl.fromTo("#b07-hero-wrap", { scale: 0.96, x: -16 }, { scale: 1.07, x: 14, duration: dur, ease: "power1.out" }, 0);
+
+      if (window.LivingMotionKit) {
+        window.LivingMotionKit.applyBreathing(tl, document.getElementById("b07-hero-wrap"), dur, "mystery");
+        window.LivingMotionKit.applyDynamicLight(tl, document.getElementById("b07-camera"), dur, "divine-shimmer", { seed: 707 });
+      }
+
+      window.__timelines["beat07"] = tl;
+    })();
+  </script>
+</template>

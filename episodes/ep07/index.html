@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="hi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: #07060b;
+      }
+      #root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: #07060b;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="42.95"
+      data-width="1080"
+      data-height="1920"
+    >
+      <!-- Alternating Scene Tracks (0.30s overlaps, z-index 10..160) -->
+      <div id="beat01" class="clip" data-composition-id="beat01" data-composition-src="compositions/beat01.html" data-start="0.00" data-duration="2.35" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index: 10;"></div>
+      <div id="beat02" class="clip" data-composition-id="beat02" data-composition-src="compositions/beat02.html" data-start="2.05" data-duration="2.50" data-track-index="2" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index: 20;"></div>
+      <div id="beat03" class="clip" data-composition-id="beat03" data-composition-src="compositions/beat03.html" data-start="4.25" data-duration="3.70" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index: 30;"></div>
+      <div id="beat04" class="clip" data-composition-id="beat04" data-composition-src="compositions/beat04.html" data-start="7.65" data-duration="3.80" data-track-index="2" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index: 40;"></div>
+      <div id="beat05" class="clip" data-composition-id="beat05" data-composition-src="compositions/beat05.html" data-start="11.15" data-duration="3.20" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index: 50;"></div>
+      <div id="beat06" class="clip" data-composition-id="beat06" data-composition-src="compositions/beat06.html" data-start="14.05" data-duration="3.40" data-track-index="2" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index: 60;"></div>
+      <div id="beat07" class="clip" data-composition-id="beat07" data-composition-src="compositions/beat07.html" data-start="17.15" data-duration="2.90" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index: 70;"></div>
+      <div id="beat08" class="clip" data-composition-id="beat08" data-composition-src="compositions/beat08.html" data-start="19.75" data-duration="2.70" data-track-index="2" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index: 80;"></div>
+      <div id="beat09" class="clip" data-composition-id="beat09" data-composition-src="compositions/beat09.html" data-start="22.15" data-duration="2.70" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index: 90;"></div>
+      <div id="beat10" class="clip" data-composition-id="beat10" data-composition-src="compositions/beat10.html" data-start="24.55" data-duration="2.95" data-track-index="2" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index: 100;"></div>
+      <div id="beat11" class="clip" data-composition-id="beat11" data-composition-src="compositions/beat11.html" data-start="27.20" data-duration="3.60" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index: 110;"></div>
+      <div id="beat12" class="clip" data-composition-id="beat12" data-composition-src="compositions/beat12.html" data-start="30.50" data-duration="3.20" data-track-index="2" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index: 120;"></div>
+      <div id="beat13" class="clip" data-composition-id="beat13" data-composition-src="compositions/beat13.html" data-start="33.40" data-duration="2.80" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index: 130;"></div>
+      <div id="beat14" class="clip" data-composition-id="beat14" data-composition-src="compositions/beat14.html" data-start="35.90" data-duration="3.15" data-track-index="2" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index: 140;"></div>
+      <div id="beat15" class="clip" data-composition-id="beat15" data-composition-src="compositions/beat15.html" data-start="38.75" data-duration="2.50" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index: 150;"></div>
+      <div id="beat16" class="clip" data-composition-id="beat16" data-composition-src="compositions/beat16.html" data-start="40.95" data-duration="2.00" data-track-index="2" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index: 160;"></div>
+
+      <!-- Root-Only Global VFX & Weather Overlays -->
+      <div id="vfx-embers" class="clip" data-composition-id="vfx-embers" data-composition-src="assets/vfx/vfx-embers.html" data-start="4.25" data-duration="7.20" data-track-index="3" data-track-kind="graphics" data-width="1080" data-height="1920" data-layout-ignore style="z-index: 200; pointer-events: none;"></div>
+      <div id="vfx-god-rays" class="clip" data-composition-id="vfx-god-rays" data-composition-src="assets/vfx/vfx-god-rays.html" data-start="35.90" data-duration="7.05" data-track-index="3" data-track-kind="graphics" data-width="1080" data-height="1920" data-layout-ignore style="z-index: 205; pointer-events: none;"></div>
+      <div id="vfx-vignette-grain" class="clip" data-composition-id="vfx-vignette-grain" data-composition-src="assets/vfx/vfx-vignette-grain.html" data-start="0" data-duration="42.95" data-track-index="9" data-track-kind="graphics" data-width="1080" data-height="1920" data-layout-ignore style="z-index: 220; pointer-events: none;"></div>
+
+      <!-- Captions -->
+      <div id="captions" class="clip" data-composition-id="captions" data-composition-src="compositions/captions.html" data-start="0" data-duration="42.95" data-track-index="4" data-track-kind="captions" data-width="1080" data-height="1920" style="z-index: 230; pointer-events: none;"></div>
+
+      <!-- Audio Tracks (Root index.html ONLY) -->
+      <audio id="vo-main" class="clip" src="assets/voiceover_clean.wav" data-start="0" data-duration="42.54" data-volume="1.0" data-fade-out="0.15" data-track-index="5"></audio>
+      <audio id="bgm-ducked" class="clip" src="assets/bgm_ducked.mp3" data-start="0" data-duration="42.59" data-volume="1.0" data-track-index="6"></audio>
+
+      <!-- Transition SFX (data-volume="0.55", aligned to overlap midpoints) -->
+      <audio id="sfx-trans-02" class="clip" src="assets/sfx/whoosh-whip.mp3" data-start="1.95" data-duration="0.90" data-volume="0.55" data-track-index="8"></audio>
+      <audio id="sfx-trans-03" class="clip" src="assets/sfx/temple-bell.mp3" data-start="4.25" data-duration="1.50" data-volume="0.55" data-fade-out="0.4" data-track-index="8"></audio>
+      <audio id="sfx-trans-04" class="clip" src="assets/sfx/ink-brush.mp3" data-start="7.45" data-media-start="0.40" data-duration="0.90" data-volume="0.55" data-track-index="8"></audio>
+      <audio id="sfx-trans-05" class="clip" src="assets/sfx/singing-bowl.mp3" data-start="11.05" data-duration="1.30" data-volume="0.55" data-fade-out="0.4" data-track-index="8"></audio>
+      <audio id="sfx-trans-06" class="clip" src="assets/sfx/parchment-flip.mp3" data-start="13.95" data-media-start="5.80" data-duration="0.85" data-volume="0.55" data-track-index="8"></audio>
+      <audio id="sfx-trans-07" class="clip" src="assets/sfx/whoosh-whip.mp3" data-start="17.05" data-duration="0.90" data-volume="0.55" data-track-index="8"></audio>
+      <audio id="sfx-trans-08" class="clip" src="assets/sfx/stone-slide.mp3" data-start="19.65" data-media-start="3.10" data-duration="0.95" data-volume="0.55" data-fade-out="0.2" data-track-index="8"></audio>
+      <audio id="sfx-trans-09" class="clip" src="assets/sfx/whoosh-soft.mp3" data-start="22.14" data-duration="0.57" data-volume="0.55" data-track-index="8"></audio>
+      <audio id="sfx-trans-10" class="clip" src="assets/sfx/whoosh-soft.mp3" data-start="24.54" data-duration="0.57" data-volume="0.55" data-track-index="8"></audio>
+      <audio id="sfx-trans-11" class="clip" src="assets/sfx/impact-deep.mp3" data-start="27.20" data-duration="1.10" data-volume="0.55" data-track-index="8"></audio>
+      <audio id="sfx-trans-12" class="clip" src="assets/sfx/whoosh-whip.mp3" data-start="30.40" data-duration="0.90" data-volume="0.55" data-track-index="8"></audio>
+      <audio id="sfx-trans-13" class="clip" src="assets/sfx/reverse-cymbal.mp3" data-start="32.20" data-duration="1.56" data-volume="0.55" data-track-index="8"></audio>
+      <audio id="sfx-trans-14" class="clip" src="assets/sfx/whoosh-whip.mp3" data-start="35.80" data-duration="0.90" data-volume="0.55" data-track-index="8"></audio>
+      <audio id="sfx-trans-15" class="clip" src="assets/sfx/whoosh-soft.mp3" data-start="38.74" data-duration="0.57" data-volume="0.55" data-track-index="8"></audio>
+      <audio id="sfx-trans-16" class="clip" src="assets/sfx/singing-bowl.mp3" data-start="40.90" data-duration="1.40" data-volume="0.55" data-fade-out="0.4" data-track-index="8"></audio>
+      <audio id="sfx-loop-bridge" class="clip" src="assets/sfx/whoosh-soft.mp3" data-start="42.55" data-duration="0.40" data-volume="0.55" data-track-index="8"></audio>
+
+      <!-- Beat Hit / Ambience SFX (data-volume 0.30..0.38) -->
+      <audio id="sfx-hit-01" class="clip" src="assets/sfx/crowd-laughter.mp3" data-start="0.20" data-duration="1.75" data-volume="0.32" data-fade-out="0.3" data-track-index="7"></audio>
+      <audio id="sfx-hit-02" class="clip" src="assets/sfx/impact-deep.mp3" data-start="2.90" data-duration="1.20" data-volume="0.38" data-track-index="7"></audio>
+      <audio id="sfx-hit-03" class="clip" src="assets/sfx/fire-crackle.mp3" data-start="4.60" data-duration="2.60" data-volume="0.30" data-fade-out="0.3" data-track-index="7"></audio>
+      <audio id="sfx-hit-04" class="clip" src="assets/sfx/thunder-clap.mp3" data-start="8.90" data-duration="1.90" data-volume="0.38" data-fade-out="0.3" data-track-index="7"></audio>
+      <audio id="sfx-hit-05" class="clip" src="assets/sfx/wind-howling.mp3" data-start="11.40" data-duration="2.30" data-volume="0.30" data-fade-out="0.3" data-track-index="7"></audio>
+      <audio id="sfx-hit-06" class="clip" src="assets/sfx/riser-tension.mp3" data-start="14.40" data-duration="2.40" data-volume="0.32" data-track-index="7"></audio>
+      <audio id="sfx-hit-07" class="clip" src="assets/sfx/water-splash.mp3" data-start="17.50" data-duration="2.00" data-volume="0.34" data-fade-out="0.3" data-track-index="7"></audio>
+      <audio id="sfx-hit-08" class="clip" src="assets/sfx/crowd-laughter.mp3" data-start="20.10" data-duration="1.80" data-volume="0.32" data-fade-out="0.3" data-track-index="7"></audio>
+      <audio id="sfx-hit-10" class="clip" src="assets/sfx/impact-deep.mp3" data-start="25.60" data-duration="1.30" data-volume="0.38" data-track-index="7"></audio>
+      <audio id="sfx-hit-11" class="clip" src="assets/sfx/war-drum.mp3" data-start="27.50" data-duration="2.60" data-volume="0.36" data-fade-out="0.3" data-track-index="7"></audio>
+      <audio id="sfx-hit-12" class="clip" src="assets/sfx/thunder-crack.mp3" data-start="31.95" data-duration="1.40" data-volume="0.35" data-fade-out="0.3" data-track-index="7"></audio>
+      <audio id="sfx-hit-13" class="clip" src="assets/sfx/singing-bowl.mp3" data-start="33.80" data-duration="2.00" data-volume="0.32" data-fade-out="0.3" data-track-index="7"></audio>
+      <audio id="sfx-hit-14" class="clip" src="assets/sfx/river-flowing.mp3" data-start="36.20" data-duration="2.30" data-volume="0.30" data-fade-out="0.3" data-track-index="7"></audio>
+      <audio id="sfx-hit-15" class="clip" src="assets/sfx/sitar-celestial.mp3" data-start="39.00" data-duration="1.90" data-volume="0.30" data-fade-out="0.3" data-track-index="7"></audio>
+      <audio id="sfx-hit-16" class="clip" src="assets/sfx/temple-bell.mp3" data-start="41.20" data-duration="1.70" data-volume="0.32" data-fade-out="0.35" data-track-index="7"></audio>
+    </div>
+
+    <script>
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,52 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #b13-grade { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); transform-origin: 50% 50%; }
+    #b13-camera { position: absolute; inset: 0; transform-origin: 50% 45%; }
+    #b13-bg { position: absolute; left: -12%; top: -12%; width: 124%; height: 124%; object-fit: cover; }
+    #b13-hero-wrap { position: absolute; left: -10%; top: 4%; width: 92%; height: 98%; pointer-events: none; }
+    #b13-hero { width: 100%; height: 100%; object-fit: contain; }
+    #b13-speedlines, #b13-flash { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+  </style>
+  <div id="root" data-composition-id="beat13" data-width="1080" data-height="1920">
+    <div id="b13-grade" data-layout-allow-overflow>
+      <div id="b13-camera" data-layout-allow-overflow>
+        <img id="b13-bg" src="assets/parting-golden-clouds.png" alt="Parting golden clouds" data-layout-ignore />
+        <div id="b13-hero-wrap" data-layout-ignore>
+          <img id="b13-hero" src="assets/krishna-pose-b.png" alt="Krishna demanding head" data-layout-ignore />
+        </div>
+      </div>
+      <div id="b13-speedlines" data-layout-ignore></div>
+      <div id="b13-flash" data-layout-ignore></div>
+    </div>
+  </div>
+  <script src="assets/vfx/vfx-kit.js"></script>
+  <script src="assets/vfx/living-motion-kit.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const dur = 3.10;
+      const hitAt = 2.48; // 31.90 + 2.48 = 34.38s ("शीश")
+
+      // ZOOM_THROUGH settle
+      tl.fromTo("#b13-grade", { scale: 0.85, opacity: 0.25 }, { scale: 1.0, opacity: 1, duration: 0.30, ease: "power3.out" }, 0);
+
+      // Tilt Up (Crane) on Rule-of-Thirds Left
+      tl.fromTo("#b13-bg", { y: 40, scale: 1.04 }, { y: -40, scale: 1.12, duration: dur, ease: "none" }, 0);
+      tl.fromTo("#b13-hero-wrap", { y: 60, scale: 0.96 }, { y: -20, scale: 1.06, duration: dur, ease: "power1.out" }, 0);
+
+      if (window.LivingMotionKit) {
+        window.LivingMotionKit.applyBreathing(tl, document.getElementById("b13-hero-wrap"), dur, "drama");
+        window.LivingMotionKit.applyDynamicLight(tl, document.getElementById("b13-camera"), dur, "divine-shimmer", { seed: 1313 });
+      }
+      if (window.MythicVFX) {
+        window.MythicVFX.IMPACT_FLASH(tl, document.getElementById("b13-camera"), document.getElementById("b13-flash"), hitAt, { seed: 1314, baseScale: 1.0, amp: 14 });
+        window.MythicVFX.SPEEDLINES(tl, document.getElementById("b13-speedlines"), hitAt, { seed: 1315, count: 40, duration: 0.35, color: "#ffd24a", peakOpacity: 0.42 });
+      }
+      tl.set("#b13-flash", { opacity: 0 }, 0);
+      tl.set("#b13-speedlines", { opacity: 0 }, 0);
+
+      window.__timelines["beat13"] = tl;
+    })();
+  </script>
+</template>

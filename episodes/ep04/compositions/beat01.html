@@ -1,0 +1,45 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #07060b; }
+    #b1-grade { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); }
+    #b1-camera { position: absolute; inset: 0; transform-origin: 50% 42%; }
+    #b1-bg { position: absolute; left: -12%; top: -12%; width: 124%; height: 124%; object-fit: cover; }
+    #b1-aura {
+      position: absolute; left: 50%; top: 44%; width: 760px; height: 760px;
+      margin-left: -380px; margin-top: -380px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 210, 74, 0.42) 0%, rgba(255, 140, 20, 0.14) 48%, transparent 72%);
+      pointer-events: none;
+    }
+    #b1-shiva {
+      position: absolute; left: 16%; bottom: 4%; width: 68%; height: 76%;
+      object-fit: contain; object-position: 50% 20%;
+      filter: drop-shadow(0 0 28px rgba(255, 210, 74, 0.45));
+    }
+    #b1-fg-rock { position: absolute; left: -15%; bottom: -8%; width: 130%; height: 380px; pointer-events: none; }
+  </style>
+  <div id="root" data-composition-id="beat01" data-width="1080" data-height="1920">
+    <div id="b1-grade" data-layout-allow-overflow>
+      <div id="b1-camera" data-layout-allow-overflow>
+        <img id="b1-bg" src="assets/bg-kailash-temple.png" alt="Kailash" data-layout-ignore />
+        <div id="b1-aura" data-layout-ignore></div>
+        <img id="b1-shiva" src="assets/shiva-calm.png" alt="Shiva" data-layout-ignore />
+        <svg id="b1-fg-rock" viewBox="0 0 1400 380" preserveAspectRatio="none" data-layout-ignore>
+          <path d="M0,380 L0,180 L280,120 L540,210 L860,150 L1180,90 L1400,170 L1400,380 Z" fill="#080710" opacity="0.82" />
+        </svg>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#b1-camera", { scale: 1.0, y: 20 }, { scale: 1.14, y: -18, duration: 2.1, ease: "power1.inOut" }, 0)
+        .fromTo("#b1-bg", { y: 15 }, { y: -25, duration: 2.4, ease: "none" }, 0)
+        .fromTo("#b1-aura", { scale: 0.9, opacity: 0.65 }, { scale: 1.15, opacity: 0.95, duration: 2.1, ease: "power1.inOut" }, 0)
+        .fromTo("#b1-shiva", { y: 24, scale: 0.98 }, { y: -12, scale: 1.05, duration: 2.1, ease: "none" }, 0)
+        .fromTo("#b1-fg-rock", { y: 30 }, { y: -30, duration: 2.4, ease: "none" }, 0)
+        // Outgoing WHIP_TRANSITION (0.14s out at end of 2.40s)
+        .to("#b1-camera", { x: -1150, scaleX: 1.18, duration: 0.16, ease: "power4.in" }, 2.12);
+      window.__timelines["beat01"] = tl;
+    })();
+  </script>
+</template>

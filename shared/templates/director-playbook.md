@@ -1,0 +1,136 @@
+# Director Playbook — Bespoke Film Bible, Moods & Creative Transitions
+
+> **Purpose:** Creative direction companion to `shared/templates/golden-style-lock.md`.
+> `shared/templates/scene-boilerplate.html` is **RETIRED** — never copy a fixed layout or template animation across episodes.
+
+---
+
+## 0. LOCKED (Brand Only) vs. UNLOCKED (Bespoke Per Film)
+
+- **LOCKED (Brand Only — `golden-style-lock.md`):**
+  1. Option 1 cel-shaded anime art prefix + bold ink outlines + 2-tone cel shading.
+  2. Local Devanagari font safety (`shared/fonts/` copied to `assets/fonts/`, `line-height: 1.35`, `padding-block: 10px` on all Devanagari containers).
+  3. Safe zones: Lower-third `VO` subtitles (`bottom: 430px–510px`), Upper-mid `(On-screen text:)` impact stamps (`top: 240px–360px`) — zero collision.
+  4. `-14 LUFS` mastering (`scripts/master_video.py`), root-only `<audio>`, `#root { background: transparent; }` on beats, `120%+` overscale.
+- **UNLOCKED (Bespoke Per Film — `episodes/<ep>/film_bible.json`):**
+  - Before building any scene in `episodes/<ep>/`, invent a unique **`episodes/<ep>/film_bible.json`** defining:
+    - `episode`: episode ID
+    - `palette`: selected palette ID from `shared/templates/palettes.json`
+    - `signature_motif`: a custom visual motif invented for THIS story (e.g., animated ancient geopolitical map, glowing arrow flight-path connector, ink-splatter reveal, split-screen dual timeline, silhouette lighting drama, sacred geometry constellation)
+    - `bespoke_transitions`: script-motivated transition mechanics tailored to this episode's story beats
+    - `avoid_from_previous`: explicit note of the previous episode's motif/rhythm so it is **never** reused back-to-back.
+- **AUTONOMOUS SUB-CUTTING:**
+  - Treat every `[start–end sec | Section Role]` script block in `parsed_script.json` as a **creative directive**, NOT a single static shot.
+  - Automatically break any block longer than **`3.5s`** into **2–4 dynamic sub-shots (`1.8s–3.2s` each)** while honoring and elevating the `(Visual:)` director notes.
+  - Place every `(On-screen text:)` callout as a bold **upper-mid anime stamp** (`top: 240px–360px`, `line-height: 1.35`, `padding-block: 10px`) synced to its exact spoken `trigger_time` from `captions_locked.json`.
+
+---
+
+## 1. Script-Driven Mood Modes (4 Modes)
+
+Before building any episode, analyze `script.txt` section by section and assign one of the four Mood Modes below. A single Short **should shift moods** whenever the narration shifts tone.
+
+| Mood Mode | Pacing & Beat Rhythm | Lighting & VFX | Camera Feel | Audio / BGM / SFX Feel |
+| :--- | :--- | :--- | :--- | :--- |
+| **1. Epic / Battle** | **Fast & percussive** (`2.0s–2.8s` beats). Sharp 1-frame 2-pose action snaps (`Pose A → Pose B`) on impact beats. | High-contrast rim lighting, `IMPACT_FLASH`, `SPEEDLINES`, `vfx-embers.html`, lightning/aura bursts. | Punchy `power4.out` zooms, micro-shake (`amp: 12–16px`) **only on real impacts**, aggressive whip/push-in curves. | `bgm-heroic.mp3` or `bgm-rebellion.mp3`; `war-drum.mp3`, `sword-clash.mp3`, `impact-deep.mp3`, `shankh-blow.mp3`, `thunder-clap.mp3`, `earth-rumble.mp3`, `horse-galloping.mp3`. |
+| **2. Spiritual / Devotion** | **Breathing & reverent** (`2.8s–4.0s` beats). Smooth continuous reveals; **no** battle shakes or speedlines. | Warm golden-amber glow, `vfx-god-rays.html`, floating diyas/petals, soft aura halos, mandala geometry. | Gentle `power1.inOut` or `none` drift, slow crane-up or serene push-in (`1.00 → 1.05`). Zero camera shake. | `bgm-mystical.mp3`, `bgm-om-chant.mp3`, or `bgm-emotional.mp3`; `temple-bell.mp3`, `singing-bowl.mp3`, `shankh-blow.mp3`, `river-flowing.mp3`. |
+| **3. History / Mystery** | **Deliberate & investigative** (`2.5s–3.5s` beats). Sequential reveals (map routes, scrolls, artifacts, multi-panel clues). | Moody indigo/obsidian shadows, parchment/ink textures, spotlight vignettes, subtle dust motes. | Controlled lateral pan across maps/scrolls, slow top-down tilt, crisp rack-focus scale shifts. **No** speedlines or battle shakes. | `bgm-mystery.mp3` or `bgm-rebellion.mp3`; `parchment-flip.mp3`, `stone-slide.mp3`, `riser-tension.mp3`, `ink-brush.mp3`, `fire-crackle.mp3`, `wind-howling.mp3`. |
+| **4. Emotional / Drama** | **Expressive & intimate** (`2.6s–3.8s` beats). Hold on character emotion (eyes, hands, posture) with subtle beat-synced emphasis. | Warm-vs-cool contrast, rain (`vfx-rain.html`) or backlit rim silhouettes, soft bloom on key realizations. | Intimate slow push-in toward eyes/hands, subtle handheld-like drift (smooth sine-free `power1.out` arcs, **no** harsh jitter). | `bgm-emotional.mp3`; `singing-bowl.mp3`, `temple-bell.mp3`, `rain-sound.mp3`, `wind-howling.mp3`, `whoosh-soft.mp3`, `reverse-cymbal.mp3`, `riser-tension.mp3`. |
+
+> **Golden Rule:** Never force `IMPACT_FLASH`, `SPEEDLINES`, or camera shake onto peaceful, spiritual, or historical beats. Earn every impact from the script.
+
+---
+
+## 2. The 8 Creative Transitions (`0.25s–0.40s` Track Overlaps)
+
+All transitions MUST be:
+- **Deterministic & seek-safe:** Pure GSAP + SVG (`paused: true`, finite duration, `immediateRender: false`, no `Math.random()`, no `repeat: -1`).
+- **Two-track overlapping & anti-blank rules:** Alternating scenes on `data-track-index="1"` and `data-track-index="2"` with **`0.25s–0.40s` overlap** (`z-index` ordered). **Every `beat*.html` MUST use `#root { background: transparent; }`**. Never shrink an outgoing beat's `clipPath` to `0%` or fade its `opacity` to `0` while the incoming beat (higher `z-index`) is revealing; keep the outgoing beat full-frame underneath. For `INK_SLASH_WIPE` and `OBJECT_PASS_WIPE`, place **both** the `clipPath` reveal and the `#slash`/foreground wiper element inside the **incoming** beat with identical `0.30s` `power4.inOut` timing so the slash rides cleanly on the wipe seam.
+- **Root-SFX paired:** Every scene boundary has a unique root-level `<audio>` tag in `index.html` at `data-volume="0.55"`, peak-aligned to the exact swap frame (`npx hyperframes audio <file> --json`).
+
+| # | Transition ID | Visual Mechanic | Paired Root SFX (`data-volume="0.55"`) | Best Moods |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | **`WHIP_TRANSITION`** | Fast directional whip pan (`0.14s` `power4.in` out + `0.14s` `power4.out` in, `1.18` directional stretch) across the `0.30s` overlap. | `whoosh-whip.mp3` | Epic / Battle |
+| 2 | **`INK_SLASH_WIPE`** | Diagonal/curved cel-ink brush slash (`#09080c` core + `#f5b82e` gold edge, `power4.inOut`) slicing across to reveal the incoming scene at midpoint. | `whoosh-soft.mp3` or `ink-brush.mp3` | Epic / Battle, History / Mystery |
+| 3 | **`ZOOM_THROUGH`** | Outgoing scene accelerates into a foreground doorway, eye, flame, or gap (`scale: 1.0 → 2.4`, `power3.in`) while incoming scene settles from `scale: 0.85 → 1.0` (`power3.out`). | `whoosh-whip.mp3` | Epic / Battle, History / Mystery |
+| 4 | **`MATCH_CUT`** | Aligns a matching geometric anchor (sun/moon, eye, chakra, diya flame, shield, or arch) at identical screen coordinates between outgoing end and incoming start (`0.30s–0.35s` morph/cross-align). | `whoosh-soft.mp3` or `singing-bowl.mp3` | Spiritual / Devotion, Emotional / Drama, History / Mystery |
+| 5 | **`OBJECT_PASS_WIPE`** | A foreground element (temple pillar, sword slash, fluttering cape, storm cloud, or chariot wheel) sweeps `0 → 100%` across the frame (`0.30s–0.38s`) to wipe cleanly into the incoming scene behind it. | `whoosh-whip.mp3`, `sword-clash.mp3`, or `stone-slide.mp3` | Epic / Battle, History / Mystery |
+| 6 | **`LIGHT_AURA_BLOOM`** | Expanding golden divine glow, lightning arc, or diya flare blooms from a focal point to fill the frame (`0.18s`), then recedes (`0.20s`) revealing the incoming scene. | `temple-bell.mp3`, `riser-tension.mp3`, or `reverse-cymbal.mp3` | Spiritual / Devotion, Emotional / Drama |
+| 7 | **`MANDALA_IRIS_REVEAL`** | Rotating circular sacred-geometry SVG `clipPath` / mask expanding from center (or contracting inward) over `0.35s–0.40s` with subtle gold ring stroke. | `singing-bowl.mp3` or `whoosh-soft.mp3` | Spiritual / Devotion, History / Mystery |
+| 8 | **`MANGA_SPLIT_PANELS`** | 2–3 angled dynamic comic panels (`clip-path: polygon(...)` with crisp `#000000` / `#ffd24a` borders) snap in sequentially (`0.08s–0.12s` stagger over `0.30s–0.40s`) to build the next scene. | `impact-deep.mp3` or `parchment-flip.mp3` | Epic / Battle, History / Mystery, Emotional / Drama |
+
+---
+
+## 3. The 6 Shot Framings (Cycle — Never Repeat Back-to-Back)
+
+Cycle across these 6 distinct shot framings so the Short feels like a directed anime film rather than a slideshow of centered portraits:
+
+1. **`Extreme Close-Up` (ECU):** Tight crop on eyes, clenched fist, mudra/hands, trembling diya, or key prop (`scale` / detail focus, strong rim light).
+2. **`Medium Character` (MCU/MS):** Waist-up or chest-up character off-center (rule of thirds: left or right third, leaving breathing room for environment or props).
+3. **`Low-Angle Hero` (LA):** Camera looking up (`y` offset lower, towering silhouette/hero against dramatic sky, temple, or storm clouds).
+4. **`High-Angle Wide / Map` (HA):** Elevated wide vista, battlefield overview, temple courtyard, or **animated historical map / scroll** with route/marker reveals.
+5. **`Backlit Silhouette` (SIL):** Strong rim-lit dark silhouette against glowing sun, fire, lightning, or divine aura — high contrast, minimal interior detail.
+6. **`Multi-Panel Comic Layout` (PANEL):** 2–3 angled or stacked manga/anime panels on one canvas showing simultaneous reactions, cause-and-effect, or rapid sequence.
+
+---
+
+## 4. Layout & Camera Move Variety Reference
+
+To satisfy the **No-Repeat Rule**, vary both **Layout** and **Camera Move** alongside Framing and Transition on every consecutive beat:
+
+- **Layout Types:** `Rule-of-Thirds Left`, `Rule-of-Thirds Right`, `Centered Monumental`, `Diagonal Split`, `Multi-Panel Grid`, `Foreground Frame-Within-Frame`, `Full-Bleed Map/Scroll`.
+- **Camera Moves:** `Push-In`, `Pull-Back`, `Pan Left`, `Pan Right`, `Tilt Up (Crane)`, `Tilt Down`, `Diagonal Drift`, `Panel Snap`.
+
+---
+
+## 5. Living Secondary Motion Rules (`shared/vfx/living-motion-kit.js`)
+
+All living secondary motion MUST be deterministic and seek-safe (finite durations derived from scene length, Mulberry32 PRNG — **never** `Math.random()` or `repeat: -1`).
+
+- **Mandatory Living Layers Rule:** Every character shot MUST include `applyBreathing(el, duration, mood)` (parenting any held or lifted prop inside the same wrapper when needed so zero-gap prop contact never breaks), and every beat MUST include at least one living environment layer (`applyDynamicLight`, `applyClothFlameRipple`, or weather VFX).
+- **Strict Ripple Scope:** `applyClothFlameRipple` MUST only be applied to capes, flags, flames, water, clouds, mist, foliage, or aura layers — **never** to character faces.
+- **Close-Up Polish Rule:** Use `applyEyeGlowOrBlink` (`mode="flare"` or `mode="blink"`) on at least **2 close-up / extreme-close-up beats** per 40–60s Short (never on distant/wide figures where alignment could drift).
+
+---
+
+## 6. Viral Retention Architecture & Story Color Palettes
+
+- **Story Color Palettes (`shared/templates/palettes.json`):** Every episode MUST select **ONE** primary palette (`MONSOON_GOLD`, `KURUKSHETRA_CRIMSON`, `HIMALAYAN_SAFFRON`, `ROYAL_SANDSTONE`, or `FOREST_MYSTIC`) based on the story and inject its `prompt_suffix` immediately after the Mandatory Art Prefix in every image prompt.
+- **ZERO-DELAY COLD OPEN:** Frame 0 (`0.0s`) MUST start mid-motion with **zero fade-in from black**, an immediate high-contrast visual hook, an opening SFX accent within `0.15s`, and the first caption word visible right away.
+- **3-ACT ENERGY CURVE (40–60s Shorts):**
+  - **Act 1 — Hook (`0s–5s`):** High energy, `1.8s–2.2s` beats, immediate hook visual/action snap.
+  - **Act 2 — Build & Tension (`5s–35s`):** Controlled `2.6s–3.5s` beats mixing framings, split-panels, maps, silhouettes, and story moods so intensity breathes.
+  - **Act 3 — Climax & Payoff (final `10–15s`):** Tighten back to `2.0s–2.5s` beats with peak 2-pose action snap, `IMPACT_FLASH`, `SPEEDLINES`, and BGM swell.
+- **SEAMLESS INFINITE LOOP (`LOOP_BRIDGE`):** Unless the user specifies `"no loop"`, design the final `0.35s` of the last beat to launch a directional motion/transition (whip, zoom-in, or aura bloom) + tail transition whoosh that visually matches how Frame 0 of Beat 1 enters (and pass `--loop` to `scripts/clean_audio.py` and `scripts/duck_bgm.py`).
+
+---
+
+## 7. Post-QC 3-Critic Screening Panel & Director Tie-Breaker Rubric
+
+Runs immediately after `scripts/self_audit.py`, `npx hyperframes validate`, `npx hyperframes check`, and `scripts/qc_contact_sheet.py --transitions` generate `qc_sheet.png` and `qc_transitions.png`. Evaluates `qc_sheet.png`, `qc_transitions.png`, `captions_locked.json`, `script.txt`, and scene/root code with **zero chatty roleplay or back-and-forth debate**.
+
+| Critic | Focus | What They Score |
+| :--- | :--- | :--- |
+| **1. The Impatient Scroller** | Retention & Pacing | Frame 0 cold-open immediacy, autonomous sub-cut rhythm (`1.8s–3.2s` target; flags sluggish holds), `15s` re-hook impact, and Frame 0 ↔ Final Frame loop continuity. |
+| **2. The Anime Art Director** | Visual Craft & Typography | Cutout alpha edge halos, prop/eye-glow alignment, transition overlap smoothness (`qc_transitions.png`), `palettes.json` lock, and Devanagari stamp (`top: 240px–360px`) / caption (`bottom: 430px–510px`) safe zones & matra clearance. |
+| **3. The Mythic Story Purist** | Emotion & Cultural Accuracy | Visual mood mode, camera energy, and `(On-screen text:)` stamps matching the emotional intent and cultural/mythological accuracy of `script.txt`. |
+
+### Strict Scorecard Output Format
+Each critic outputs **ONLY**:
+```text
+Critic N — <Name>
+Score: X/10
+Strength: <1 concise line>
+Blockers: <max 2 exact beat/file references, or "None">
+```
+
+### Director Tie-Breaker & Surgical Auto-Fix Rule (Strict 1-Round Cap)
+1. **Immediate Approval:** If all 3 critics score **`>= 8/10`** with zero critical blockers, approve immediately and launch `npx hyperframes preview --foreground`.
+2. **1-Round Surgical Auto-Fix:** If any critic scores **`< 8/10`**, the Director resolves conflicting notes and selects **up to 3 surgical fixes** from:
+   - CSS framing, scale, or `object-position` crop
+   - GSAP eases or sub-cut timings
+   - Lighting, rim glow, or VFX overlays
+   - Caption or `(On-screen text:)` stamp positioning/padding
+   - `scripts/duck_bgm.py` (`--drop-at`) or SFX timing
+   - **NEVER** delete or request new Nano Banana 3 images during this pass.
+3. Re-run `scripts/self_audit.py` and `scripts/qc_contact_sheet.py`, print the updated scorecard **once**, and open HyperFrames Studio preview.

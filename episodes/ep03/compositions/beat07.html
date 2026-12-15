@@ -1,0 +1,32 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #b7-grade { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); }
+    #b7-camera { position: absolute; inset: 0; transform-origin: 50% 42%; }
+    #b7-bg { position: absolute; left: -12%; top: -12%; width: 124%; height: 124%; object-fit: cover; }
+    #b7-sun { position: absolute; left: 24%; top: 18%; width: 560px; height: 560px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 215, 100, 0.45) 0%, rgba(255, 215, 100, 0) 70%); pointer-events: none; }
+    #b7-buddha { position: absolute; left: 10%; top: 8%; width: 80%; height: 92%; object-fit: contain; filter: drop-shadow(0 0 28px rgba(255, 210, 74, 0.5)); }
+  </style>
+  <div id="root" data-composition-id="beat07" data-width="1080" data-height="1920">
+    <div id="b7-grade" data-layout-allow-overflow>
+      <div id="b7-camera" data-layout-allow-overflow>
+        <img id="b7-bg" src="assets/bg-bodhi-sanctuary.png" alt="Bodhi sanctuary" data-layout-ignore />
+        <div id="b7-sun" data-layout-ignore></div>
+        <img id="b7-buddha" src="assets/buddha.png" alt="Buddha" data-layout-ignore />
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      // MATCH_CUT from glowing sun orb
+      tl.fromTo("#b7-grade", { opacity: 0 }, { opacity: 1, duration: 0.30, ease: "power2.inOut" }, 0)
+        .fromTo("#b7-sun", { scale: 0.72, opacity: 0.9 }, { scale: 1.15, opacity: 0.65, duration: 2.50, ease: "power1.inOut" }, 0)
+        // Diagonal drift
+        .fromTo("#b7-camera", { x: -24, y: 20, scale: 1.02 }, { x: 24, y: -20, scale: 1.06, duration: 2.50, ease: "none" }, 0)
+        .fromTo("#b7-bg", { x: 18, y: -15 }, { x: -22, y: 15, duration: 2.50, ease: "none" }, 0)
+        .fromTo("#b7-buddha", { y: 10 }, { y: -12, duration: 2.50, ease: "none" }, 0);
+      window.__timelines["beat07"] = tl;
+    })();
+  </script>
+</template>

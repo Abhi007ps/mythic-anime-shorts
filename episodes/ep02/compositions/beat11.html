@@ -1,0 +1,53 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #b11-grade { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); }
+    .b11-panel {
+      position: absolute;
+      left: 55px;
+      width: 970px;
+      overflow: hidden;
+      border: 6px solid #000000;
+      box-shadow: 0 0 0 3px #ff9e2c, 0 16px 34px rgba(0, 0, 0, 0.8);
+      opacity: 0;
+    }
+    #b11-p1 { top: 150px; height: 560px; clip-path: polygon(0 0, 100% 6%, 100% 100%, 0 92%); }
+    #b11-p2 { top: 750px; height: 590px; clip-path: polygon(0 8%, 100% 0, 100% 94%, 0 100%); }
+    .b11-bg { position: absolute; inset: -10%; width: 120%; height: 120%; object-fit: cover; }
+    .b11-char { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 18%; }
+  </style>
+  <div id="root" data-composition-id="beat11" data-width="1080" data-height="1920">
+    <div id="b11-grade" data-layout-allow-overflow>
+      <img src="assets/bg-kurukshetra-dusk.png" alt="Backdrop" style="position:absolute;inset:-10%;width:120%;height:120%;object-fit:cover;filter:brightness(0.28) blur(2px);" data-layout-ignore />
+      <div id="b11-p1" class="b11-panel" data-layout-ignore>
+        <img class="b11-bg" src="assets/bg-split-battlefield.png" alt="Kaurava vs Pandava" data-layout-ignore />
+        <img class="b11-char" src="assets/barbarik-3arrows-b.png" alt="Barbarik shifting side" data-layout-ignore />
+      </div>
+      <div id="b11-p2" class="b11-panel" data-layout-ignore>
+        <img class="b11-bg" src="assets/bg-kurukshetra-dusk.png" alt="Battlefield balance" data-layout-ignore />
+        <img class="b11-char" src="assets/barbarik-canonical.png" alt="Barbarik aura" data-layout-ignore />
+      </div>
+    </div>
+  </div>
+  <script src="assets/vfx/living-motion-kit.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const dur = 3.30;
+
+      // MANGA_SPLIT_PANELS snap
+      tl.fromTo("#b11-p1", { x: -160, opacity: 0 }, { x: 0, opacity: 1, duration: 0.24, ease: "power4.out" }, 0.00);
+      tl.fromTo("#b11-p2", { x: 160, opacity: 0 }, { x: 0, opacity: 1, duration: 0.24, ease: "power4.out" }, 0.14);
+
+      tl.fromTo("#b11-p1 .b11-char", { x: -40, scale: 1.0 }, { x: 40, scale: 1.08, duration: dur, ease: "power1.inOut" }, 0);
+      tl.fromTo("#b11-p2 .b11-char", { x: 40, scale: 1.02 }, { x: -40, scale: 1.10, duration: dur, ease: "power1.inOut" }, 0);
+
+      if (window.LivingMotionKit) {
+        window.LivingMotionKit.applyDynamicLight(tl, document.getElementById("b11-grade"), dur, "firelight", { seed: 1111 });
+        window.LivingMotionKit.applyClothFlameRipple(tl, document.getElementById("b11-p2"), dur, 0.5, { seed: 1112 });
+      }
+
+      window.__timelines["beat11"] = tl;
+    })();
+  </script>
+</template>

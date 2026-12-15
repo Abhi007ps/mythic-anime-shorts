@@ -1,0 +1,62 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #wipe-wrap { position: absolute; inset: 0; clip-path: inset(0 0 0 100%); }
+    #scene-grade { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); }
+    #scene-camera { position: absolute; inset: 0; transform-origin: 50% 45%; }
+    #scene-bg {
+      position: absolute; left: -12%; top: -12%; width: 124%; height: 124%;
+      object-fit: cover;
+    }
+    #courtiers {
+      position: absolute; left: 26%; top: 20%; width: 76%; height: 64%;
+      object-fit: contain; pointer-events: none;
+      opacity: 0.65; filter: brightness(0.75) saturate(0.9);
+    }
+    #ashtavakra {
+      position: absolute; left: -2%; top: 26%; width: 56%; height: 64%;
+      object-fit: contain; pointer-events: none;
+      filter: drop-shadow(0 14px 24px rgba(0,0,0,0.88));
+    }
+    #pillar-wiper {
+      position: absolute; left: -10%; top: -6%; width: 120%; height: 112%;
+      object-fit: contain; pointer-events: none; opacity: 0;
+    }
+  </style>
+  <div id="root" data-composition-id="beat08" data-width="1080" data-height="1920">
+    <div id="wipe-wrap" data-layout-allow-overflow>
+      <div id="scene-grade" data-layout-allow-overflow>
+        <div id="scene-camera" data-layout-allow-overflow>
+          <img id="scene-bg" src="assets/bg-sabha-wide.png" alt="Sabha" data-layout-ignore />
+          <img id="courtiers" src="assets/courtiers-laughing.png" alt="Courtiers" data-layout-ignore />
+          <img id="ashtavakra" src="assets/ashtavakra-pose-b.png" alt="Ashtavakra" data-layout-ignore />
+        </div>
+      </div>
+    </div>
+    <img id="pillar-wiper" src="assets/pillar-wipe.png" alt="Pillar Wipe" data-layout-ignore />
+  </div>
+  <script src="assets/vfx/living-motion-kit.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const dur = 2.70;
+
+      // OBJECT_PASS_WIPE (pillar sweeps right-to-left synchronized with clipPath)
+      tl.fromTo("#wipe-wrap", { clipPath: "inset(0 0 0 100%)" }, { clipPath: "inset(0 0 0 0%)", duration: 0.32, ease: "power4.inOut" }, 0);
+      tl.fromTo("#pillar-wiper", { xPercent: 90, opacity: 1 }, { xPercent: -100, opacity: 1, duration: 0.32, ease: "power4.inOut" }, 0);
+      tl.set("#pillar-wiper", { opacity: 0 }, 0.32);
+
+      // Pan Left
+      tl.fromTo("#scene-bg", { x: 24, scale: 1.06 }, { x: -24, scale: 1.10, duration: dur, ease: "none" }, 0);
+      tl.fromTo("#courtiers", { x: 18 }, { x: -16, duration: dur, ease: "none" }, 0);
+      tl.fromTo("#ashtavakra", { x: -14, scale: 0.96 }, { x: 14, scale: 1.02, duration: dur, ease: "power1.out" }, 0);
+
+            if (window.LivingMotionKit) {
+        const cam = document.getElementById("scene-camera");
+        window.LivingMotionKit.applyBreathing(tl, document.getElementById("ashtavakra"), dur, "drama");
+        window.LivingMotionKit.applyDynamicLight(tl, cam, dur, "firelight", { seed: 808 });
+      }
+      window.__timelines["beat08"] = tl;
+    })();
+  </script>
+</template>

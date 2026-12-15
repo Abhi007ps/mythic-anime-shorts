@@ -1,0 +1,62 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #iris-clip { position: absolute; inset: 0; clip-path: circle(0% at 50% 50%); }
+    #scene-grade { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); }
+    #scene-camera { position: absolute; inset: 0; transform-origin: 50% 50%; }
+    #scene-bg { position: absolute; left: -12%; top: -12%; width: 124%; height: 124%; object-fit: cover; }
+    #aura-glow {
+      position: absolute; left: 50%; top: 38%; width: 780px; height: 780px;
+      margin-left: -390px; margin-top: -390px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 232, 160, 0.8) 0%, rgba(255, 180, 50, 0) 70%);
+      mix-blend-mode: screen; pointer-events: none;
+    }
+    #sil-balarama {
+      position: absolute; left: 160px; bottom: 180px; width: 380px; height: 860px;
+      filter: brightness(0.08) contrast(1.5) drop-shadow(0 0 22px #ffd24a);
+    }
+    #sil-revati {
+      position: absolute; right: 160px; bottom: 180px; width: 380px; height: 960px;
+      object-fit: contain; transform-origin: 50% 100%;
+      filter: brightness(0.08) contrast(1.5) drop-shadow(0 0 22px #ffd24a);
+    }
+    #mandala-ring {
+      position: absolute; left: 50%; top: 50%; width: 1100px; height: 1100px;
+      margin-left: -550px; margin-top: -550px; pointer-events: none; z-index: 40;
+    }
+  </style>
+  <div id="root" data-composition-id="beat16" data-width="1080" data-height="1920">
+    <div id="iris-clip" data-layout-allow-overflow>
+      <div id="scene-grade" data-layout-allow-overflow>
+        <div id="scene-camera" data-layout-allow-overflow>
+          <img id="scene-bg" src="assets/bg-brahma-lotus.png" alt="Golden Aura Transform" data-layout-ignore />
+          <div id="aura-glow" data-layout-ignore></div>
+          <svg id="sil-balarama" viewBox="0 0 300 600" data-layout-ignore>
+            <path d="M95,580 L115,280 L185,280 L205,580 Z" fill="#000" />
+            <path d="M85,285 Q150,175 215,285 Z" fill="#000" />
+            <circle cx="150" cy="155" r="30" fill="#000" />
+            <line x1="230" y1="120" x2="230" y2="560" stroke="#000" stroke-width="14" />
+          </svg>
+          <img id="sil-revati" src="assets/revati.png" alt="Revati Shrinking Silhouette" data-layout-ignore />
+        </div>
+      </div>
+    </div>
+    <svg id="mandala-ring" viewBox="0 0 400 400" data-layout-ignore>
+      <circle cx="200" cy="200" r="185" fill="none" stroke="#ffd24a" stroke-width="4" stroke-dasharray="14 8" />
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const dur = 2.15;
+      // MANDALA_IRIS_REVEAL
+      tl.fromTo("#iris-clip", { clipPath: "circle(0% at 50% 50%)" }, { clipPath: "circle(85% at 50% 50%)", duration: 0.35, ease: "power3.inOut" }, 0);
+      tl.fromTo("#mandala-ring", { scale: 0.05, rotation: 0, opacity: 1 }, { scale: 1.5, rotation: -90, opacity: 0, duration: 0.36, ease: "power3.inOut" }, 0);
+      // Continuous Pull-Back + Revati height shrinking gracefully
+      tl.fromTo("#scene-bg", { scale: 1.15 }, { scale: 1.02, duration: dur, ease: "none" }, 0);
+      tl.fromTo("#sil-revati", { scaleY: 1.24, scaleX: 1.05 }, { scaleY: 0.88, scaleX: 0.96, duration: 1.6, ease: "power2.inOut" }, 0.3);
+      tl.fromTo("#aura-glow", { scale: 0.85, opacity: 0.65 }, { scale: 1.25, opacity: 0.95, duration: dur, ease: "none" }, 0);
+      window.__timelines["beat16"] = tl;
+    })();
+  </script>
+</template>

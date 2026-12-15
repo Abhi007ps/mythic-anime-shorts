@@ -1,0 +1,32 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #scene-grade { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); background: #07060b; }
+    #scene-camera { position: absolute; inset: 0; transform-origin: 50% 48%; }
+    #scene-bg { position: absolute; left: -12%; top: -12%; width: 124%; height: 124%; object-fit: cover; opacity: 0.58; }
+    #portal-rings {
+      position: absolute; left: 50%; top: 36%; width: 920px; height: 920px;
+      margin-left: -460px; margin-top: -460px; pointer-events: none; mix-blend-mode: screen;
+    }
+  </style>
+  <div id="root" data-composition-id="beat01" data-width="1080" data-height="1920">
+    <div id="scene-grade" data-layout-allow-overflow>
+      <div id="scene-camera" data-layout-allow-overflow>
+        <img id="scene-bg" src="assets/bg-cosmic-portal.png" alt="Cosmic Portal" data-layout-ignore />
+        <svg id="portal-rings" viewBox="0 0 400 400" data-layout-ignore>
+          <circle cx="200" cy="200" r="170" fill="none" stroke="#ffd24a" stroke-width="3" stroke-dasharray="18 10" opacity="0.75" />
+          <circle cx="200" cy="200" r="130" fill="none" stroke="#ff9b26" stroke-width="2" stroke-dasharray="8 12" opacity="0.6" />
+        </svg>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const dur = 2.50;
+      tl.fromTo("#scene-bg", { scale: 1.02, y: 0 }, { scale: 1.14, y: -18, duration: dur, ease: "power1.inOut" }, 0);
+      tl.fromTo("#portal-rings", { rotation: 0, scale: 0.92, opacity: 0.75 }, { rotation: 48, scale: 1.12, opacity: 0.95, duration: dur, ease: "none" }, 0);
+      window.__timelines["beat01"] = tl;
+    })();
+  </script>
+</template>

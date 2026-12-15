@@ -1,0 +1,28 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #b15-grade { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); }
+    #b15-camera { position: absolute; inset: 0; transform-origin: 50% 42%; }
+    #b15-bg { position: absolute; left: -12%; top: -12%; width: 124%; height: 124%; object-fit: cover; }
+    #b15-aura { position: absolute; left: 22%; top: 14%; width: 600px; height: 600px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 220, 100, 0.55) 0%, rgba(255, 210, 74, 0) 70%); pointer-events: none; }
+    #b15-buddha { position: absolute; left: 20%; top: 14%; width: 60%; height: 74%; object-fit: contain; filter: drop-shadow(0 0 32px rgba(255, 210, 74, 0.75)); }
+  </style>
+  <div id="root" data-composition-id="beat15" data-width="1080" data-height="1920">
+    <div id="b15-grade" data-layout-allow-overflow>
+      <div id="b15-camera" data-layout-allow-overflow>
+        <img id="b15-bg" src="assets/bg-courtyard-wide.png" alt="Bodhi courtyard" data-layout-ignore />
+        <div id="b15-aura" data-layout-ignore></div>
+        <img id="b15-buddha" src="assets/buddha.png" alt="Serene Buddha" data-layout-ignore />
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#b15-camera", { scale: 1.12, y: 18 }, { scale: 1.0, y: -12, duration: 2.90, ease: "power2.out" }, 0)
+        .fromTo("#b15-bg", { y: -45 }, { y: 45, duration: 2.90, ease: "none" }, 0)
+        .fromTo("#b15-aura", { scale: 0.9, opacity: 0.75 }, { scale: 1.18, opacity: 1.0, duration: 2.90, ease: "power1.inOut" }, 0);
+      window.__timelines["beat15"] = tl;
+    })();
+  </script>
+</template>

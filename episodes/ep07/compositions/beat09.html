@@ -1,0 +1,55 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #match-wrap { position: absolute; inset: 0; clip-path: circle(0% at 50% 42%); }
+    #scene-grade { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); }
+    #scene-camera { position: absolute; inset: 0; transform-origin: 50% 42%; }
+    #scene-bg {
+      position: absolute; left: -12%; top: -12%; width: 124%; height: 124%;
+      object-fit: cover; filter: brightness(0.65);
+    }
+    #ashtavakra-ecu {
+      position: absolute; left: 2%; bottom: -4%; width: 96%; height: auto;
+      object-fit: contain; pointer-events: none;
+    }
+    #eye-ring {
+      position: absolute; inset: 0; pointer-events: none; opacity: 0;
+    }
+  </style>
+  <div id="root" data-composition-id="beat09" data-width="1080" data-height="1920">
+    <div id="match-wrap" data-layout-allow-overflow>
+      <div id="scene-grade" data-layout-allow-overflow>
+        <div id="scene-camera" data-layout-allow-overflow>
+          <img id="scene-bg" src="assets/bg-sabha-wide.png" alt="Sabha" data-layout-ignore />
+          <img id="ashtavakra-ecu" src="assets/ashtavakra-closeup.png" alt="Ashtavakra ECU" data-layout-ignore />
+        </div>
+      </div>
+    </div>
+    <svg id="eye-ring" viewBox="0 0 1080 1920" data-layout-ignore>
+      <circle cx="540" cy="806" r="140" fill="none" stroke="#ffd24a" stroke-width="6" />
+    </svg>
+  </div>
+  <script src="assets/vfx/living-motion-kit.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const dur = 2.70;
+
+      // MATCH_CUT radial alignment
+      tl.fromTo("#match-wrap", { clipPath: "circle(8% at 50% 42%)" }, { clipPath: "circle(100% at 50% 42%)", duration: 0.32, ease: "power3.inOut" }, 0);
+      tl.fromTo("#eye-ring", { opacity: 0.9, scale: 0.5, transformOrigin: "540px 806px" }, { opacity: 0, scale: 4.5, duration: 0.34, ease: "power2.out" }, 0);
+
+      // Push-In
+      tl.fromTo("#scene-bg", { scale: 1.02 }, { scale: 1.14, duration: dur, ease: "none" }, 0);
+      tl.fromTo("#ashtavakra-ecu", { scale: 0.98, y: 18 }, { scale: 1.10, y: -4, duration: dur, ease: "power1.out" }, 0);
+
+            if (window.LivingMotionKit) {
+        const cam = document.getElementById("scene-camera");
+        window.LivingMotionKit.applyBreathing(tl, document.getElementById("ashtavakra-ecu"), dur, "drama");
+        window.LivingMotionKit.applyEyeGlowOrBlink(tl, cam, 0.85, "blink", { x: 540, y: 806, eyeGap: 145, lidColor: "#1a120e" });
+        window.LivingMotionKit.applyDynamicLight(tl, cam, dur, "divine-shimmer", { seed: 909 });
+      }
+      window.__timelines["beat09"] = tl;
+    })();
+  </script>
+</template>

@@ -1,0 +1,97 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "NirmalaDevanagari";
+      src: url("assets/fonts/NirmalaB.ttf") format("truetype");
+      font-weight: 700 900;
+      font-style: normal;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: visible;
+      pointer-events: none;
+      background: transparent;
+    }
+    .cap-group {
+      position: absolute;
+      left: 70px;
+      width: 940px;
+      bottom: 505px;
+      text-align: center;
+      font-family: "Archivo Black", "NirmalaDevanagari", "Montserrat", sans-serif;
+      font-weight: 900;
+      font-size: 52px;
+      line-height: 1.24;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      color: #ffffff;
+      -webkit-text-stroke: 4px #000000;
+      paint-order: stroke fill;
+      text-shadow: 0 6px 14px rgba(0, 0, 0, 0.85);
+      opacity: 0;
+      visibility: hidden;
+    }
+    .kw {
+      color: #ffd24a;
+    }
+  </style>
+  <div id="root" data-composition-id="captions" data-width="1080" data-height="1920">
+    <div id="cap-1" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>जो <span class="kw">सूरज</span> निगलने चला था,</div>
+    <div id="cap-2" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>वही अपनी <span class="kw">ताकत</span> भूल गया!</div>
+    <div id="cap-3" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>बाल हनुमान ने सूरज को <span class="kw">फल</span> समझा</div>
+    <div id="cap-4" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>और आसमान में <span class="kw">छलांग</span> लगा दी।</div>
+    <div id="cap-5" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>तभी <span class="kw">इंद्र</span> ने <span class="kw">वज्र</span> चला दिया!</div>
+    <div id="cap-6" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>पर उनकी ताकत <span class="kw">वज्र</span> ने नहीं छीनी,</div>
+    <div id="cap-7" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>असली <span class="kw">मुसीबत</span> अभी बाकी थी...</div>
+    <div id="cap-8" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>हनुमान की <span class="kw">शरारतों</span> से</div>
+    <div id="cap-9" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>तंग ऋषियों ने <span class="kw">श्राप</span> दे दिया,</div>
+    <div id="cap-10" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>"तुम अपनी <span class="kw">शक्तियाँ</span> भूल जाओगे।"</div>
+    <div id="cap-11" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>पर उस श्राप में एक <span class="kw">राज़</span> छिपा था।</div>
+    <div id="cap-12" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>बरसों बाद सामने था <span class="kw">विशाल समुद्र</span>,</div>
+    <div id="cap-13" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>और उस पार <span class="kw">सीता माता</span>।</div>
+    <div id="cap-14" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>पूरी <span class="kw">वानर सेना</span> हार मान चुकी थी...</div>
+    <div id="cap-15" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>और हनुमान <span class="kw">चुप</span> बैठे थे।</div>
+    <div id="cap-16" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>तब <span class="kw">जाम्बवंत</span> ने खोला वो राज़:</div>
+    <div id="cap-17" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>याद दिलाते ही <span class="kw">शक्ति</span> लौट आएगी!</div>
+    <div id="cap-18" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>उन्होंने कहा, "<span class="kw">उठो पवनपुत्र!</span>"</div>
+    <div id="cap-19" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>और हनुमान <span class="kw">पर्वत</span> जितने विशाल हो गए।</div>
+    <div id="cap-20" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>आपको आपकी <span class="kw">ताकत</span> कौन याद दिलाता है?</div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const cues = [
+        { id: "#cap-1",  start: 0.00,  end: 1.64 },
+        { id: "#cap-2",  start: 1.82,  end: 3.22 },
+        { id: "#cap-3",  start: 3.84,  end: 6.02 },
+        { id: "#cap-4",  start: 6.24,  end: 8.28 },
+        { id: "#cap-5",  start: 8.28,  end: 9.98 },
+        { id: "#cap-6",  start: 10.12, end: 12.14 },
+        { id: "#cap-7",  start: 12.26, end: 14.30 },
+        { id: "#cap-8",  start: 14.30, end: 15.72 },
+        { id: "#cap-9",  start: 15.72, end: 17.18 },
+        { id: "#cap-10", start: 17.18, end: 19.18 },
+        { id: "#cap-11", start: 19.18, end: 21.44 },
+        { id: "#cap-12", start: 21.44, end: 23.90 },
+        { id: "#cap-13", start: 23.90, end: 25.48 },
+        { id: "#cap-14", start: 25.48, end: 27.76 },
+        { id: "#cap-15", start: 27.76, end: 29.52 },
+        { id: "#cap-16", start: 29.68, end: 31.26 },
+        { id: "#cap-17", start: 31.66, end: 33.66 },
+        { id: "#cap-18", start: 33.88, end: 35.66 },
+        { id: "#cap-19", start: 35.82, end: 37.94 },
+        { id: "#cap-20", start: 38.68, end: 40.46 },
+      ];
+
+      cues.forEach(function (c) {
+        tl.set(c.id, { visibility: "visible" }, c.start)
+          .fromTo(c.id, { opacity: 0, scale: 0.95 }, { opacity: 1, scale: 1, duration: 0.04, ease: "power3.out" }, c.start)
+          .to(c.id, { opacity: 0, duration: 0.04, ease: "power2.in" }, c.end - 0.04)
+          .set(c.id, { opacity: 0, visibility: "hidden" }, c.end);
+      });
+
+      window.__timelines["captions"] = tl;
+    })();
+  </script>
+</template>

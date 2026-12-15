@@ -1,0 +1,34 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #b12-reveal { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); }
+    #b12-camera { position: absolute; inset: 0; transform-origin: 55% 45%; }
+    #b12-bg { position: absolute; left: -15%; top: -12%; width: 130%; height: 124%; object-fit: cover; }
+    #b12-diag { position: absolute; inset: 0; background: linear-gradient(135deg, rgba(10, 8, 20, 0.72) 0%, rgba(10, 8, 20, 0) 60%); pointer-events: none; }
+    #b12-man { position: absolute; left: 10%; top: 10%; width: 84%; height: 92%; object-fit: contain; filter: drop-shadow(0 0 24px rgba(210, 60, 45, 0.58)); }
+    #b12-ring { position: absolute; left: 50%; top: 50%; width: 980px; height: 980px; margin: -490px 0 0 -490px; pointer-events: none; z-index: 90; }
+  </style>
+  <div id="root" data-composition-id="beat12" data-width="1080" data-height="1920">
+    <div id="b12-reveal" data-layout-allow-overflow>
+      <div id="b12-camera" data-layout-allow-overflow>
+        <img id="b12-bg" src="assets/bg-storm-conflict.png" alt="Storm conflict" data-layout-ignore />
+        <div id="b12-diag" data-layout-ignore></div>
+        <img id="b12-man" src="assets/angry-man.png" alt="Man stunned" data-layout-ignore />
+      </div>
+    </div>
+    <svg id="b12-ring" viewBox="0 0 400 400" data-layout-ignore>
+      <circle cx="200" cy="200" r="180" fill="none" stroke="#ffd24a" stroke-width="5" stroke-dasharray="16 10" opacity="0" id="b12-ring-c" />
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#b12-ring-c", { opacity: 0.95, scale: 0.25, rotation: 0, transformOrigin: "200px 200px" }, { opacity: 0, scale: 1.5, rotation: -90, duration: 0.36, ease: "power2.out" }, 0)
+        .fromTo("#b12-reveal", { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1.0, duration: 0.26, ease: "power2.out" }, 0.08)
+        .fromTo("#b12-camera", { x: -55, scale: 1.02 }, { x: 55, scale: 1.10, duration: 2.60, ease: "none" }, 0.08)
+        .fromTo("#b12-bg", { x: 65 }, { x: -65, duration: 2.60, ease: "none" }, 0.08)
+        .fromTo("#b12-man", { x: -24 }, { x: 24, duration: 2.60, ease: "none" }, 0.08);
+      window.__timelines["beat12"] = tl;
+    })();
+  </script>
+</template>

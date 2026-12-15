@@ -1,0 +1,82 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    #rain-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+  <div
+    id="root"
+    data-composition-id="vfx-rain"
+    data-width="1080"
+    data-height="1920"
+    data-layout-ignore
+  >
+    <svg id="rain-svg" viewBox="0 0 1080 1920" preserveAspectRatio="none"></svg>
+  </div>
+  <script>
+    (function () {
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0;
+          a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      const rootEl = document.getElementById("root");
+      const dur = parseFloat(rootEl.getAttribute("data-duration") || "3.0");
+      const svg = document.getElementById("rain-svg");
+      const ns = "http://www.w3.org/2000/svg";
+      const rand = mulberry32(9001);
+      const tl = gsap.timeline({ paused: true });
+
+      const dropCount = 72;
+      for (let i = 0; i < dropCount; i++) {
+        const x = rand() * 1240 - 80;
+        const len = 70 + rand() * 110;
+        const opacity = 0.22 + rand() * 0.35;
+        const cycle = 0.32 + rand() * 0.22;
+        const offset = rand() * cycle;
+
+        const line = document.createElementNS(ns, "line");
+        line.setAttribute("x1", x.toFixed(1));
+        line.setAttribute("y1", (-len).toFixed(1));
+        line.setAttribute("x2", (x - len * 0.22).toFixed(1));
+        line.setAttribute("y2", "0");
+        line.setAttribute("stroke", "#d6ecff");
+        line.setAttribute("stroke-width", (1.6 + rand() * 1.4).toFixed(1));
+        line.setAttribute("stroke-linecap", "round");
+        line.setAttribute("opacity", opacity.toFixed(2));
+        svg.appendChild(line);
+
+        const reps = Math.max(0, Math.floor(dur / cycle));
+        tl.fromTo(
+          line,
+          { x: 0, y: -120 },
+          {
+            x: -440,
+            y: 2100,
+            duration: cycle,
+            repeat: reps,
+            ease: "none",
+          },
+          -offset
+        );
+      }
+
+      window.__timelines["vfx-rain"] = tl;
+    })();
+  </script>
+</template>

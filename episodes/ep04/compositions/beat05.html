@@ -1,0 +1,39 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #b5-grade { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); }
+    #b5-camera { position: absolute; inset: 0; transform-origin: 50% 45%; }
+    #b5-bg { position: absolute; left: -12%; top: -12%; width: 124%; height: 124%; object-fit: cover; filter: brightness(0.65); }
+    #b5-halo {
+      position: absolute; left: 50%; top: 44%; width: 720px; height: 720px;
+      margin-left: -360px; margin-top: -360px; border-radius: 50%;
+      background: radial-gradient(circle, #fff8d6 0%, #ffd24a 28%, rgba(255, 160, 30, 0.35) 56%, transparent 76%);
+      pointer-events: none;
+    }
+    #b5-shiva {
+      position: absolute; left: 16%; bottom: 4%; width: 68%; height: 78%;
+      object-fit: contain; object-position: 50% 18%;
+      filter: brightness(0.28) contrast(1.4) drop-shadow(0 0 26px #ffd24a);
+    }
+  </style>
+  <div id="root" data-composition-id="beat05" data-width="1080" data-height="1920">
+    <div id="b5-grade" data-layout-allow-overflow>
+      <div id="b5-camera" data-layout-allow-overflow>
+        <img id="b5-bg" src="assets/bg-kailash-temple.png" alt="Kailash" data-layout-ignore />
+        <div id="b5-halo" data-layout-ignore></div>
+        <img id="b5-shiva" src="assets/shiva-blessing.png" alt="Shiva Blessing" data-layout-ignore />
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#b5-grade", { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "power2.out" }, 0)
+        .fromTo("#b5-halo", { scale: 1.8, opacity: 0.95 }, { scale: 1.0, opacity: 0.85, duration: 0.35, ease: "power3.out" }, 0)
+        .fromTo("#b5-camera", { y: 55, scale: 1.06 }, { y: -40, scale: 1.0, duration: 2.3, ease: "power1.inOut" }, 0)
+        .fromTo("#b5-bg", { y: 20 }, { y: -25, duration: 2.3, ease: "none" }, 0)
+        .fromTo("#b5-shiva", { y: 25, scale: 0.98 }, { y: -15, scale: 1.04, duration: 2.3, ease: "none" }, 0);
+      window.__timelines["beat05"] = tl;
+    })();
+  </script>
+</template>

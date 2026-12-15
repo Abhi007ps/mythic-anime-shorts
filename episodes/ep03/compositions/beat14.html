@@ -1,0 +1,30 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #b14-grade { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); }
+    #b14-camera { position: absolute; inset: 0; transform-origin: 36% 42%; }
+    #b14-bg { position: absolute; left: -12%; top: -12%; width: 124%; height: 124%; object-fit: cover; }
+    #b14-palm-aura { position: absolute; left: 8%; top: 18%; width: 560px; height: 560px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 225, 110, 0.65) 0%, rgba(255, 210, 74, 0) 70%); pointer-events: none; }
+    #b14-buddha-hand { position: absolute; left: -24%; top: -14%; width: 165%; height: 165%; object-fit: contain; filter: drop-shadow(0 0 28px rgba(255, 210, 74, 0.65)); }
+  </style>
+  <div id="root" data-composition-id="beat14" data-width="1080" data-height="1920">
+    <div id="b14-grade" data-layout-allow-overflow>
+      <div id="b14-camera" data-layout-allow-overflow>
+        <img id="b14-bg" src="assets/bg-parable-amber.png" alt="Parable amber" data-layout-ignore />
+        <div id="b14-palm-aura" data-layout-ignore></div>
+        <img id="b14-buddha-hand" src="assets/buddha.png" alt="Buddha calm palm" data-layout-ignore />
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      // ZOOM_THROUGH settle + continuous push-in
+      tl.fromTo("#b14-grade", { opacity: 0 }, { opacity: 1, duration: 0.24, ease: "power2.out" }, 0)
+        .fromTo("#b14-camera", { scale: 0.88 }, { scale: 1.08, duration: 3.10, ease: "power1.inOut" }, 0)
+        .fromTo("#b14-palm-aura", { scale: 0.85, opacity: 0.65 }, { scale: 1.2, opacity: 1.0, duration: 3.10, ease: "power1.inOut" }, 0)
+        .fromTo("#b14-bg", { x: 18 }, { x: -18, duration: 3.10, ease: "none" }, 0);
+      window.__timelines["beat14"] = tl;
+    })();
+  </script>
+</template>

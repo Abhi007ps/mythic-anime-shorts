@@ -1,0 +1,68 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #scene-grade { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); opacity: 0; }
+    #scene-camera { position: absolute; inset: 0; transform-origin: 65% 55%; }
+    #scene-bg { position: absolute; left: -12%; top: -12%; width: 124%; height: 124%; object-fit: cover; }
+    .hero-sil {
+      position: absolute; right: 20px; bottom: 150px; width: 820px; height: 1280px; object-fit: contain;
+      filter: brightness(0.06) contrast(1.6) drop-shadow(0 0 28px #ffd24a);
+      pointer-events: none;
+    }
+    #balarama-b { opacity: 0; }
+    #hal-glow {
+      position: absolute; right: 90px; bottom: 260px; width: 420px; height: 920px;
+      pointer-events: none; filter: drop-shadow(0 0 22px #ffd24a);
+    }
+    #speedlines { position: absolute; inset: 0; pointer-events: none; opacity: 0; z-index: 30; }
+    #flash-overlay { position: absolute; inset: 0; pointer-events: none; opacity: 0; z-index: 40; }
+    #bloom-flare {
+      position: absolute; left: 50%; top: 50%; width: 900px; height: 900px;
+      margin-left: -450px; margin-top: -450px; border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 0%, #ffd24a 35%, rgba(255, 160, 30, 0) 72%);
+      mix-blend-mode: screen; pointer-events: none; opacity: 0;
+    }
+  </style>
+  <script src="assets/vfx/vfx-kit.js"></script>
+  <div id="root" data-composition-id="beat13" data-width="1080" data-height="1920">
+    <div id="scene-grade" data-layout-allow-overflow>
+      <div id="scene-camera" data-layout-allow-overflow>
+        <img id="scene-bg" src="assets/bg-dwapara-sky.png" alt="Dwapara Yuga Sky" data-layout-ignore />
+        <img id="balarama-a" class="hero-sil" src="assets/hero-pose-a.png" alt="Balarama Pose A" data-layout-ignore />
+        <img id="balarama-b" class="hero-sil" src="assets/hero-pose-b.png" alt="Balarama Pose B" data-layout-ignore />
+        <svg id="hal-glow" viewBox="0 0 200 500" data-layout-ignore>
+          <line x1="120" y1="50" x2="90" y2="470" stroke="#ffd24a" stroke-width="10" stroke-linecap="round" />
+          <path d="M120,50 Q175,65 155,125 L112,95 Z" fill="#ffd24a" stroke="#000" stroke-width="4" />
+        </svg>
+        <div id="speedlines" data-layout-ignore></div>
+        <div id="flash-overlay" data-layout-ignore></div>
+      </div>
+    </div>
+    <div id="bloom-flare" data-layout-ignore></div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const dur = 2.70;
+      tl.set("#flash-overlay", { opacity: 0 }, 0);
+      tl.set("#speedlines", { opacity: 0 }, 0);
+      // LIGHT_AURA_BLOOM
+      tl.fromTo("#bloom-flare", { scale: 0.2, opacity: 0 }, { scale: 2.3, opacity: 0.9, duration: 0.16, ease: "power2.in" }, 0)
+        .to("#bloom-flare", { scale: 2.8, opacity: 0, duration: 0.20, ease: "power2.out" }, 0.16);
+      tl.to("#scene-grade", { opacity: 1, duration: 0.18, ease: "power2.out" }, 0.12);
+      // Continuous Tilt Up (Crane)
+      tl.fromTo("#scene-bg", { y: 65, scale: 1.06 }, { y: -45, scale: 1.14, duration: dur, ease: "none" }, 0);
+      tl.fromTo("#balarama-a", { y: 40, scale: 0.98 }, { y: -15, scale: 1.04, duration: 1.15, ease: "power1.out" }, 0);
+      // 1-Frame Pose A -> Pose B Action Snap at t=1.15s ("बलराम!")
+      tl.set("#balarama-a", { opacity: 0 }, 1.15);
+      tl.set("#balarama-b", { opacity: 1 }, 1.15);
+      tl.fromTo("#balarama-b", { y: -15, scale: 1.08 }, { y: -35, scale: 1.14, duration: dur - 1.15, ease: "power2.out" }, 1.15);
+      tl.fromTo("#hal-glow", { rotation: 0, y: 30 }, { rotation: -18, y: -30, duration: dur, ease: "power2.out" }, 0);
+      if (window.VFXKit) {
+        window.VFXKit.IMPACT_FLASH(tl, document.getElementById("scene-camera"), document.getElementById("flash-overlay"), 1.15, { seed: 613, amp: 14 });
+        window.VFXKit.SPEEDLINES(tl, document.getElementById("speedlines"), 1.15, { seed: 614, duration: 0.45 });
+      }
+      window.__timelines["beat13"] = tl;
+    })();
+  </script>
+</template>

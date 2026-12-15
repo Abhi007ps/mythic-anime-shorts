@@ -1,0 +1,47 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #b09-grade { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); }
+    #b09-camera { position: absolute; inset: 0; }
+    #b09-bg { position: absolute; left: -12%; top: -12%; width: 124%; height: 124%; object-fit: cover; }
+    #b09-foot-wrap { position: absolute; left: 8%; top: 14%; width: 84%; height: 82%; pointer-events: none; }
+    #b09-krishna { width: 100%; height: 100%; object-fit: contain; object-position: 50% 85%; }
+    #b09-orbit-arrow { position: absolute; left: 50%; top: 68%; width: 380px; margin-left: -190px; pointer-events: none; filter: drop-shadow(0 0 22px #ffd24a); }
+    #b09-wiper { position: absolute; top: 38%; left: -35%; width: 420px; pointer-events: none; z-index: 45; filter: drop-shadow(0 0 24px #ffd24a); }
+  </style>
+  <div id="root" data-composition-id="beat09" data-width="1080" data-height="1920">
+    <div id="b09-grade" data-layout-allow-overflow>
+      <div id="b09-camera" data-layout-allow-overflow>
+        <img id="b09-bg" src="assets/bg-pipal-grove.png" alt="Pipal grove" data-layout-ignore />
+        <div id="b09-foot-wrap" data-layout-ignore>
+          <img id="b09-krishna" src="assets/krishna-full.png" alt="Krishna foot" data-layout-ignore />
+        </div>
+        <img id="b09-orbit-arrow" src="assets/golden-arrow.png" alt="Orbiting golden arrow" data-layout-ignore />
+      </div>
+      <img id="b09-wiper" src="assets/golden-arrow.png" alt="Arrow wiper" data-layout-ignore />
+    </div>
+  </div>
+  <script src="assets/vfx/living-motion-kit.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const dur = 4.10;
+
+      // OBJECT_PASS_WIPE: golden arrow sweeps left-to-right at identical 0.30s power4.inOut
+      tl.fromTo("#b09-grade", { clipPath: "polygon(0 0, 0 0, 0 100%, 0 100%)" }, { clipPath: "polygon(0 0, 100% 0, 100% 100%, 0 100%)", duration: 0.30, ease: "power4.inOut" }, 0);
+      tl.fromTo("#b09-wiper", { x: -200, opacity: 1 }, { x: 1550, opacity: 0, duration: 0.30, ease: "power4.inOut" }, 0);
+
+      // Pan Right + Orbiting Golden Arrow around Krishna's foot
+      tl.fromTo("#b09-bg", { x: -45, scale: 1.06 }, { x: 45, scale: 1.12, duration: dur, ease: "none" }, 0);
+      tl.fromTo("#b09-foot-wrap", { x: -25, scale: 1.02 }, { x: 25, scale: 1.08, duration: dur, ease: "power1.out" }, 0);
+      tl.fromTo("#b09-orbit-arrow", { x: -260, y: -30, rotation: -12, scale: 0.85 }, { x: 260, y: 20, rotation: 348, scale: 1.05, duration: dur, ease: "sine.inOut" }, 0);
+
+      if (window.LivingMotionKit) {
+        window.LivingMotionKit.applyBreathing(tl, document.getElementById("b09-foot-wrap"), dur, "battle");
+        window.LivingMotionKit.applyDynamicLight(tl, document.getElementById("b09-camera"), dur, "divine-shimmer", { seed: 909 });
+      }
+
+      window.__timelines["beat09"] = tl;
+    })();
+  </script>
+</template>

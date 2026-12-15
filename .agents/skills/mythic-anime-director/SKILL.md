@@ -1,0 +1,144 @@
+---
+name: mythic-anime-director
+description: Channel rulebook for the 100% automated "Option 1: High-Contrast 2D Anime Action Cuts" YouTube Shorts studio. Use when producing, directing, or assembling any episode in episodes/.
+---
+
+# Mythic Anime Director — Option 1 Rulebook
+
+> **BRAND LOCK & BESPOKE FILM BIBLE DIRECTION:**
+> 1. **LOCKED (Brand Only):** Read `shared/templates/golden-style-lock.md` for our locked visual brand identity (Option 1 cel-shaded anime art prefix, bold ink outlines, 2-tone cel shading, local Devanagari font safety in `shared/fonts/` with `line-height: 1.35` and `padding-block: 10px`, lower-third subtitle safe zone `bottom: 430px–510px`, upper-mid impact stamp safe zone `top: 240px–360px`, root-level audio, 120%+ overscale, and `-14 LUFS` mastering). Never alter those unless the user explicitly says `'unlock style'`.
+> 2. **UNLOCKED (Bespoke Per Film):** Read `shared/templates/director-playbook.md` and invent a unique `episodes/<ep>/film_bible.json` for every episode defining a custom visual motif (e.g., animated ancient geopolitical map, glowing arrow flight-path connector, ink-splatter reveal, split-screen dual timeline, silhouette lighting drama) and script-motivated transitions. Never reuse the same structural rhythm or visual gimmick from the previous episode.
+> 3. `shared/templates/scene-boilerplate.html` is **RETIRED** — never copy a fixed layout or template animation.
+
+## 1. End-to-End Automation (Step 0 -> Step 7)
+Always work hands-free from raw `voiceover` + `script.txt` inside this workspace in this exact order:
+
+- **Step 0 — Parse Script & Clean Voiceover (`scripts/parse_script.py` + `scripts/clean_audio.py`):**
+  - Run `.venv\Scripts\python.exe scripts/parse_script.py episodes/<ep>` to parse the structured `script.txt` (`Title`, `[start–end sec | Role]`, `(Visual:)`, `(On-screen text:)`, `VO:`, `Loop Check:`) into `episodes/<ep>/parsed_script.json`.
+  - Read `parsed_script.json` to choose `--pace fast` (high-energy/battle Shorts, `0.16s` pauses) or `--pace story` (spiritual/dramatic Shorts, `0.25s` pauses).
+  - Run `python scripts/clean_audio.py <raw_voiceover> --pace <fast|story> --loop` to produce `voiceover_clean.wav` (`-16 LUFS`, strict `<= 0.12s` combined loop seam when `--loop` is active, never overwrite the raw file). Pass `--no-denoise` if raw audio is already studio-clean, or `--no-loop` only if `Loop Check:` is absent and the user specifies `"no loop"`.
+  - Wire **`voiceover_clean.wav`** into root `index.html` at `data-volume="1.0"`.
+- **Step 1 — Transcribe, Align Captions & Pick Palette + BGM:**
+  - Get **exact word-level timestamps** on **`voiceover_clean.wav`** (**NEVER** the raw file) using `npx hyperframes transcribe` -> `episodes/<ep>/transcript.json`.
+  - Run `.venv\Scripts\python.exe scripts/parse_script.py episodes/<ep> --align episodes/<ep>/transcript.json` to lock Whisper timestamps onto the EXACT Devanagari `VO:` words from `script.txt` (`episodes/<ep>/captions_locked.json`, 2–4 words/pop, zero conjunct splits, 100% mythological spelling accuracy).
+  - Select ONE primary palette from `shared/templates/palettes.json` and ONE BGM track from `shared/sfx/catalog.json`.
+- **Step 2 — Invent `film_bible.json` & Present 3-Act Pre-Build Beat Plan (STOP & WAIT FOR `"Go"`):**
+  - Create `episodes/<ep>/film_bible.json` defining this film's unique `signature_motif`, `bespoke_transitions`, and `avoid_from_previous` (never reuse the previous episode's structural rhythm or visual gimmick).
+  - **Autonomous Sub-Cutting:** Treat every `[start–end sec]` block as a creative directive, NOT a single static shot. Automatically break any block longer than `3.5s` into `2–4` dynamic sub-shots (`1.8s–3.2s` each), honoring and elevating `(Visual:)` notes and placing `(On-screen text:)` as bold upper-mid anime stamps (`top: 240px–360px`) synced to `captions_locked.json` `trigger_time`.
+  - Check `shared/worlds/catalog.json`, `shared/characters/catalog.json` (with `shared/characters/bible.md`), and `shared/sfx/catalog.json` first.
+  - Present the 3-Act beat plan (Selected Color Palette, `film_bible.json` motif, Act 1/2/3 breakdown, Cold Open Hook, Loop Bridge handoff, reused assets, missing SFX list, and the Anti-Repetition Table in Section 4) and wait for `"Go"`.
+- **Step 3 — Sidechain BGM (+ Beat-Drops) & Missing SFX (`scripts/duck_bgm.py` + `scripts/fetch_sfx.py`):**
+  - Run `python scripts/duck_bgm.py --voice episodes/<ep>/voiceover_clean.wav --bgm shared/bgm/<track>.mp3 --out episodes/<ep>/assets/bgm_ducked.mp3 --loop [--drop-at <sec> ...]` (passing `--drop-at` before major twists/re-hooks for a crisp `0.55s` musical mute + punch-in) and wire `assets/bgm_ducked.mp3` into root `index.html` at `data-volume="1.0"`.
+  - For any missing SFX identified in Step 2, run `python scripts/fetch_sfx.py "<query>" <filename>.mp3 [--category <cat>]` to cache clean CC0 audio into `shared/sfx/` and `shared/sfx/catalog.json`.
+- **Step 4 — Asset Reuse & Nano Banana 3 Manual Image Handoff (`episodes/<ep>/image_prompts.md`):**
+  - **Built-in/internal image generation (`image-generator`) is DISABLED.** Never call internal image generation tools.
+  - **ASSET-REUSE FIRST:** Check `shared/worlds/catalog.json` and `shared/characters/catalog.json` first and reuse all matching approved assets.
+  - For every remaining **NEW** image required by the beat plan, generate a structured prompt manifest saved to `episodes/<ep>/image_prompts.md` **AND** printed cleanly in chat. Each entry MUST specify:
+    1. **Destination path** inside `episodes/<ep>/assets/raw/` (e.g., `episodes/ep09/assets/raw/beat01_eklavya_hook.png`).
+    2. **Asset Role:** `BG` (9:16 `1080×1920` full-bleed background, no cutout needed) OR `CHAR` / `PROP` (isolated subject on a solid clean `#FFFFFF` white or high-contrast flat background so `scripts/cutout.py` extracts crisp ink edges).
+    3. **Ready-to-copy Nano Banana 3 Prompt:** Already combining Mandatory Option 1 Cel-Shaded Anime Art Prefix + Episode Color Palette (`shared/templates/palettes.json`) + Character Bible consistency traits + exact framing/pose instructions.
+  - Create `episodes/<ep>/assets/raw/` automatically, then **PAUSE** and ask the user to drop the generated images into `episodes/<ep>/assets/raw/` and reply `"Images ready"`.
+  - **Resume Protocol upon `"Images ready"`:**
+    1. Verify every expected filename listed in `image_prompts.md` exists inside `episodes/<ep>/assets/raw/` (if any file is missing or slightly misnamed, list the exact missing files and wait).
+    2. Copy all `BG` images cleanly into `episodes/<ep>/assets/`.
+    3. Run `.venv\Scripts\python.exe scripts/cutout.py` on all `CHAR` and `PROP` images from `episodes/<ep>/assets/raw/` into transparent PNGs in `episodes/<ep>/assets/`, checking alpha edges for clean cutouts.
+    4. Proceed directly into Step 5 (HyperFrames scene assembly).
+- **Step 5 — Assemble HyperFrames Scenes:**
+  - Build `episodes/<ep>/` using `shared/vfx/vfx-kit.js` (`IMPACT_FLASH`, `SPEEDLINES`, `INK_SLASH_WIPE`), `shared/vfx/living-motion-kit.js` (`applyBreathing`, `applyClothFlameRipple`, `applyEyeGlowOrBlink`, `applyDynamicLight`), a `0.35s` `LOOP_BRIDGE` at the end of the final beat (unless `"no loop"`), and peak-aligned root `<audio>` SFX in `index.html`.
+- **Step 6 — Self-Audit, Validate, Visual QC & 3-Critic Screening Panel:**
+  - Run `.venv\Scripts\python.exe scripts/self_audit.py episodes/<ep>`, `npx hyperframes validate`, `npx hyperframes check`, `.venv\Scripts\python.exe scripts/qc_contact_sheet.py episodes/<ep>`, and `.venv\Scripts\python.exe scripts/qc_contact_sheet.py episodes/<ep> --transitions`.
+  - Inspect BOTH `episodes/<ep>/qc_sheet.png` and `episodes/<ep>/qc_transitions.png`, run the **3-Critic Screening Panel + Director Tie-Breaker** (Section 9 & `shared/templates/director-playbook.md` Section 7), and execute any needed surgical fixes before opening preview.
+- **Step 7 — Archive, Preview & Master (`scripts/master_video.py`):**
+  - Archive any new high-quality reusable backgrounds, props, or character expressions into `shared/worlds/` or `shared/characters/` (updating their `catalog.json`).
+  - Open HyperFrames Studio preview (`npx hyperframes preview --foreground`), render with `npx hyperframes render`, and run `python scripts/master_video.py <rendered.mp4>` as the final post-render step (`-14 LUFS` YouTube Shorts compliance).
+
+**Never** ask the user for external AI video clips, and **never** invoke internal/built-in `image-generator` (always use the Nano Banana 3 manual handoff in Step 4).
+
+## 2. Mandatory Art Prefix & Story Color Palette
+Prepend this exact prefix to **EVERY** image generation prompt, followed immediately by the episode's selected `prompt_suffix` from `shared/templates/palettes.json` (`MONSOON_GOLD`, `KURUKSHETRA_CRIMSON`, `HIMALAYAN_SAFFRON`, `ROYAL_SANDSTONE`, or `FOREST_MYSTIC`):
+
+> `High-contrast 2D Indian mythic anime frame inspired by Ramayana: The Legend of Prince Rama and modern battle anime. Thick clean black ink outlines, crisp 2-tone cel shading, dramatic indigo/obsidian shadows with glowing golden-amber rim lighting, expressive sharp anime eyes, vibrant flat color blocks. ZERO photorealism, ZERO painterly blending, ZERO 3D render look, ZERO airbrush shading.`
+
+For characters and isolated props destined for `scripts/cutout.py`, append: `Isolated full figure on a pure solid #FFFFFF white background, zero drop shadow, zero background elements.`
+
+## 3. Character Consistency
+Save locked character designs (turnarounds / canonical hero sheets) in `shared/characters/` and pass them as reference images whenever generating new poses for that character.
+
+## 4. Strict Anti-Repetition & Creative Direction Rules
+Before building any episode, direct it using `shared/templates/director-playbook.md`:
+
+- **MOOD ANALYSIS PER SECTION:** Analyze `script.txt` and assign a **Mood Mode** (`Epic/Battle`, `Spiritual/Devotion`, `History/Mystery`, or `Emotional/Drama`) per section—allowing mood shifts across the Short. Match pacing, lighting, VFX, and camera feel to the section's mood (never force battle shakes or `SPEEDLINES` onto peaceful, devotional, or historical beats).
+- **NO-REPEAT RULE:** Never use the same **Shot Framing**, **Camera Movement Direction**, **Layout Type**, or **Transition Type** on two consecutive beats. Cycle across the 6 Shot Framings (`Extreme Close-Up`, `Medium Character`, `Low-Angle Hero`, `High-Angle Wide / Map`, `Backlit Silhouette`, `Multi-Panel Comic Layout`) and the 8 Creative Transitions (`WHIP_TRANSITION`, `INK_SLASH_WIPE`, `ZOOM_THROUGH`, `MATCH_CUT`, `OBJECT_PASS_WIPE`, `LIGHT_AURA_BLOOM`, `MANDALA_IRIS_REVEAL`, `MANGA_SPLIT_PANELS`).
+- **SCRIPT-MOTIVATED CREATIVITY:** Every 40–60s Short MUST include at least **3 custom script-motivated moments** (such as a `MATCH_CUT`, `OBJECT_PASS_WIPE`, `MANGA_SPLIT_PANELS` sequence, or animated historical map/scroll).
+- **TWO-TRACK OVERLAPS & ANTI-BLANK RULES:** Place alternating scenes on `data-track-index="1"` and `data-track-index="2"` with **`0.25s–0.40s` overlaps**. Bridge overlaps with one of the 8 deterministic, seek-safe GSAP/SVG transitions—**never** plain opacity cross-fades or fades to black. Always:
+  1. Set `#root { background: transparent; }` on every `beat*.html` (only root `index.html` has `#07060b`).
+  2. Keep the outgoing beat full-frame underneath (never shrink outgoing `clipPath` to `0%`).
+  3. Put both the `clipPath` reveal and the `#slash` / foreground wipe element inside the **incoming** beat with identical `0.30s` `power4.inOut` timing (`INK_SLASH_WIPE` / `OBJECT_PASS_WIPE`).
+  4. Never rename `data-composition-id` on `vfx-embers` / `vfx-god-rays` / `vfx-rain` hosts on `index.html`.
+- **TRANSITION SFX ADAPTATION (100% Rule):** EVERY scene boundary MUST have a unique root-level `<audio>` element in `index.html` at `data-volume="0.55"`, peak-aligned to the exact cut frame (`npx hyperframes audio <file> --json`), **matching the sound to the transition type from `shared/sfx/`** (per `director-playbook.md`) instead of repeating the same whoosh every time.
+- **SELF-AUDIT IN BEAT PLAN:** When showing the user the pre-build beat-by-beat table, you MUST declare:
+  1. **Selected Color Palette:** One palette ID from `shared/templates/palettes.json`.
+  2. **Act Breakdown:** `Act 1 — Hook (0s–5s)`, `Act 2 — Build & Tension (5s–35s)`, `Act 3 — Climax & Payoff (final 10–15s)`.
+  3. **Cold Open Hook:** How Frame 0 (`0.0s`) starts mid-motion with zero fade-in, an opening SFX accent within `0.15s`, and immediate caption visibility.
+  4. **Loop Bridge Handoff:** How the final `0.35s` of the last beat connects seamlessly back into `0.0s` of Beat 1 (unless `"no loop"` is specified).
+  5. **Anti-Repetition Table:** Columns `[Beat | Time | Act | Mood | Framing | Layout | Camera Move | Transition | SFX]` confirming **zero back-to-back repeats** across Framing, Layout, Camera Move, and Transition (and at least 3 custom script-motivated moments for 40–60s Shorts) before waiting for the user's `"Go"`.
+
+## 5. Script-Driven Action & Impact Beats
+- **Peak-Aligned Impact Rule:** Always align `IMPACT_FLASH` and major hit SFX to the **loudest syllable/keyword timestamp from the transcription** rather than generic beat starts.
+- On **Epic / Battle** impact beats, use a **1-frame 2-pose action snap** (`Pose A -> Pose B`) cut on an SFX hit (`impact-deep.mp3`, `sword-clash.mp3`, `war-drum.mp3`, `thunder-clap.mp3`, `earth-rumble.mp3`) paired with `IMPACT_FLASH` + `SPEEDLINES` from `shared/vfx/vfx-kit.js`.
+- On **Spiritual / Devotion**, **History / Mystery**, and **Emotional / Drama** beats, use smooth continuous reveals, light blooms, subtle parallax shifts, map/scroll animations, or panel snaps appropriate to the mood, pairing ambient/stinger cues from `shared/sfx/catalog.json` (e.g., `temple-bell.mp3`, `singing-bowl.mp3`, `river-flowing.mp3`, `rain-sound.mp3`, `wind-howling.mp3`, `stone-slide.mp3`, `parchment-flip.mp3`, `reverse-cymbal.mp3`).
+- Always consult `shared/sfx/catalog.json` when selecting from our SFX and BGM tracks (`bgm-emotional`, `bgm-heroic`, `bgm-mystery`, `bgm-mystical`, `bgm-om-chant`, `bgm-rebellion`).
+- **Auto-Fetch Missing SFX:** During beat planning, always check `shared/sfx/catalog.json` first. If a scene needs a specific sound that isn't in our library yet (like an arrow zip, temple cymbal, or thunder crack), run `python scripts/fetch_sfx.py "<query>" <filename>.mp3 [--category <cat>]` to download a clean CC0 match from Freesound automatically and cache it in `shared/sfx/` (and `catalog.json`) for future episodes.
+
+## 6. Continuous 2.5D Motion (120% Overscaled) & Living Secondary Motion
+- Overscale all moving scene layers (`120%–130%`) and animate continuously from `t = 0` to scene end across distinct depth planes (`BG`, `Prop`, `Hero`, `FG`). Never leave a frame static, and vary camera movement direction/curves between consecutive beats.
+- **Mandatory Living Layers Rule (`shared/vfx/living-motion-kit.js`):** Every character shot MUST include `applyBreathing` (parenting any held/lifted prop inside the same wrapper when needed so zero-gap prop contact never breaks), and every beat MUST include at least one living environment layer (`applyDynamicLight`, `applyClothFlameRipple` on capes/flames/clouds/mist/foliage ONLY—never faces, or weather VFX).
+- **Close-Up Polish Rule:** Use `applyEyeGlowOrBlink` on at least **2 close-up / extreme-close-up beats** per 40–60s Short (never on distant/wide figures where alignment could drift).
+
+## 7. Prop Contact & Polish
+- Lock held/lifted props directly onto the character's exact pixel anchor (e.g., fingertip/hand coordinates inside the same parent group) with **zero gap**.
+- **Multi-Panel Framing & Headroom:** Inside `Multi-Panel Comic Layout` boxes, always set `object-position: 50% 18%` (never default center-crop) and leave headroom so heads/crowns are never clipped by panel borders; never place character cutouts on plain flat solid-color boxes (always give each panel a cel-shaded environment/aura backdrop, and match character posture to the script verb, e.g. seated vs. standing).
+- Apply global anime grading (`contrast(1.08) saturate(1.12)`) on the scene container + `shared/vfx/vfx-vignette-grain.html` overlay on root `index.html`.
+- Layer weather overlays (`shared/vfx/vfx-rain.html`, `vfx-embers.html`, `vfx-god-rays.html`) on root `index.html` as needed.
+- Put **all `<audio>` tags strictly on root `index.html`** (never inside sub-compositions):
+  - Voiceover (`voiceover_clean.wav`): `data-volume="1.0"`
+  - BGM (`assets/bgm_ducked.mp3`): `data-volume="1.0"` (sidechain ducking and fades are baked in by `scripts/duck_bgm.py`)
+  - Hit / Ambience SFX: `data-volume` between `0.30` and `0.40`
+  - Transition SFX: `data-volume="0.55"`
+
+## 8. Anime Subtitles & Upper-Mid Impact Stamps
+- **Local Devanagari Fonts (`shared/fonts/` -> `assets/fonts/`):** Copy `shared/fonts/NotoSansDevanagari-Variable.ttf` and `shared/fonts/Khand-Bold.ttf` into `episodes/<ep>/assets/fonts/` and load via `@font-face` (`"NotoDevanagari"` / `"KhandDevanagari"`).
+- **Matra & Shirorekha Safety (MANDATORY):** Every Devanagari text container (captions AND `(On-screen text:)` stamps) MUST set `line-height: 1.35; padding-block: 10px;` so upper/lower matras and shirorekha strokes never clip.
+- **Lower-Third VO Subtitles (`captions_locked.json`):** Single-line cues (`white-space: nowrap`, `52px`, `2–4 words` per pop, never splitting Hindi conjuncts) in the **lower safe zone** (`bottom: 430px–510px` on `1080×1920`), matching exact `script.txt` Devanagari spelling, with `4px` black stroke and `#ffd24a` keyword highlight.
+- **Upper-Mid Impact Stamps (`(On-screen text:)`):** Placed strictly in `top: 240px–360px` (never colliding with lower-third captions), synced to `on_screen_triggers[].trigger_time` from `captions_locked.json`.
+
+## 9. Quality Gate, Self-Audit & Self-Repair Loop Rule
+Before opening HyperFrames Studio preview or running `scripts/master_video.py`, always run:
+```bash
+.venv\Scripts\python.exe scripts/self_audit.py episodes/<ep>
+npx hyperframes validate
+npx hyperframes check
+.venv\Scripts\python.exe scripts/qc_contact_sheet.py episodes/<ep>
+.venv\Scripts\python.exe scripts/qc_contact_sheet.py episodes/<ep> --transitions
+```
+Then visually inspect BOTH `episodes/<ep>/qc_sheet.png` and `episodes/<ep>/qc_transitions.png` (using `read_file`) against all **5 QC Points**:
+1. **Cutout Cleanliness:** Zero white halos or jagged alpha borders.
+2. **Prop & Eye-Glow Alignment:** Held props locked with zero gap; close-up eye glows/blinks centered on actual eyes.
+3. **Caption & Stamp Safe Zones:** Lower-third `VO` captions in `bottom: 430px–510px`; `(On-screen text:)` stamps in `top: 240px–360px`; zero collision and zero clipped Hindi matras.
+4. **Cold Open, Transitions & Loop Seam:** Frame 0 (`0.00s`) is active mid-motion with zero fade-in; transition micro-bursts show zero black flashes or pop-ins; final frame (`duration - 0.05s`) connects cleanly to Frame 0.
+5. **Brand & Film Bible Lock:** Crisp black ink outlines, 2-tone cel shading, consistent episode palette, and bespoke `film_bible.json` motif.
+
+**3-Critic Screening Panel + Director Tie-Breaker (Post-QC Gate):**
+Right after `self_audit.py`, `hyperframes check`, and `qc_contact_sheet.py --transitions` generate `qc_sheet.png` and `qc_transitions.png`, evaluate the assembled episode (`qc_sheet.png`, `qc_transitions.png`, `captions_locked.json`, `script.txt`, and scene/root code) using the 3 sharply defined critic scorecards (rubric in `shared/templates/director-playbook.md` Section 7) — **NO chatty roleplay or back-and-forth debate**:
+- **Critic 1 — The Impatient Scroller (Retention & Pacing):** Scores Frame 0 hook immediacy, sub-cut rhythm (`1.8s–3.2s` target, flagging sluggish holds), `15s` re-hook impact, and Frame 0 ↔ Final Frame loop continuity.
+- **Critic 2 — The Anime Art Director (Visual Craft & Typography):** Inspects `qc_sheet.png` and `qc_transitions.png` for cutout edge halos, prop/eye-glow alignment, transition overlap smoothness, palette lock, and Devanagari stamp/caption safe zones and matra clearance.
+- **Critic 3 — The Mythic Story Purist (Emotion & Cultural Accuracy):** Checks that visual mood, camera energy, and `(On-screen text:)` stamps match the emotional intent and cultural accuracy of `script.txt`.
+
+Each critic outputs **ONLY**:
+- `Score: X/10`
+- `Strength: <1 concise line>`
+- `Blockers: <max 2 exact beat/file references, or "None">`
+
+**Approval & Surgical Auto-Fix Rule (STRICT 1-ROUND CAP):**
+- **Approval:** If all 3 critics score **`>= 8/10`** with zero critical blockers, the Director approves immediately and opens HyperFrames Studio preview (`npx hyperframes preview --foreground`).
+- **Surgical Auto-Fix (Max 1 Round):** If any critic scores **`< 8/10`**, the Director resolves conflicting notes, selects **up to 3 surgical fixes** (CSS framing/scale/crop, GSAP eases/timings, lighting/VFX overlays, caption/stamp positioning, or `duck_bgm.py`/SFX timing — **NEVER** deleting or requesting new Nano Banana 3 images), applies them, re-runs `self_audit.py` and `qc_contact_sheet.py`, prints the updated scorecard once, and opens HyperFrames Studio preview.

@@ -1,0 +1,74 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #b13-grade { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); }
+    #b13-camera { position: absolute; inset: 0; transform-origin: 50% 50%; }
+    #b13-bg { position: absolute; left: -14%; top: -12%; width: 128%; height: 124%; object-fit: cover; }
+    #b13-left {
+      position: absolute; inset: 0;
+      clip-path: polygon(0 0, 56% 0, 44% 100%, 0 100%);
+      overflow: hidden;
+    }
+    #b13-right {
+      position: absolute; inset: 0;
+      clip-path: polygon(56% 0, 100% 0, 100% 100%, 44% 100%);
+      overflow: hidden;
+    }
+    #b13-m-a, #b13-m-b {
+      position: absolute; left: -4%; top: 14%; width: 64%; height: 74%;
+      object-fit: contain; object-position: 50% 18%;
+    }
+    #b13-m-b { opacity: 0; }
+    #b13-bh {
+      position: absolute; right: -4%; top: 14%; width: 64%; height: 74%;
+      object-fit: contain; object-position: 50% 18%;
+    }
+    #b13-split-line { position: absolute; inset: 0; pointer-events: none; }
+    #b13-flash { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+    #b13-slash { position: absolute; inset: 0; pointer-events: none; }
+  </style>
+  <div id="root" data-composition-id="beat13" data-width="1080" data-height="1920">
+    <div id="b13-grade" data-layout-allow-overflow>
+      <div id="b13-camera" data-layout-allow-overflow>
+        <img id="b13-bg" src="assets/bg-celestial-garden.png" alt="Garden" data-layout-ignore />
+        <div id="b13-left" data-layout-ignore>
+          <img id="b13-m-a" src="assets/mohini-graceful.png" alt="Mohini A" />
+          <img id="b13-m-b" src="assets/mohini-dance-waist.png" alt="Mohini Waist" />
+        </div>
+        <div id="b13-right" data-layout-ignore>
+          <img id="b13-bh" src="assets/bhasmasur-dance-waist.png" alt="Bhasmasur Waist" />
+        </div>
+        <svg id="b13-split-line" viewBox="0 0 1080 1920" preserveAspectRatio="none" data-layout-ignore>
+          <line x1="605" y1="0" x2="475" y2="1920" stroke="#ffd24a" stroke-width="10" />
+        </svg>
+      </div>
+      <div id="b13-flash" data-layout-ignore></div>
+    </div>
+    <svg id="b13-slash" viewBox="0 0 1080 1920" preserveAspectRatio="none" data-layout-ignore>
+      <polygon points="340,-40 420,-40 -40,1960 -120,1960" fill="#09080c" stroke="#f5b82e" stroke-width="12" />
+    </svg>
+  </div>
+  <script src="assets/vfx/vfx-kit.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const cam = document.getElementById("b13-camera");
+      const flash = document.getElementById("b13-flash");
+
+      tl.set("#b13-flash", { opacity: 0 }, 0)
+        .fromTo("#b13-grade", { clipPath: "polygon(-100% 0%, 0% 0%, -35% 100%, -135% 100%)" }, { clipPath: "polygon(0% 0%, 140% 0%, 105% 100%, 0% 100%)", duration: 0.30, ease: "power4.inOut" }, 0)
+        .fromTo("#b13-slash", { x: -380, opacity: 1 }, { x: 1180, opacity: 1, duration: 0.30, ease: "power4.inOut" }, 0)
+        .set("#b13-slash", { opacity: 0 }, 0.30)
+        .fromTo("#b13-camera", { x: 35 }, { x: -45, duration: 3.0, ease: "none" }, 0)
+        .fromTo("#b13-bg", { x: 40 }, { x: -50, duration: 3.0, ease: "none" }, 0)
+        .set("#b13-m-a", { opacity: 0 }, 1.25)
+        .set("#b13-m-b", { opacity: 1 }, 1.25)
+        .to("#b13-camera", { scale: 2.35, duration: 0.3, ease: "power3.in" }, 3.0);
+
+      if (window.VFXKit) {
+        window.VFXKit.IMPACT_FLASH(tl, cam, flash, 1.25, { seed: 1301, baseScale: 1.0, amp: 10 });
+      }
+      window.__timelines["beat13"] = tl;
+    })();
+  </script>
+</template>

@@ -1,0 +1,63 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #reveal-wrap { position: absolute; inset: 0; opacity: 0; }
+    #scene-grade { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); }
+    #scene-camera { position: absolute; inset: 0; transform-origin: 35% 50%; }
+    #scene-bg {
+      position: absolute; left: -12%; top: -12%; width: 124%; height: 124%;
+      object-fit: cover;
+    }
+    #sujata {
+      position: absolute; left: -14%; top: 14%; width: 96%; height: 84%;
+      object-fit: contain; pointer-events: none;
+    }
+    #womb-glow {
+      position: absolute; left: 18%; top: 48%; width: 320px; height: 320px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,218,100,0.65) 0%, rgba(255,170,40,0.18) 55%, transparent 75%);
+      pointer-events: none;
+    }
+    #aura-bloom {
+      position: absolute; inset: 0;
+      background: radial-gradient(circle at 50% 50%, #fff8dc 0%, #ffd24a 50%, rgba(255,180,40,0) 90%);
+      opacity: 0; pointer-events: none;
+    }
+  </style>
+  <div id="root" data-composition-id="beat03" data-width="1080" data-height="1920">
+    <div id="reveal-wrap" data-layout-allow-overflow>
+      <div id="scene-grade" data-layout-allow-overflow>
+        <div id="scene-camera" data-layout-allow-overflow>
+          <img id="scene-bg" src="assets/bg-hermitage-fire.png" alt="Hermitage Fire" data-layout-ignore />
+          <div id="womb-glow" data-layout-ignore></div>
+          <img id="sujata" src="assets/sujata-mother.png" alt="Mother Sujata" data-layout-ignore />
+        </div>
+      </div>
+    </div>
+    <div id="aura-bloom" data-layout-ignore></div>
+  </div>
+  <script src="assets/vfx/living-motion-kit.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const dur = 3.70;
+
+      // LIGHT_AURA_BLOOM transition
+      tl.fromTo("#aura-bloom", { opacity: 0, scale: 0.4 }, { opacity: 0.95, scale: 1.5, duration: 0.16, ease: "power2.in" }, 0);
+      tl.set("#reveal-wrap", { opacity: 1 }, 0.15);
+      tl.to("#aura-bloom", { opacity: 0, scale: 2.0, duration: 0.22, ease: "power2.out" }, 0.16);
+
+      // Pan Right + gentle spiritual drift
+      tl.fromTo("#scene-bg", { x: -24, scale: 1.05 }, { x: 24, scale: 1.09, duration: dur, ease: "none" }, 0);
+      tl.fromTo("#sujata", { x: -18, scale: 0.98 }, { x: 22, scale: 1.04, duration: dur, ease: "power1.inOut" }, 0);
+      tl.fromTo("#womb-glow", { scale: 0.85, opacity: 0.55 }, { scale: 1.25, opacity: 0.90, duration: dur, ease: "power1.inOut" }, 0);
+
+            if (window.LivingMotionKit) {
+        const cam = document.getElementById("scene-camera");
+        window.LivingMotionKit.applyBreathing(tl, document.getElementById("sujata"), dur, "spiritual");
+        window.LivingMotionKit.applyDynamicLight(tl, cam, dur, "firelight", { seed: 303 });
+      }
+      window.__timelines["beat03"] = tl;
+    })();
+  </script>
+</template>

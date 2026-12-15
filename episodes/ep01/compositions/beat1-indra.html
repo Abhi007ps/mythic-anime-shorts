@@ -1,0 +1,174 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #0a0914;
+    }
+    #b1-grade {
+      position: absolute;
+      inset: 0;
+      filter: contrast(1.08) saturate(1.12);
+    }
+    #b1-camera {
+      position: absolute;
+      inset: 0;
+      transform-origin: 50% 42%;
+    }
+    #b1-bg {
+      position: absolute;
+      left: -12%;
+      top: -12%;
+      width: 124%;
+      height: 124%;
+      object-fit: cover;
+    }
+    #b1-lightning {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+    #b1-hero-breath {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .b1-hero {
+      position: absolute;
+      left: -10%;
+      top: -4%;
+      width: 120%;
+      height: 112%;
+      object-fit: contain;
+      pointer-events: none;
+    }
+    #b1-pose-b {
+      opacity: 0;
+    }
+    #b1-fg-clouds {
+      position: absolute;
+      left: -15%;
+      bottom: -8%;
+      width: 130%;
+      height: 520px;
+      pointer-events: none;
+    }
+    #b1-speedlines {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+    #b1-flash {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+  </style>
+  <div id="root" data-composition-id="beat1-indra" data-width="1080" data-height="1920">
+    <div id="b1-grade" data-layout-allow-overflow>
+      <div id="b1-camera" data-layout-allow-overflow>
+        <img id="b1-bg" src="assets/beat1-storm-bg.png" alt="Storm sky" data-layout-ignore />
+        <svg id="b1-lightning" viewBox="0 0 1080 1920" preserveAspectRatio="none" data-layout-ignore>
+          <polyline
+            points="210,0 165,340 280,380 190,780 310,820 220,1260"
+            fill="none"
+            stroke="#fff7d6"
+            stroke-width="14"
+            stroke-linejoin="miter"
+          />
+          <polyline
+            points="860,0 910,290 790,340 895,700 770,740 850,1150"
+            fill="none"
+            stroke="#ffd24a"
+            stroke-width="10"
+            stroke-linejoin="miter"
+          />
+        </svg>
+        <div id="b1-hero-breath" data-layout-allow-overflow>
+          <img id="b1-pose-a" class="b1-hero" src="assets/indra-pose-a.png" alt="Indra Pose A" data-layout-ignore />
+          <img id="b1-pose-b" class="b1-hero" src="assets/indra-pose-b.png" alt="Indra Pose B" data-layout-ignore />
+        </div>
+        <svg id="b1-fg-clouds" viewBox="0 0 1400 520" preserveAspectRatio="none" data-layout-ignore>
+          <path
+            d="M0,520 L0,270 Q160,170 330,240 Q480,120 710,210 Q940,130 1120,230 Q1280,160 1400,250 L1400,520 Z"
+            fill="#090812"
+            stroke="#ffd24a"
+            stroke-width="4"
+          />
+        </svg>
+      </div>
+      <div id="b1-speedlines" data-layout-ignore></div>
+      <div id="b1-flash" data-layout-ignore></div>
+    </div>
+  </div>
+  <script src="assets/vfx/vfx-kit.js"></script>
+  <script src="assets/vfx/living-motion-kit.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+
+      // ZERO-DELAY COLD OPEN: Frame 0 starts mid-motion (zero fade-in, full-frame hero & clouds)
+      tl.fromTo("#b1-camera", { scale: 1.06, y: 0 }, { scale: 1, y: 0, duration: 0.20, ease: "power4.out" }, 0);
+
+      // Continuous 2.5D parallax (BG 0.35x, Hero 1.0x, FG 1.45x)
+      tl.fromTo("#b1-bg", { x: -24, y: -18, scale: 1.02 }, { x: 24, y: 18, scale: 1.08, duration: 2.2, ease: "none" }, 0);
+      tl.fromTo("#b1-pose-a", { x: 16, y: 12, scale: 0.99 }, { x: -16, y: -10, scale: 1.05, duration: 1.05, ease: "power1.out" }, 0);
+      tl.fromTo("#b1-pose-b", { x: -16, y: -10, scale: 1.05 }, { x: -46, y: -28, scale: 1.12, duration: 1.15, ease: "power1.out" }, 1.05);
+      tl.fromTo("#b1-fg-clouds", { x: 55, y: 20 }, { x: -65, y: -15, duration: 2.2, ease: "none" }, 0);
+
+      // Lightning flicker
+      tl.fromTo("#b1-lightning", { opacity: 0 }, { opacity: 0.85, duration: 0.04, ease: "none" }, 0.42)
+        .to("#b1-lightning", { opacity: 0, duration: 0.10, ease: "power2.out" }, 0.46)
+        .fromTo("#b1-lightning", { opacity: 0 }, { opacity: 0.95, duration: 0.04, ease: "none" }, 1.05)
+        .to("#b1-lightning", { opacity: 0, duration: 0.14, ease: "power2.out" }, 1.09);
+
+      // Mandatory 1-frame 2-pose snap at t = 1.05s (Vajra raised -> Vajra slammed down)
+      tl.set("#b1-pose-a", { opacity: 0 }, 1.05);
+      tl.set("#b1-pose-b", { opacity: 1 }, 1.05);
+
+      if (window.MythicVFX) {
+        window.MythicVFX.IMPACT_FLASH(tl, document.getElementById("b1-camera"), document.getElementById("b1-flash"), 1.05, {
+          seed: 101,
+          baseScale: 1.0,
+          amp: 16,
+        });
+        window.MythicVFX.SPEEDLINES(tl, document.getElementById("b1-speedlines"), 1.05, {
+          seed: 201,
+          count: 44,
+          duration: 0.36,
+          color: "#ffd24a",
+          peakOpacity: 0.45,
+        });
+      }
+
+      if (window.LivingMotionKit) {
+        window.LivingMotionKit.applyBreathing(tl, document.getElementById("b1-hero-breath"), 2.2, "battle");
+        window.LivingMotionKit.applyDynamicLight(tl, document.getElementById("b1-camera"), 2.2, "storm-flash", {
+          peaks: [0.42, 1.05],
+          seed: 101,
+        });
+        window.LivingMotionKit.applyEyeGlowOrBlink(tl, document.getElementById("b1-hero-breath"), 1.05, "flare", {
+          x: 540,
+          y: 500,
+          color: "#7cc8ff",
+          coreColor: "#ffffff",
+          scale: 1.05,
+        });
+      }
+
+      // WHIP_TRANSITION downward into Beat 2 (t = 2.20s -> 2.48s)
+      tl.fromTo(
+        "#b1-camera",
+        { y: 0, scaleY: 1 },
+        { y: 1980, scaleY: 1.18, duration: 0.28, ease: "power4.in", immediateRender: false },
+        2.20
+      );
+
+      window.__timelines["beat1-indra"] = tl;
+    })();
+  </script>
+</template>

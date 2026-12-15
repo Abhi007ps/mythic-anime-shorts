@@ -1,0 +1,47 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #match-wrap { position: absolute; inset: 0; clip-path: circle(0% at 50% 48%); }
+    #scene-grade { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); }
+    #scene-camera { position: absolute; inset: 0; transform-origin: 38% 48%; }
+    #scene-bg {
+      position: absolute; left: -12%; top: -12%; width: 124%; height: 124%;
+      object-fit: cover;
+    }
+    #reunion {
+      position: absolute; left: -12%; top: 10%; width: 112%; height: 84%;
+      object-fit: contain; pointer-events: none;
+    }
+  </style>
+  <div id="root" data-composition-id="beat15" data-width="1080" data-height="1920">
+    <div id="match-wrap" data-layout-allow-overflow>
+      <div id="scene-grade" data-layout-allow-overflow>
+        <div id="scene-camera" data-layout-allow-overflow>
+          <img id="scene-bg" src="assets/bg-mandala-gold.png" alt="Mandala Gold" data-layout-ignore />
+          <img id="reunion" src="assets/kahoda-reunion.png" alt="Father Son Reunion" data-layout-ignore />
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="assets/vfx/living-motion-kit.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const dur = 2.50;
+
+      // MATCH_CUT
+      tl.fromTo("#match-wrap", { clipPath: "circle(10% at 50% 48%)" }, { clipPath: "circle(100% at 50% 48%)", duration: 0.32, ease: "power3.inOut" }, 0);
+
+      // Push-In
+      tl.fromTo("#scene-bg", { scale: 1.02 }, { scale: 1.12, duration: dur, ease: "none" }, 0);
+      tl.fromTo("#reunion", { scale: 0.96, y: 14 }, { scale: 1.06, y: -10, duration: dur, ease: "power1.out" }, 0);
+
+            if (window.LivingMotionKit) {
+        const cam = document.getElementById("scene-camera");
+        window.LivingMotionKit.applyBreathing(tl, document.getElementById("reunion"), dur, "drama", { ampY: 0 });
+        window.LivingMotionKit.applyDynamicLight(tl, cam, dur, "divine-shimmer", { seed: 1515 });
+      }
+      window.__timelines["beat15"] = tl;
+    })();
+  </script>
+</template>

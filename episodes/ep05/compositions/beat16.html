@@ -1,0 +1,45 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #scene-grade { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); }
+    #scene-camera { position: absolute; inset: 0; transform-origin: 58% 48%; }
+    #scene-bg { position: absolute; left: -12%; top: -12%; width: 124%; height: 124%; object-fit: cover; }
+    .scene-hero { position: absolute; left: 4%; top: 4%; width: 112%; height: 108%; object-fit: contain; pointer-events: none; }
+    #scene-pose-b { opacity: 0; }
+    #scene-speedlines, #scene-flash { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+  </style>
+  <div id="root" data-composition-id="beat16" data-width="1080" data-height="1920">
+    <div id="scene-grade" data-layout-allow-overflow>
+      <div id="scene-camera" data-layout-allow-overflow>
+        <img id="scene-bg" src="assets/bg-awakening-aura.png" alt="Golden Awakening Sky" data-layout-ignore />
+        <img id="scene-pose-a" class="scene-hero" src="assets/hanuman-sit.png" alt="Hanuman Seated" style="filter: brightness(0.65);" data-layout-ignore />
+        <img id="scene-pose-b" class="scene-hero" src="assets/hanuman-sit.png" alt="Hanuman Rising" style="filter: contrast(1.15) drop-shadow(0 0 32px #ffd24a);" data-layout-ignore />
+      </div>
+      <div id="scene-speedlines" data-layout-ignore></div>
+      <div id="scene-flash" data-layout-ignore></div>
+    </div>
+  </div>
+  <script src="assets/vfx/vfx-kit.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const dur = 2.30;
+      const hitAt = 0.85;
+      // WHIP_TRANSITION in
+      tl.fromTo("#scene-camera", { x: 1080, scaleX: 1.18 }, { x: 0, scaleX: 1.0, duration: 0.28, ease: "power4.out" }, 0);
+      // Tilt Up (Crane) + 2-pose snap
+      tl.fromTo("#scene-bg", { y: -40, scale: 1.04 }, { y: 40, scale: 1.12, duration: dur, ease: "none" }, 0);
+      tl.fromTo("#scene-pose-a", { y: 30, scale: 0.96 }, { y: 0, scale: 1.02, duration: hitAt, ease: "power1.out" }, 0);
+      tl.fromTo("#scene-pose-b", { y: 20, scale: 1.02 }, { y: -35, scale: 1.12, duration: dur - hitAt, ease: "power2.out" }, hitAt);
+      tl.set("#scene-pose-a", { opacity: 0 }, hitAt);
+      tl.set("#scene-pose-b", { opacity: 1 }, hitAt);
+      if (window.MythicVFX) {
+        window.MythicVFX.IMPACT_FLASH(tl, document.getElementById("scene-camera"), document.getElementById("scene-flash"), hitAt, { seed: 1601, baseScale: 1.0, amp: 14 });
+        window.MythicVFX.SPEEDLINES(tl, document.getElementById("scene-speedlines"), hitAt, { seed: 1602, count: 44, duration: 0.36, color: "#ffd24a", peakOpacity: 0.45 });
+      }
+      tl.set("#scene-flash", { opacity: 0 }, 0);
+      tl.set("#scene-speedlines", { opacity: 0 }, 0);
+      window.__timelines["beat16"] = tl;
+    })();
+  </script>
+</template>

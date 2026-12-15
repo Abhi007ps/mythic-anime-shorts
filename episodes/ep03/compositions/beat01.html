@@ -1,0 +1,34 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #07060b; }
+    #b1-grade { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); }
+    #b1-camera { position: absolute; inset: 0; transform-origin: 50% 45%; }
+    #b1-bg { position: absolute; left: -12%; top: -12%; width: 124%; height: 124%; object-fit: cover; }
+    #b1-buddha { position: absolute; left: 26%; top: 18%; width: 48%; height: 64%; object-fit: contain; filter: drop-shadow(0 0 28px rgba(255, 210, 74, 0.45)); }
+    #b1-man { position: absolute; left: 10%; bottom: -4%; width: 48%; height: 58%; object-fit: contain; transform: scaleX(-1); filter: brightness(0.85) drop-shadow(0 0 18px rgba(180, 40, 30, 0.45)); }
+    #b1-fg-pillars { position: absolute; left: -15%; bottom: -10%; width: 130%; height: 420px; pointer-events: none; }
+  </style>
+  <div id="root" data-composition-id="beat01" data-width="1080" data-height="1920">
+    <div id="b1-grade" data-layout-allow-overflow>
+      <div id="b1-camera" data-layout-allow-overflow>
+        <img id="b1-bg" src="assets/bg-courtyard-wide.png" alt="Courtyard" data-layout-ignore />
+        <img id="b1-buddha" src="assets/buddha.png" alt="Buddha" data-layout-ignore />
+        <img id="b1-man" src="assets/angry-man.png" alt="Angry man" data-layout-ignore />
+        <svg id="b1-fg-pillars" viewBox="0 0 1400 420" preserveAspectRatio="none" data-layout-ignore>
+          <path d="M0,420 L0,210 Q320,140 700,200 Q1080,260 1400,190 L1400,420 Z" fill="#090812" opacity="0.72" />
+        </svg>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#b1-camera", { y: -45, scale: 1.06 }, { y: 35, scale: 1.0, duration: 2.65, ease: "power1.inOut" }, 0)
+        .fromTo("#b1-bg", { y: -20 }, { y: 25, duration: 2.65, ease: "none" }, 0)
+        .fromTo("#b1-buddha", { scale: 0.98, y: 10 }, { scale: 1.04, y: -12, duration: 2.65, ease: "none" }, 0)
+        .fromTo("#b1-man", { x: -18, y: 12 }, { x: 22, y: -8, duration: 2.65, ease: "none" }, 0)
+        .fromTo("#b1-fg-pillars", { y: 20 }, { y: -25, duration: 2.65, ease: "none" }, 0);
+      window.__timelines["beat01"] = tl;
+    })();
+  </script>
+</template>

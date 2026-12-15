@@ -1,0 +1,36 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #b2-reveal { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); }
+    #b2-camera { position: absolute; inset: 0; transform-origin: 65% 38%; }
+    #b2-bg { position: absolute; left: -15%; top: -12%; width: 130%; height: 124%; object-fit: cover; }
+    #b2-aura { position: absolute; left: 26%; top: 12%; width: 720px; height: 720px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 210, 74, 0.42) 0%, rgba(255, 210, 74, 0) 70%); pointer-events: none; }
+    #b2-buddha { position: absolute; left: 26%; top: 10%; width: 82%; height: 95%; object-fit: contain; filter: drop-shadow(0 0 28px rgba(255, 210, 74, 0.55)); }
+    #b2-ink-wipe { position: absolute; inset: 0; pointer-events: none; z-index: 90; }
+  </style>
+  <div id="root" data-composition-id="beat02" data-width="1080" data-height="1920">
+    <div id="b2-reveal" data-layout-allow-overflow>
+      <div id="b2-camera" data-layout-allow-overflow>
+        <img id="b2-bg" src="assets/bg-bodhi-sanctuary.png" alt="Bodhi sanctuary" data-layout-ignore />
+        <div id="b2-aura" data-layout-ignore></div>
+        <img id="b2-buddha" src="assets/buddha.png" alt="Buddha" data-layout-ignore />
+      </div>
+    </div>
+    <div id="b2-ink-wipe" data-layout-ignore></div>
+  </div>
+  <script src="assets/vfx/vfx-kit.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      if (window.MythicVFX) {
+        window.MythicVFX.INK_SLASH_WIPE(tl, document.getElementById("b2-ink-wipe"), 0.0, { angle: -28 });
+      }
+      tl.set("#b2-reveal", { opacity: 1 }, 0.15)
+        .fromTo("#b2-camera", { scale: 1.0, x: 0 }, { scale: 1.10, x: -35, duration: 2.65, ease: "power1.inOut" }, 0.15)
+        .fromTo("#b2-bg", { x: 55 }, { x: -65, duration: 2.65, ease: "none" }, 0.15)
+        .fromTo("#b2-aura", { scale: 0.9, opacity: 0.72 }, { scale: 1.15, opacity: 1.0, duration: 2.65, ease: "power1.inOut" }, 0.15)
+        .fromTo("#b2-buddha", { x: 35, y: 20 }, { x: -25, y: -22, duration: 2.65, ease: "none" }, 0.15);
+      window.__timelines["beat02"] = tl;
+    })();
+  </script>
+</template>

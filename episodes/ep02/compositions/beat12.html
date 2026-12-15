@@ -1,0 +1,43 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #b12-grade { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); }
+    #b12-camera { position: absolute; inset: 0; }
+    #b12-bg { position: absolute; left: -12%; top: -12%; width: 124%; height: 124%; object-fit: cover; filter: saturate(0.75) brightness(0.85); }
+    #b12-mist { position: absolute; inset: -10%; background: radial-gradient(circle at 50% 60%, rgba(26,20,22,0.15) 0%, rgba(26,20,22,0.75) 85%); pointer-events: none; }
+    #b12-slash { position: absolute; inset: 0; pointer-events: none; z-index: 40; }
+  </style>
+  <div id="root" data-composition-id="beat12" data-width="1080" data-height="1920">
+    <div id="b12-grade" data-layout-allow-overflow>
+      <div id="b12-camera" data-layout-allow-overflow>
+        <img id="b12-bg" src="assets/bg-kurukshetra-dusk.png" alt="Desolate battlefield" data-layout-ignore />
+        <div id="b12-mist" data-layout-ignore></div>
+      </div>
+      <svg id="b12-slash" viewBox="0 0 1080 1920" preserveAspectRatio="none" data-layout-ignore>
+        <line x1="1080" y1="0" x2="1080" y2="1920" stroke="#ffd24a" stroke-width="26" stroke-linecap="round" />
+        <line x1="1080" y1="0" x2="1080" y2="1920" stroke="#09080c" stroke-width="12" stroke-linecap="round" />
+      </svg>
+    </div>
+  </div>
+  <script src="assets/vfx/living-motion-kit.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const dur = 2.20;
+
+      // INK_SLASH_WIPE reveal + slash riding the wipe seam (identical 0.30s power4.inOut)
+      tl.fromTo("#b12-grade", { clipPath: "polygon(100% 0, 100% 0, 100% 100%, 100% 100%)" }, { clipPath: "polygon(0 0, 100% 0, 100% 100%, 0 100%)", duration: 0.30, ease: "power4.inOut" }, 0);
+      tl.fromTo("#b12-slash", { x: 0, opacity: 1 }, { x: -1080, opacity: 0, duration: 0.30, ease: "power4.inOut" }, 0);
+
+      // Pull-Back across desolate vista
+      tl.fromTo("#b12-bg", { scale: 1.14, y: -20 }, { scale: 1.02, y: 20, duration: dur, ease: "none" }, 0);
+
+      if (window.LivingMotionKit) {
+        window.LivingMotionKit.applyClothFlameRipple(tl, document.getElementById("b12-mist"), dur, 0.6, { seed: 1212 });
+        window.LivingMotionKit.applyDynamicLight(tl, document.getElementById("b12-camera"), dur, "firelight", { seed: 1213 });
+      }
+
+      window.__timelines["beat12"] = tl;
+    })();
+  </script>
+</template>

@@ -1,0 +1,58 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #b15-grade { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); }
+    #b15-camera { position: absolute; inset: 0; transform-origin: 50% 45%; }
+    #b15-bg { position: absolute; left: -12%; top: -12%; width: 124%; height: 124%; object-fit: cover; }
+    #b15-pose-a, #b15-pose-b {
+      position: absolute; left: 16%; bottom: 6%; width: 68%; height: 76%;
+      object-fit: contain; object-position: 50% 18%;
+      filter: drop-shadow(0 0 30px rgba(255, 110, 20, 0.75));
+    }
+    #b15-pose-b { opacity: 0; filter: brightness(0.25) sepia(1) saturate(4) hue-rotate(-15deg) drop-shadow(0 0 40px #ff7b1a); }
+    #b15-vortex {
+      position: absolute; left: 50%; top: 48%; width: 900px; height: 900px;
+      margin-left: -450px; margin-top: -450px; border-radius: 50%; opacity: 0;
+      background: radial-gradient(circle, #fff8d6 0%, #ff9914 35%, rgba(220, 40, 10, 0.65) 62%, transparent 78%);
+      pointer-events: none;
+    }
+    #b15-speedlines { position: absolute; inset: 0; pointer-events: none; }
+    #b15-flash { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+  </style>
+  <div id="root" data-composition-id="beat15" data-width="1080" data-height="1920">
+    <div id="b15-grade" data-layout-allow-overflow>
+      <div id="b15-camera" data-layout-allow-overflow>
+        <img id="b15-bg" src="assets/bg-forest-fire.png" alt="Inferno" data-layout-ignore />
+        <div id="b15-vortex" data-layout-ignore></div>
+        <img id="b15-pose-a" src="assets/bhasmasur-dance-waist.png" alt="Bhasmasur Pose A" data-layout-ignore />
+        <img id="b15-pose-b" src="assets/bhasmasur-lunge.png" alt="Bhasmasur Ash Burst" data-layout-ignore />
+        <svg id="b15-speedlines" viewBox="0 0 1080 1920" data-layout-ignore></svg>
+      </div>
+      <div id="b15-flash" data-layout-ignore></div>
+    </div>
+  </div>
+  <script src="assets/vfx/vfx-kit.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const cam = document.getElementById("b15-camera");
+      const flash = document.getElementById("b15-flash");
+      const sl = document.getElementById("b15-speedlines");
+
+      tl.set("#b15-flash", { opacity: 0 }, 0)
+        .fromTo("#b15-grade", { opacity: 0 }, { opacity: 1, duration: 0.18, ease: "power2.out" }, 0)
+        .fromTo("#b15-camera", { scale: 1.18 }, { scale: 1.0, duration: 2.5, ease: "power2.out" }, 0)
+        .set("#b15-pose-a", { opacity: 0 }, 0.8)
+        .set("#b15-pose-b", { opacity: 1 }, 0.8)
+        .fromTo("#b15-vortex", { opacity: 0, scale: 0.4 }, { opacity: 0.95, scale: 1.35, duration: 0.55, ease: "power3.out" }, 0.8)
+        .to("#b15-pose-b", { opacity: 0.15, scale: 1.12, y: -45, duration: 1.5, ease: "power2.in" }, 0.95)
+        .to("#b15-camera", { x: -1150, scaleX: 1.18, duration: 0.16, ease: "power4.in" }, 2.64);
+
+      if (window.VFXKit) {
+        window.VFXKit.IMPACT_FLASH(tl, cam, flash, 0.8, { seed: 1501, baseScale: 1.0, amp: 16 });
+        window.VFXKit.SPEEDLINES(tl, sl, 0.8, { seed: 1502, count: 48, duration: 0.65, peakOpacity: 0.55 });
+      }
+      window.__timelines["beat15"] = tl;
+    })();
+  </script>
+</template>

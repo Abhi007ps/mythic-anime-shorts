@@ -1,0 +1,19 @@
+# Secrets & environment
+.env
+.env.*
+
+# Python & Node dependencies
+.venv/
+node_modules/
+__pycache__/
+*.py[cod]
+
+# HyperFrames caches & local renders
+episodes/*/.waveform-cache/
+episodes/*/renders/
+
+# Large media files
+*.mp4
+*.wav
+*.mp3
+

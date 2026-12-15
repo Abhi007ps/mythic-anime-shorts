@@ -1,0 +1,33 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #scene-grade { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); }
+    #scene-camera { position: absolute; inset: 0; transform-origin: 50% 45%; }
+    #scene-ecu { position: absolute; left: -12%; top: -12%; width: 124%; height: 124%; object-fit: cover; }
+    #aura-bloom {
+      position: absolute; inset: 0;
+      background: radial-gradient(circle at 50% 45%, #ffffff 0%, #ffd24a 45%, rgba(255,183,50,0) 75%);
+      opacity: 0; pointer-events: none;
+    }
+  </style>
+  <div id="root" data-composition-id="beat15" data-width="1080" data-height="1920">
+    <div id="scene-grade" data-layout-allow-overflow>
+      <div id="scene-camera" data-layout-allow-overflow>
+        <img id="scene-ecu" src="assets/ecu-bal-hanuman-eyes.png" alt="Hanuman Awakening Eyes" style="filter: contrast(1.2) saturate(1.25) drop-shadow(0 0 24px #ffd24a);" data-layout-ignore />
+      </div>
+      <div id="aura-bloom" data-layout-ignore></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const dur = 2.40;
+      // LIGHT_AURA_BLOOM
+      tl.fromTo("#scene-grade", { opacity: 0 }, { opacity: 1, duration: 0.20, ease: "power2.out" }, 0);
+      tl.fromTo("#aura-bloom", { opacity: 0.95, scale: 0.5 }, { opacity: 0, scale: 1.9, duration: 0.38, ease: "power2.out" }, 0);
+      // Push-In
+      tl.fromTo("#scene-ecu", { scale: 1.00 }, { scale: 1.16, duration: dur, ease: "power2.in" }, 0);
+      window.__timelines["beat15"] = tl;
+    })();
+  </script>
+</template>

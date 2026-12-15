@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "frames": [
+    {
+      "path": "C:\\Users\\apsin\\OneDrive\\Documents\\abhi\\episodes\\ep03\\.hyperframes\\artifacts\\snapshots\\e9b000d1-cd3b-4628-b208-5309b10400b2\\frame-00-at-3s.png",
+      "time": 3,
+      "width": 1080,
+      "height": 1920,
+      "elements": []
+    },
+    {
+      "path": "C:\\Users\\apsin\\OneDrive\\Documents\\abhi\\episodes\\ep03\\.hyperframes\\artifacts\\snapshots\\e9b000d1-cd3b-4628-b208-5309b10400b2\\frame-01-at-7.5s.png",
+      "time": 7.5,
+      "width": 1080,
+      "height": 1920,
+      "elements": []
+    },
+    {
+      "path": "C:\\Users\\apsin\\OneDrive\\Documents\\abhi\\episodes\\ep03\\.hyperframes\\artifacts\\snapshots\\e9b000d1-cd3b-4628-b208-5309b10400b2\\frame-02-at-17s.png",
+      "time": 17,
+      "width": 1080,
+      "height": 1920,
+      "elements": []
+    },
+    {
+      "path": "C:\\Users\\apsin\\OneDrive\\Documents\\abhi\\episodes\\ep03\\.hyperframes\\artifacts\\snapshots\\e9b000d1-cd3b-4628-b208-5309b10400b2\\frame-03-at-24s.png",
+      "time": 24,
+      "width": 1080,
+      "height": 1920,
+      "elements": []
+    },
+    {
+      "path": "C:\\Users\\apsin\\OneDrive\\Documents\\abhi\\episodes\\ep03\\.hyperframes\\artifacts\\snapshots\\e9b000d1-cd3b-4628-b208-5309b10400b2\\frame-04-at-35.55s.png",
+      "time": 35.55,
+      "width": 1080,
+      "height": 1920,
+      "elements": []
+    }
+  ]
+}

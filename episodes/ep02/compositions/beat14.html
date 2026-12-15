@@ -1,0 +1,47 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #b14-grade { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); }
+    #b14-camera { position: absolute; inset: 0; }
+    #b14-bg { position: absolute; left: -12%; top: -12%; width: 124%; height: 124%; object-fit: cover; }
+    #b14-hero-wrap { position: absolute; left: 4%; top: 4%; width: 92%; height: 96%; pointer-events: none; }
+    #b14-hero { width: 100%; height: 100%; object-fit: contain; }
+    #b14-bloom { position: absolute; inset: 0; background: radial-gradient(circle at 50% 40%, #ffffff 0%, #ffd24a 45%, rgba(255,158,44,0) 78%); mix-blend-mode: screen; opacity: 0; pointer-events: none; }
+  </style>
+  <div id="root" data-composition-id="beat14" data-width="1080" data-height="1920">
+    <div id="b14-grade" data-layout-allow-overflow>
+      <div id="b14-camera" data-layout-allow-overflow>
+        <img id="b14-bg" src="assets/divine-aura-sky.png" alt="Sacred golden sky" data-layout-ignore />
+        <div id="b14-hero-wrap" data-layout-ignore>
+          <img id="b14-hero" src="assets/barbarik-oath.png" alt="Barbarik smiling offering" data-layout-ignore />
+        </div>
+      </div>
+      <div id="b14-bloom" data-layout-ignore></div>
+    </div>
+  </div>
+  <script src="assets/vfx/living-motion-kit.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const dur = 3.00;
+      const blinkAt = 1.66; // 34.70 + 1.66 = 36.36s ("मुस्कुराते हुए")
+
+      // LIGHT_AURA_BLOOM transition
+      tl.fromTo("#b14-grade", { opacity: 0 }, { opacity: 1, duration: 0.22, ease: "power2.out" }, 0);
+      tl.fromTo("#b14-bloom", { opacity: 0, scale: 0.6 }, { opacity: 0.92, scale: 1.25, duration: 0.16, ease: "power2.out" }, 0)
+        .to("#b14-bloom", { opacity: 0, duration: 0.22, ease: "power2.in" }, 0.16);
+
+      // Push-In Centered Monumental
+      tl.fromTo("#b14-bg", { scale: 1.02 }, { scale: 1.10, duration: dur, ease: "none" }, 0);
+      tl.fromTo("#b14-hero-wrap", { scale: 0.97 }, { scale: 1.06, duration: dur, ease: "power1.inOut" }, 0);
+
+      if (window.LivingMotionKit) {
+        window.LivingMotionKit.applyBreathing(tl, document.getElementById("b14-hero-wrap"), dur, "spiritual");
+        window.LivingMotionKit.applyEyeGlowOrBlink(tl, document.getElementById("b14-camera"), blinkAt, "blink", { x: 540, y: 470, eyeGap: 112, lidColor: "#2c1e16", lidWidth: 72, lidHeight: 34 });
+        window.LivingMotionKit.applyDynamicLight(tl, document.getElementById("b14-camera"), dur, "divine-shimmer", { seed: 1414 });
+      }
+
+      window.__timelines["beat14"] = tl;
+    })();
+  </script>
+</template>

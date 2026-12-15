@@ -1,0 +1,51 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #scene-grade { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); opacity: 0; }
+    #scene-camera { position: absolute; inset: 0; transform-origin: 50% 42%; }
+    #scene-bg { position: absolute; left: -12%; top: -12%; width: 124%; height: 124%; object-fit: cover; }
+    #scroll-layer {
+      position: absolute; left: -10%; top: -10%; width: 120%; height: 120%;
+      object-fit: cover; mix-blend-mode: screen; opacity: 0.45; pointer-events: none;
+    }
+    #clock-mandala {
+      position: absolute; left: 50%; top: 42%; width: 920px; height: 920px;
+      margin-left: -460px; margin-top: -460px; pointer-events: none; mix-blend-mode: screen;
+    }
+    #match-anchor {
+      position: absolute; left: 50%; top: 42%; width: 320px; height: 320px;
+      margin-left: -160px; margin-top: -160px; border-radius: 50%;
+      border: 6px solid #ffd24a; box-shadow: 0 0 40px #ffd24a;
+      pointer-events: none; opacity: 0;
+    }
+  </style>
+  <div id="root" data-composition-id="beat17" data-width="1080" data-height="1920">
+    <div id="scene-grade" data-layout-allow-overflow>
+      <div id="scene-camera" data-layout-allow-overflow>
+        <img id="scene-bg" src="assets/bg-cosmic-portal.png" alt="Cosmic Time Vortex" data-layout-ignore />
+        <img id="scroll-layer" src="assets/bg-brahma-scroll.png" alt="Ancient Scroll Overlay" data-layout-ignore />
+        <svg id="clock-mandala" viewBox="0 0 400 400" data-layout-ignore>
+          <circle cx="200" cy="200" r="185" fill="none" stroke="#ffd24a" stroke-width="3.5" stroke-dasharray="16 8" opacity="0.85" />
+          <circle cx="200" cy="200" r="135" fill="none" stroke="#9be0ff" stroke-width="2.5" stroke-dasharray="8 12" opacity="0.7" />
+          <line x1="200" y1="200" x2="200" y2="75" stroke="#ffd24a" stroke-width="5" stroke-linecap="round" />
+          <line x1="200" y1="200" x2="285" y2="200" stroke="#ffd24a" stroke-width="4" stroke-linecap="round" />
+        </svg>
+      </div>
+    </div>
+    <div id="match-anchor" data-layout-ignore></div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const dur = 1.90;
+      // MATCH_CUT
+      tl.fromTo("#scene-grade", { opacity: 0 }, { opacity: 1, duration: 0.30, ease: "power2.out" }, 0);
+      tl.fromTo("#match-anchor", { scale: 0.5, opacity: 0.9 }, { scale: 2.3, opacity: 0, duration: 0.34, ease: "power2.out" }, 0);
+      // Continuous Diagonal Drift
+      tl.fromTo("#scene-bg", { x: -20, y: -15, scale: 1.04 }, { x: 22, y: 18, scale: 1.14, duration: dur, ease: "none" }, 0);
+      tl.fromTo("#scroll-layer", { x: 18, y: 12, scale: 1.08 }, { x: -18, y: -12, scale: 1.02, duration: dur, ease: "none" }, 0);
+      tl.fromTo("#clock-mandala", { rotation: 0, scale: 0.95 }, { rotation: 135, scale: 1.12, duration: dur, ease: "none" }, 0);
+      window.__timelines["beat17"] = tl;
+    })();
+  </script>
+</template>

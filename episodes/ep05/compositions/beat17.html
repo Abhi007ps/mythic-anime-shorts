@@ -1,0 +1,45 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #scene-grade { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); clip-path: circle(0% at 50% 50%); }
+    #scene-camera { position: absolute; inset: 0; transform-origin: 50% 50%; }
+    #scene-bg { position: absolute; left: -12%; top: -12%; width: 124%; height: 124%; object-fit: cover; }
+    .scene-hero { position: absolute; left: -10%; top: 0; width: 120%; height: 112%; object-fit: contain; pointer-events: none; }
+    #scene-pose-b { opacity: 0; }
+    #scene-speedlines, #scene-flash { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+  </style>
+  <div id="root" data-composition-id="beat17" data-width="1080" data-height="1920">
+    <div id="scene-grade" data-layout-allow-overflow>
+      <div id="scene-camera" data-layout-allow-overflow>
+        <img id="scene-bg" src="assets/bg-virat-sky.png" alt="Monumental Storm Sky" data-layout-ignore />
+        <img id="scene-pose-a" class="scene-hero" src="assets/hanuman-sit.png" alt="Hanuman Hero Stance" data-layout-ignore />
+        <img id="scene-pose-b" class="scene-hero" src="assets/hanuman-sit.png" alt="Virata Roop Hanuman" style="filter: brightness(0.18) contrast(1.5) drop-shadow(0 0 36px #ffd24a);" data-layout-ignore />
+      </div>
+      <div id="scene-speedlines" data-layout-ignore></div>
+      <div id="scene-flash" data-layout-ignore></div>
+    </div>
+  </div>
+  <script src="assets/vfx/vfx-kit.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const dur = 2.60;
+      const hitAt = 0.80;
+      // MANDALA_IRIS_REVEAL
+      tl.fromTo("#scene-grade", { clipPath: "circle(0% at 50% 50%)" }, { clipPath: "circle(125% at 50% 50%)", duration: 0.35, ease: "power3.inOut" }, 0);
+      // Pull-Back to reveal colossal Virata Roop + 2-pose snap
+      tl.fromTo("#scene-bg", { scale: 1.16 }, { scale: 1.02, duration: dur, ease: "power1.out" }, 0);
+      tl.fromTo("#scene-pose-a", { scale: 1.05 }, { scale: 0.96, duration: hitAt, ease: "power1.out" }, 0);
+      tl.fromTo("#scene-pose-b", { scale: 1.22, y: 40 }, { scale: 1.00, y: 0, duration: dur - hitAt, ease: "power2.out" }, hitAt);
+      tl.set("#scene-pose-a", { opacity: 0 }, hitAt);
+      tl.set("#scene-pose-b", { opacity: 1 }, hitAt);
+      if (window.MythicVFX) {
+        window.MythicVFX.IMPACT_FLASH(tl, document.getElementById("scene-camera"), document.getElementById("scene-flash"), hitAt, { seed: 1701, baseScale: 1.0, amp: 16 });
+        window.MythicVFX.SPEEDLINES(tl, document.getElementById("scene-speedlines"), hitAt, { seed: 1702, count: 48, duration: 0.38, color: "#fff6d6", peakOpacity: 0.45 });
+      }
+      tl.set("#scene-flash", { opacity: 0 }, 0);
+      tl.set("#scene-speedlines", { opacity: 0 }, 0);
+      window.__timelines["beat17"] = tl;
+    })();
+  </script>
+</template>

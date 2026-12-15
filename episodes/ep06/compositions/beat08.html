@@ -1,0 +1,54 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #scene-grade { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); }
+    .split-panel {
+      position: absolute; inset: 0; overflow: hidden;
+    }
+    #panel-left {
+      clip-path: polygon(0 0, 62% 0, 44% 100%, 0 100%);
+      z-index: 10;
+    }
+    #panel-right {
+      clip-path: polygon(62% 0, 100% 0, 100% 100%, 44% 100%);
+      z-index: 20;
+    }
+    .bg-fill { position: absolute; left: -12%; top: -12%; width: 124%; height: 124%; object-fit: cover; }
+    #kakudmi-left {
+      position: absolute; left: -30px; bottom: 200px; width: 640px; height: 1200px;
+      object-fit: contain; filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.8));
+    }
+    #seam-line {
+      position: absolute; left: 52%; top: -10%; width: 10px; height: 120%;
+      background: #ffd24a; box-shadow: 0 0 0 4px #000000; transform: rotate(9.5deg);
+      z-index: 30; pointer-events: none;
+    }
+  </style>
+  <div id="root" data-composition-id="beat08" data-width="1080" data-height="1920">
+    <div id="scene-grade" data-layout-allow-overflow>
+      <div id="panel-left" class="split-panel" data-layout-ignore>
+        <img id="bg-l" class="bg-fill" src="assets/bg-shadow-pillars.png" alt="Court Backdrop" data-layout-ignore />
+        <img id="kakudmi-left" src="assets/kakudmi.png" alt="King Kakudmi" data-layout-ignore />
+      </div>
+      <div id="panel-right" class="split-panel" data-layout-ignore>
+        <img id="bg-r" class="bg-fill" src="assets/bg-brahma-scroll.png" alt="Suitors Scroll" data-layout-ignore />
+      </div>
+      <div id="seam-line" data-layout-ignore></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const dur = 2.50;
+      // MANGA_SPLIT_PANELS (sequential snap)
+      tl.fromTo("#panel-left", { x: -160, opacity: 0 }, { x: 0, opacity: 1, duration: 0.22, ease: "power4.out" }, 0);
+      tl.fromTo("#panel-right", { x: 160, opacity: 0 }, { x: 0, opacity: 1, duration: 0.22, ease: "power4.out" }, 0.10);
+      tl.fromTo("#seam-line", { scaleY: 0, opacity: 0 }, { scaleY: 1, opacity: 1, duration: 0.20, ease: "power3.out" }, 0.12);
+      // Continuous Pan Left
+      tl.fromTo("#bg-l", { x: -20, scale: 1.05 }, { x: 25, scale: 1.10, duration: dur, ease: "none" }, 0);
+      tl.fromTo("#kakudmi-left", { x: -15, scale: 1.0 }, { x: 25, scale: 1.05, duration: dur, ease: "power1.out" }, 0);
+      tl.fromTo("#bg-r", { x: -30, scale: 1.08 }, { x: 30, scale: 1.14, duration: dur, ease: "none" }, 0);
+      window.__timelines["beat08"] = tl;
+    })();
+  </script>
+</template>

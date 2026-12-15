@@ -1,0 +1,43 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #b08-grade { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); transform-origin: 50% 50%; }
+    #b08-camera { position: absolute; inset: 0; }
+    #b08-bg { position: absolute; left: -12%; top: -12%; width: 124%; height: 124%; object-fit: cover; }
+    #b08-leaf-wrap { position: absolute; left: 26%; top: 34%; width: 48%; height: 32%; pointer-events: none; }
+    #b08-leaf { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 14px 20px rgba(0,0,0,0.75)); }
+  </style>
+  <div id="root" data-composition-id="beat08" data-width="1080" data-height="1920">
+    <div id="b08-grade" data-layout-allow-overflow>
+      <div id="b08-camera" data-layout-allow-overflow>
+        <img id="b08-bg" src="assets/bg-grass-ground.png" alt="Sacred grass ground" data-layout-ignore />
+        <div id="b08-leaf-wrap" data-layout-ignore>
+          <img id="b08-leaf" src="assets/pipal-leaf.png" alt="Hidden pipal leaf" data-layout-ignore />
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="assets/vfx/living-motion-kit.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const dur = 3.50;
+      const pressAt = 2.18; // 18.30 + 2.18 = 20.48s ("पैर के नीचे")
+
+      // ZOOM_THROUGH settle
+      tl.fromTo("#b08-grade", { scale: 0.85, opacity: 0.25 }, { scale: 1.0, opacity: 1, duration: 0.30, ease: "power3.out" }, 0);
+
+      // Diagonal Drift
+      tl.fromTo("#b08-bg", { x: -30, y: -30, scale: 1.05 }, { x: 30, y: 26, scale: 1.12, duration: dur, ease: "none" }, 0);
+      tl.fromTo("#b08-leaf-wrap", { y: -120, rotation: -14, scale: 1.1 }, { y: 40, rotation: 4, scale: 0.96, duration: pressAt, ease: "power2.inOut" }, 0)
+        .to("#b08-leaf-wrap", { scale: 0.90, y: 52, duration: 0.14, ease: "power4.out" }, pressAt);
+
+      if (window.LivingMotionKit) {
+        window.LivingMotionKit.applyClothFlameRipple(tl, document.getElementById("b08-leaf-wrap"), pressAt, 0.55, { seed: 808 });
+        window.LivingMotionKit.applyDynamicLight(tl, document.getElementById("b08-camera"), dur, "divine-shimmer", { seed: 809 });
+      }
+
+      window.__timelines["beat08"] = tl;
+    })();
+  </script>
+</template>

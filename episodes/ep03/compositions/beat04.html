@@ -1,0 +1,41 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #b4-reveal { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); }
+    #b4-camera { position: absolute; inset: 0; transform-origin: 50% 55%; }
+    #b4-bg { position: absolute; left: -15%; top: -12%; width: 130%; height: 124%; object-fit: cover; }
+    #b4-split-bg { position: absolute; inset: 0; background: linear-gradient(125deg, rgba(160, 24, 24, 0.38) 0%, rgba(160, 24, 24, 0) 55%); pointer-events: none; }
+    #b4-man { position: absolute; left: -4%; bottom: -6%; width: 108%; height: 92%; object-fit: contain; filter: drop-shadow(0 0 24px rgba(255, 110, 60, 0.5)); }
+    #b4-speedlines { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+    #b4-flash { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+  </style>
+  <div id="root" data-composition-id="beat04" data-width="1080" data-height="1920">
+    <div id="b4-reveal" data-layout-allow-overflow>
+      <div id="b4-camera" data-layout-allow-overflow>
+        <img id="b4-bg" src="assets/bg-storm-conflict.png" alt="Conflict sky" data-layout-ignore />
+        <div id="b4-split-bg" data-layout-ignore></div>
+        <img id="b4-man" src="assets/angry-man.png" alt="Angry man action snap" data-layout-ignore />
+      </div>
+      <div id="b4-speedlines" data-layout-ignore></div>
+      <div id="b4-flash" data-layout-ignore></div>
+    </div>
+  </div>
+  <script src="assets/vfx/vfx-kit.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      tl.set("#b4-flash", { opacity: 0 }, 0)
+        .set("#b4-speedlines", { opacity: 0 }, 0)
+        .fromTo("#b4-reveal", { opacity: 0, x: -90 }, { opacity: 1, x: 0, duration: 0.22, ease: "power4.out" }, 0)
+        .fromTo("#b4-camera", { x: -55, scale: 1.02 }, { x: 55, scale: 1.10, duration: 2.50, ease: "power1.out" }, 0)
+        .fromTo("#b4-bg", { x: 75 }, { x: -85, duration: 2.50, ease: "none" }, 0)
+        .set("#b4-man", { scale: 1.14, rotation: -3, x: 32, filter: "contrast(1.16) drop-shadow(0 0 34px rgba(255, 210, 74, 0.78))" }, 0.18);
+
+      if (window.MythicVFX) {
+        window.MythicVFX.IMPACT_FLASH(tl, document.getElementById("b4-camera"), document.getElementById("b4-flash"), 0.18, { seed: 401, baseScale: 1.04, amp: 14 });
+        window.MythicVFX.SPEEDLINES(tl, document.getElementById("b4-speedlines"), 0.18, { seed: 402, duration: 0.55, peakOpacity: 0.45 });
+      }
+      window.__timelines["beat04"] = tl;
+    })();
+  </script>
+</template>

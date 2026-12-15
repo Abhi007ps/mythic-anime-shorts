@@ -1,0 +1,101 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "NirmalaDevanagari";
+      src: url("assets/fonts/NirmalaB.ttf") format("truetype");
+      font-weight: 700 900;
+      font-style: normal;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: visible;
+      pointer-events: none;
+      background: transparent;
+    }
+    .cap-group {
+      position: absolute;
+      left: 70px;
+      width: 940px;
+      bottom: 505px;
+      text-align: center;
+      font-family: "Archivo Black", "NirmalaDevanagari", "Montserrat", sans-serif;
+      font-weight: 900;
+      font-size: 52px;
+      line-height: 1.24;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      color: #ffffff;
+      -webkit-text-stroke: 4px #000000;
+      paint-order: stroke fill;
+      text-shadow: 0 6px 14px rgba(0, 0, 0, 0.85);
+      opacity: 0;
+      visibility: hidden;
+    }
+    .kw {
+      color: #ffd24a;
+    }
+  </style>
+  <div id="root" data-composition-id="captions" data-width="1080" data-height="1920">
+    <div id="cap-1" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone><span class="kw">थोड़ी देर</span> के लिए गए थे...</div>
+    <div id="cap-2" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>लौटे तो <span class="kw">पूरी दुनिया</span> बदल चुकी थी!</div>
+    <div id="cap-3" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>राजा <span class="kw">ककुद्मी</span> अपनी बेटी <span class="kw">रेवती</span> के लिए</div>
+    <div id="cap-4" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone><span class="kw">वर</span> ढूँढ रहे थे।</div>
+    <div id="cap-5" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>जवाब पाने वो सीधे <span class="kw">ब्रह्मलोक</span> पहुँच गए।</div>
+    <div id="cap-6" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>वहाँ <span class="kw">संगीत</span> चल रहा था,</div>
+    <div id="cap-7" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>तो वो <span class="kw">कुछ देर</span> रुक गए।</div>
+    <div id="cap-8" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>पर उन्हें <span class="kw">पता नहीं</span> था कि</div>
+    <div id="cap-9" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>ये <span class="kw">"कुछ देर"</span> कितनी भारी पड़ेगी...</div>
+    <div id="cap-10" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>राजा ने अपनी पसंद के <span class="kw">वर</span> गिनाए।</div>
+    <div id="cap-11" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone><span class="kw">ब्रह्मा जी</span> हँस पड़े,</div>
+    <div id="cap-12" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>"उनमें से अब कोई <span class="kw">जीवित</span> नहीं।</div>
+    <div id="cap-13" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>धरती पर <span class="kw">कई युग</span> बीत चुके हैं!"</div>
+    <div id="cap-14" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>राजा के <span class="kw">होश</span> उड़ गए।</div>
+    <div id="cap-15" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>अब <span class="kw">रेवती</span> से विवाह करेगा कौन?</div>
+    <div id="cap-16" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>ब्रह्मा जी ने एक नाम लिया... <span class="kw">बलराम!</span></div>
+    <div id="cap-17" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>पर एक और <span class="kw">मुश्किल</span> थी।</div>
+    <div id="cap-18" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>पुराने युग की रेवती <span class="kw">बहुत लंबी</span> थीं!</div>
+    <div id="cap-19" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>कथा है कि <span class="kw">बलराम</span> ने अपना <span class="kw">हल</span></div>
+    <div id="cap-20" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>उनके <span class="kw">कंधे</span> पर रखा,</div>
+    <div id="cap-21" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>और उनका <span class="kw">कद छोटा</span> हो गया।</div>
+    <div id="cap-22" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>क्या ये पुराणों का <span class="kw">"टाइम ट्रैवल"</span> था?</div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const cues = [
+        { id: "#cap-1",  start: 0.00,  end: 1.25 },
+        { id: "#cap-2",  start: 1.44,  end: 3.85 },
+        { id: "#cap-3",  start: 4.62,  end: 6.95 },
+        { id: "#cap-4",  start: 6.98,  end: 7.90 },
+        { id: "#cap-5",  start: 8.12,  end: 10.42 },
+        { id: "#cap-6",  start: 10.54, end: 11.62 },
+        { id: "#cap-7",  start: 11.62, end: 13.06 },
+        { id: "#cap-8",  start: 13.24, end: 14.64 },
+        { id: "#cap-9",  start: 14.64, end: 17.28 },
+        { id: "#cap-10", start: 17.90, end: 19.62 },
+        { id: "#cap-11", start: 19.82, end: 20.80 },
+        { id: "#cap-12", start: 21.00, end: 22.98 },
+        { id: "#cap-13", start: 23.42, end: 25.52 },
+        { id: "#cap-14", start: 25.72, end: 27.28 },
+        { id: "#cap-15", start: 27.36, end: 29.24 },
+        { id: "#cap-16", start: 29.36, end: 31.40 },
+        { id: "#cap-17", start: 31.70, end: 33.00 },
+        { id: "#cap-18", start: 33.16, end: 35.62 },
+        { id: "#cap-19", start: 36.06, end: 38.04 },
+        { id: "#cap-20", start: 38.04, end: 39.06 },
+        { id: "#cap-21", start: 39.34, end: 40.72 },
+        { id: "#cap-22", start: 40.90, end: 42.45 }
+      ];
+
+      cues.forEach(function (c) {
+        tl.set(c.id, { visibility: "visible" }, c.start)
+          .fromTo(c.id, { opacity: 0, scale: 0.95 }, { opacity: 1, scale: 1, duration: 0.04, ease: "power3.out" }, c.start)
+          .to(c.id, { opacity: 0, duration: 0.04, ease: "power2.in" }, c.end - 0.04)
+          .set(c.id, { opacity: 0, visibility: "hidden" }, c.end);
+      });
+
+      window.__timelines["captions"] = tl;
+    })();
+  </script>
+</template>

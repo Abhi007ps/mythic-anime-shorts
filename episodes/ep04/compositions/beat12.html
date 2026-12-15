@@ -1,0 +1,47 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #b12-grade { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); }
+    #b12-camera { position: absolute; inset: 0; transform-origin: 50% 50%; }
+    #b12-bg { position: absolute; left: -12%; top: -12%; width: 124%; height: 124%; object-fit: cover; filter: brightness(0.42); }
+    .d-panel {
+      position: absolute; overflow: hidden; border: 6px solid #000000;
+      box-shadow: 0 0 0 3px #ffd24a;
+    }
+    #dp1 { left: 48px; top: 110px; width: 475px; height: 1140px; clip-path: polygon(0 0, 100% 3%, 100% 97%, 0 100%); }
+    #dp2 { left: 555px; top: 110px; width: 477px; height: 1140px; clip-path: polygon(0 3%, 100% 0, 100% 100%, 0 97%); }
+    #dp1-img, #dp2-img {
+      position: absolute; left: -5%; top: 4%; width: 110%; height: 96%;
+      object-fit: contain; object-position: 50% 18%;
+    }
+    #b12-slash { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="beat12" data-width="1080" data-height="1920">
+    <div id="b12-grade" data-layout-allow-overflow>
+      <div id="b12-camera" data-layout-allow-overflow>
+        <img id="b12-bg" src="assets/bg-celestial-garden.png" alt="Garden BG" data-layout-ignore />
+        <div id="dp1" class="d-panel" data-layout-ignore style="background: radial-gradient(circle at 50% 40%, #2d1f44 0%, #0d0a16 100%);">
+          <img id="dp1-img" src="assets/mohini-graceful.png" alt="Mohini Dance" />
+        </div>
+        <div id="dp2" class="d-panel" data-layout-ignore style="background: radial-gradient(circle at 50% 40%, #3a1a22 0%, #0d0a16 100%);">
+          <img id="dp2-img" src="assets/bhasmasur-dance-waist.png" alt="Bhasmasur Copy" />
+        </div>
+      </div>
+      <svg id="b12-slash" viewBox="0 0 1080 1920" preserveAspectRatio="none" data-layout-ignore>
+        <polygon points="-200,1920 1280,-100 1420,120 -60,2140" fill="#09080c" stroke="#f5b82e" stroke-width="14" />
+      </svg>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      tl.set("#b12-slash", { opacity: 0, x: -1200, y: 1200 }, 0)
+        .fromTo("#b12-grade", { clipPath: "circle(0% at 50% 50%)" }, { clipPath: "circle(125% at 50% 50%)", duration: 0.32, ease: "power3.out" }, 0)
+        .fromTo("#dp1", { y: -80, scale: 0.94 }, { y: 0, scale: 1.0, duration: 0.28, ease: "power4.out" }, 0.1)
+        .fromTo("#dp2", { y: 80, scale: 0.94 }, { y: 0, scale: 1.0, duration: 0.28, ease: "power4.out" }, 0.22)
+        .fromTo("#dp1-img", { y: 15 }, { y: -22, duration: 2.6, ease: "none" }, 0.2)
+        .fromTo("#dp2-img", { y: -15 }, { y: 22, duration: 2.6, ease: "none" }, 0.2);
+      window.__timelines["beat12"] = tl;
+    })();
+  </script>
+</template>

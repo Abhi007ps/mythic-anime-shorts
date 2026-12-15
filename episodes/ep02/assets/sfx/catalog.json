@@ -1,0 +1,147 @@
+{
+  "version": "1.0.0",
+  "description": "Complete catalog of reusable sound effects (shared/sfx/) and background music tracks (shared/bgm/) for 9:16 Indian Shorts episodes.",
+  "audioContract": {
+    "placement": "Root index.html only (never inside compositions/*.html)",
+    "bgmVolume": 0.13,
+    "sfxVolumeRange": [0.3, 0.4],
+    "voiceoverVolume": 1.0
+  },
+  "sfxDir": "shared/sfx",
+  "bgmDir": "shared/bgm",
+  "effects": [
+    {
+      "id": "whoosh-whip",
+      "file": "whoosh-whip.mp3",
+      "path": "shared/sfx/whoosh-whip.mp3",
+      "category": "transitions",
+      "durationSeconds": 2.52,
+      "recommendedVolume": 0.34,
+      "whenToUse": "Whip-pan or zoom-through 0.35s scene transitions, fast camera sweeps, or rapid visual reveals."
+    },
+    {
+      "id": "ink-brush",
+      "file": "ink-brush.mp3",
+      "path": "shared/sfx/ink-brush.mp3",
+      "category": "transitions",
+      "durationSeconds": 6.144,
+      "recommendedVolume": 0.32,
+      "whenToUse": "Sync with INK_SLASH_WIPE brush-sweep transitions, calligraphy reveals, or illustrated scene changes."
+    },
+    {
+      "id": "impact-deep",
+      "file": "impact-deep.mp3",
+      "path": "shared/sfx/impact-deep.mp3",
+      "category": "impacts",
+      "durationSeconds": 2.088,
+      "recommendedVolume": 0.36,
+      "whenToUse": "Dramatic story beats, divine power reveals, title slams, thunder/earth-shaking moments, or climax hits."
+    },
+    {
+      "id": "riser-tension",
+      "file": "riser-tension.mp3",
+      "path": "shared/sfx/riser-tension.mp3",
+      "category": "stingers",
+      "durationSeconds": 5.068,
+      "recommendedVolume": 0.32,
+      "whenToUse": "Building suspense over 2–5s leading into a major reveal, cliffhanger, or dramatic turn."
+    },
+    {
+      "id": "shankh-blow",
+      "file": "shankh-blow.mp3",
+      "path": "shared/sfx/shankh-blow.mp3",
+      "category": "stingers",
+      "durationSeconds": 5.304,
+      "recommendedVolume": 0.34,
+      "whenToUse": "Sacred openings, battle proclamations, divine appearances, or auspicious mythological climaxes."
+    },
+    {
+      "id": "temple-bell",
+      "file": "temple-bell.mp3",
+      "path": "shared/sfx/temple-bell.mp3",
+      "category": "stingers",
+      "durationSeconds": 30.6,
+      "recommendedVolume": 0.32,
+      "whenToUse": "Devotional moments, temple/sanctuary scenes, blessings, or serene moral takeaways (trim data-duration to 2–4s)."
+    },
+    {
+      "id": "singing-bowl",
+      "file": "singing-bowl.mp3",
+      "path": "shared/sfx/singing-bowl.mp3",
+      "category": "ambience",
+      "durationSeconds": 59.688,
+      "recommendedVolume": 0.3,
+      "whenToUse": "Meditative, spiritual, or reflective wisdom beats; works well under vfx-mandala-aura.html (trim data-duration)."
+    },
+    {
+      "id": "war-drum",
+      "file": "war-drum.mp3",
+      "path": "shared/sfx/war-drum.mp3",
+      "category": "impacts",
+      "durationSeconds": 7.08,
+      "recommendedVolume": 0.36,
+      "whenToUse": "Battle scenes, heroic marches, urgent conflict buildup, or high-energy historical/epic sequences."
+    },
+    {
+      "id": "sword-clash",
+      "file": "sword-clash.mp3",
+      "path": "shared/sfx/sword-clash.mp3",
+      "category": "impacts",
+      "durationSeconds": 1.097,
+      "recommendedVolume": 0.35,
+      "whenToUse": "Sharp combat strikes, weapon reveals, or sudden confrontation accents."
+    },
+    {
+      "id": "fire-crackle",
+      "file": "fire-crackle.mp3",
+      "path": "shared/sfx/fire-crackle.mp3",
+      "category": "ambience",
+      "durationSeconds": 68.784,
+      "recommendedVolume": 0.3,
+      "whenToUse": "Warm hearth, yagya/havan fire, diya-lit sanctuary, or ember-heavy scenes paired with vfx-embers.html (trim data-duration)."
+    },
+    {
+      "id": "parchment-flip",
+      "file": "parchment-flip.mp3",
+      "path": "shared/sfx/parchment-flip.mp3",
+      "category": "ui",
+      "durationSeconds": 108.408,
+      "recommendedVolume": 0.32,
+      "whenToUse": "Scripture/scroll reveals, historical date cards, or chapter/page turns (trim data-duration to ~0.8–1.5s)."
+    }
+  ],
+  "bgm": [
+    {
+      "id": "bgm-emotional",
+      "file": "bgm-emotional.mp3",
+      "path": "shared/bgm/bgm-emotional.mp3",
+      "durationSeconds": 196.344,
+      "recommendedVolume": 0.13,
+      "whenToUse": "Heartfelt, devotional, compassionate, or emotional storytelling Shorts (trim data-duration to video length with fade-in/out)."
+    },
+    {
+      "id": "bgm-heroic",
+      "file": "bgm-heroic.mp3",
+      "path": "shared/bgm/bgm-heroic.mp3",
+      "durationSeconds": 133.771,
+      "recommendedVolume": 0.13,
+      "whenToUse": "Epic, courageous, triumphant, or action-driven mythological and historical Shorts."
+    },
+    {
+      "id": "bgm-mystery",
+      "file": "bgm-mystery.mp3",
+      "path": "shared/bgm/bgm-mystery.mp3",
+      "durationSeconds": 421.407,
+      "recommendedVolume": 0.13,
+      "whenToUse": "Intriguing hooks, hidden secrets, ancient riddles, or suspenseful narration."
+    },
+    {
+      "id": "bgm-mystical",
+      "file": "bgm-mystical.mp3",
+      "path": "shared/bgm/bgm-mystical.mp3",
+      "durationSeconds": 479.424,
+      "recommendedVolume": 0.13,
+      "whenToUse": "Sacred, divine, meditative, or cosmic/spiritual wisdom Shorts."
+    }
+  ]
+}

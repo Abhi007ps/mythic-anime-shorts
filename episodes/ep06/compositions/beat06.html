@@ -1,0 +1,51 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #scene-grade { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); opacity: 0; }
+    #scene-camera { position: absolute; inset: 0; transform-origin: 50% 42%; }
+    #scene-bg { position: absolute; left: -12%; top: -12%; width: 124%; height: 124%; object-fit: cover; }
+    #time-wheel {
+      position: absolute; left: 50%; top: 40%; width: 1020px; height: 1020px;
+      margin-left: -510px; margin-top: -510px; pointer-events: none; mix-blend-mode: screen;
+    }
+    #kakudmi-ecu {
+      position: absolute; left: -10%; top: 14%; width: 120%; height: 135%;
+      object-fit: cover; object-position: 50% 15%;
+      filter: drop-shadow(0 0 30px rgba(255, 195, 70, 0.5));
+    }
+    #match-anchor {
+      position: absolute; left: 50%; top: 40%; width: 320px; height: 320px;
+      margin-left: -160px; margin-top: -160px; border-radius: 50%;
+      border: 6px solid #ffd24a; box-shadow: 0 0 40px #ffd24a;
+      pointer-events: none; opacity: 0;
+    }
+  </style>
+  <div id="root" data-composition-id="beat06" data-width="1080" data-height="1920">
+    <div id="scene-grade" data-layout-allow-overflow>
+      <div id="scene-camera" data-layout-allow-overflow>
+        <img id="scene-bg" src="assets/bg-cosmic-portal.png" alt="Cosmic Time Space" data-layout-ignore />
+        <svg id="time-wheel" viewBox="0 0 400 400" data-layout-ignore>
+          <circle cx="200" cy="200" r="185" fill="none" stroke="#ffd24a" stroke-width="3" stroke-dasharray="14 8" opacity="0.75" />
+          <circle cx="200" cy="200" r="145" fill="none" stroke="#ff9b26" stroke-width="2" stroke-dasharray="6 10" opacity="0.65" />
+          <circle cx="200" cy="200" r="95" fill="none" stroke="#ffd24a" stroke-width="2" opacity="0.6" />
+        </svg>
+        <img id="kakudmi-ecu" src="assets/kakudmi.png" alt="Kakudmi ECU" data-layout-ignore />
+      </div>
+    </div>
+    <div id="match-anchor" data-layout-ignore></div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const dur = 2.70;
+      // MATCH_CUT (0.32s)
+      tl.fromTo("#scene-grade", { opacity: 0 }, { opacity: 1, duration: 0.30, ease: "power2.out" }, 0);
+      tl.fromTo("#match-anchor", { scale: 0.5, opacity: 0.9 }, { scale: 2.2, opacity: 0, duration: 0.34, ease: "power2.out" }, 0);
+      // Continuous Push-In & spinning time-wheel
+      tl.fromTo("#scene-camera", { scale: 0.94 }, { scale: 1.08, duration: dur, ease: "power1.inOut" }, 0);
+      tl.fromTo("#time-wheel", { rotation: 0 }, { rotation: 110, duration: dur, ease: "none" }, 0);
+      tl.fromTo("#kakudmi-ecu", { scale: 1.04, y: 12 }, { scale: 1.15, y: -12, duration: dur, ease: "power1.out" }, 0);
+      window.__timelines["beat06"] = tl;
+    })();
+  </script>
+</template>

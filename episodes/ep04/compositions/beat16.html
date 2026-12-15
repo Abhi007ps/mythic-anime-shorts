@@ -1,0 +1,38 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #b16-grade { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); }
+    #b16-camera { position: absolute; inset: 0; transform-origin: 65% 45%; }
+    #b16-bg { position: absolute; left: -12%; top: -12%; width: 124%; height: 124%; object-fit: cover; filter: brightness(0.7); }
+    #b16-halo {
+      position: absolute; right: 2%; top: 24%; width: 640px; height: 640px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 224, 130, 0.65) 0%, rgba(255, 160, 40, 0.22) 52%, transparent 75%);
+      pointer-events: none;
+    }
+    #b16-shiva {
+      position: absolute; right: 2%; bottom: 4%; width: 62%; height: 76%;
+      object-fit: contain; object-position: 50% 18%;
+      filter: brightness(0.26) contrast(1.4) drop-shadow(0 0 26px #ffd24a);
+    }
+  </style>
+  <div id="root" data-composition-id="beat16" data-width="1080" data-height="1920">
+    <div id="b16-grade" data-layout-allow-overflow>
+      <div id="b16-camera" data-layout-allow-overflow>
+        <img id="b16-bg" src="assets/bg-kailash-temple.png" alt="Kailash Finale" data-layout-ignore />
+        <div id="b16-halo" data-layout-ignore></div>
+        <img id="b16-shiva" src="assets/shiva-calm.png" alt="Shiva Silhouette" data-layout-ignore />
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#b16-camera", { x: 1080, scaleX: 1.18 }, { x: 0, scaleX: 1.0, duration: 0.16, ease: "power4.out" }, 0)
+        .fromTo("#b16-camera", { y: 45, scale: 1.04 }, { y: -35, scale: 1.0, duration: 3.34, ease: "power1.inOut" }, 0.16)
+        .fromTo("#b16-bg", { y: 20 }, { y: -25, duration: 3.5, ease: "none" }, 0)
+        .fromTo("#b16-halo", { scale: 0.9, opacity: 0.7 }, { scale: 1.15, opacity: 1.0, duration: 3.5, ease: "none" }, 0)
+        .fromTo("#b16-shiva", { y: 18 }, { y: -18, duration: 3.5, ease: "none" }, 0);
+      window.__timelines["beat16"] = tl;
+    })();
+  </script>
+</template>

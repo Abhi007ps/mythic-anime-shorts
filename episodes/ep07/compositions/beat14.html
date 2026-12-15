@@ -1,0 +1,58 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #wipe-wrap { position: absolute; inset: 0; clip-path: inset(100% 0 0 0); }
+    #scene-grade { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); }
+    #scene-camera { position: absolute; inset: 0; transform-origin: 50% 45%; }
+    #scene-bg {
+      position: absolute; left: -12%; top: -12%; width: 124%; height: 124%;
+      object-fit: cover;
+    }
+    #sages {
+      position: absolute; left: -4%; top: 14%; width: 108%; height: 80%;
+      object-fit: contain; pointer-events: none;
+    }
+    #water-veil {
+      position: absolute; left: 0; top: 0; width: 1080px; height: 1920px;
+      pointer-events: none; opacity: 0;
+    }
+  </style>
+  <div id="root" data-composition-id="beat14" data-width="1080" data-height="1920">
+    <div id="wipe-wrap" data-layout-allow-overflow>
+      <div id="scene-grade" data-layout-allow-overflow>
+        <div id="scene-camera" data-layout-allow-overflow>
+          <img id="scene-bg" src="assets/bg-underwater-abyss.png" alt="Underwater" data-layout-ignore />
+          <img id="sages" src="assets/sages-underwater.png" alt="Living Sages" data-layout-ignore />
+        </div>
+      </div>
+    </div>
+    <svg id="water-veil" viewBox="0 0 1080 1920" preserveAspectRatio="none" data-layout-ignore>
+      <path d="M0,120 Q270,20 540,120 T1080,120 L1080,620 L0,620 Z" fill="#68e8ff" opacity="0.85" />
+      <path d="M0,180 Q270,80 540,180 T1080,180 L1080,620 L0,620 Z" fill="#ffffff" opacity="0.55" />
+    </svg>
+  </div>
+  <script src="assets/vfx/living-motion-kit.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const dur = 3.15;
+
+      // OBJECT_PASS_WIPE (rising water veil)
+      tl.fromTo("#wipe-wrap", { clipPath: "inset(100% 0 0 0)" }, { clipPath: "inset(0% 0 0 0)", duration: 0.34, ease: "power4.inOut" }, 0);
+      tl.fromTo("#water-veil", { yPercent: 95, opacity: 1 }, { yPercent: -105, opacity: 1, duration: 0.34, ease: "power4.inOut" }, 0);
+      tl.set("#water-veil", { opacity: 0 }, 0.34);
+
+      // Diagonal Drift upward
+      tl.fromTo("#scene-bg", { x: 18, y: 26, scale: 1.06 }, { x: -18, y: -24, scale: 1.12, duration: dur, ease: "none" }, 0);
+      tl.fromTo("#sages", { y: 36, scale: 0.96 }, { y: -32, scale: 1.05, duration: dur, ease: "power1.out" }, 0);
+
+            if (window.LivingMotionKit) {
+        const cam = document.getElementById("scene-camera");
+        window.LivingMotionKit.applyBreathing(tl, document.getElementById("sages"), dur, "spiritual");
+        window.LivingMotionKit.applyClothFlameRipple(tl, document.getElementById("scene-bg"), dur, 0.65, { seed: 1414 });
+        window.LivingMotionKit.applyDynamicLight(tl, cam, dur, "divine-shimmer", { seed: 1415 });
+      }
+      window.__timelines["beat14"] = tl;
+    })();
+  </script>
+</template>

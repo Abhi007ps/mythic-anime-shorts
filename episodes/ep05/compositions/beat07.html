@@ -1,0 +1,36 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #scene-grade { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); clip-path: inset(0 0 0 100%); }
+    #scene-camera { position: absolute; inset: 0; transform-origin: 35% 45%; }
+    #scene-bg { position: absolute; left: -12%; top: -12%; width: 124%; height: 124%; object-fit: cover; }
+    #scene-hero { position: absolute; left: -12%; top: 6%; width: 92%; height: 100%; object-fit: contain; pointer-events: none; }
+    #pillar-wiper {
+      position: absolute; left: 0; top: -10%; width: 280px; height: 120%;
+      background: linear-gradient(90deg, #16111c 0%, #2b1f33 60%, #09080c 100%);
+      border-left: 8px solid #f5b82e; pointer-events: none; opacity: 0;
+    }
+  </style>
+  <div id="root" data-composition-id="beat07" data-width="1080" data-height="1920">
+    <div id="scene-grade" data-layout-allow-overflow>
+      <div id="scene-camera" data-layout-allow-overflow>
+        <img id="scene-bg" src="assets/bg-ashram-curse.png" alt="Vedic Ashram" data-layout-ignore />
+        <img id="scene-hero" src="assets/rishi-curse.png" alt="Rishi Delivering Curse" data-layout-ignore />
+      </div>
+    </div>
+    <div id="pillar-wiper" data-layout-ignore></div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const dur = 3.15;
+      // OBJECT_PASS_WIPE (identical 0.30s power4.inOut)
+      tl.fromTo("#scene-grade", { clipPath: "inset(0 0 0 100%)" }, { clipPath: "inset(0 0 0 0%)", duration: 0.30, ease: "power4.inOut" }, 0);
+      tl.fromTo("#pillar-wiper", { x: 1120, opacity: 1 }, { x: -340, opacity: 1, duration: 0.30, ease: "power4.inOut" }, 0).set("#pillar-wiper", { opacity: 0 }, 0.31);
+      // Pan Right
+      tl.fromTo("#scene-bg", { x: -42, scale: 1.04 }, { x: 32, scale: 1.08, duration: dur, ease: "none" }, 0);
+      tl.fromTo("#scene-hero", { x: -30, scale: 0.98 }, { x: 52, scale: 1.06, duration: dur, ease: "power1.out" }, 0);
+      window.__timelines["beat07"] = tl;
+    })();
+  </script>
+</template>

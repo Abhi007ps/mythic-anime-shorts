@@ -1,0 +1,62 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #b01-grade { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); }
+    #b01-camera { position: absolute; inset: 0; transform-origin: 50% 45%; }
+    #b01-bg { position: absolute; left: -12%; top: -12%; width: 124%; height: 124%; object-fit: cover; }
+    #b01-hero-wrap { position: absolute; left: -10%; top: -2%; width: 120%; height: 112%; pointer-events: none; }
+    .b01-hero { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+    #b01-pose-b { opacity: 0; }
+    #b01-aura { position: absolute; left: 10%; top: 18%; width: 80%; height: 60%; border-radius: 50%; background: radial-gradient(circle, rgba(255,158,44,0.34) 0%, rgba(122,20,28,0.16) 55%, rgba(0,0,0,0) 75%); mix-blend-mode: screen; pointer-events: none; }
+    #b01-fg { position: absolute; left: -15%; bottom: -8%; width: 130%; height: 480px; pointer-events: none; }
+    #b01-speedlines, #b01-flash { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+  </style>
+  <div id="root" data-composition-id="beat01" data-width="1080" data-height="1920">
+    <div id="b01-grade" data-layout-allow-overflow>
+      <div id="b01-camera" data-layout-allow-overflow>
+        <img id="b01-bg" src="assets/bg-kurukshetra-dusk.png" alt="Kurukshetra dusk" data-layout-ignore />
+        <div id="b01-aura" data-layout-ignore></div>
+        <div id="b01-hero-wrap" data-layout-ignore>
+          <img id="b01-pose-a" class="b01-hero" src="assets/barbarik-canonical.png" alt="Barbarik Pose A" data-layout-ignore />
+          <img id="b01-pose-b" class="b01-hero" src="assets/barbarik-3arrows-b.png" alt="Barbarik 3 Arrows Pose B" data-layout-ignore />
+        </div>
+        <svg id="b01-fg" viewBox="0 0 1400 480" preserveAspectRatio="none" data-layout-ignore>
+          <path d="M0,480 L0,250 Q220,160 440,220 Q680,120 960,210 Q1200,150 1400,230 L1400,480 Z" fill="#1a1416" stroke="#ff9e2c" stroke-width="4" />
+        </svg>
+      </div>
+      <div id="b01-speedlines" data-layout-ignore></div>
+      <div id="b01-flash" data-layout-ignore></div>
+    </div>
+  </div>
+  <script src="assets/vfx/vfx-kit.js"></script>
+  <script src="assets/vfx/living-motion-kit.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const dur = 2.20;
+      const hitAt = 1.48;
+
+      // Zero-delay cold open: active mid-motion at t=0
+      tl.fromTo("#b01-bg", { x: -24, y: -12, scale: 1.04 }, { x: 22, y: 16, scale: 1.12, duration: dur, ease: "none" }, 0);
+      tl.fromTo("#b01-hero-wrap", { x: 26, y: 18, scale: 0.98 }, { x: -20, y: -14, scale: 1.09, duration: dur, ease: "power1.out" }, 0);
+      tl.fromTo("#b01-fg", { x: 45, y: 14 }, { x: -55, y: -12, duration: dur, ease: "none" }, 0);
+
+      // 1-frame 2-pose action snap at "तीन बाणों" (1.48s)
+      tl.set("#b01-pose-a", { opacity: 0 }, hitAt);
+      tl.set("#b01-pose-b", { opacity: 1 }, hitAt);
+
+      if (window.LivingMotionKit) {
+        window.LivingMotionKit.applyBreathing(tl, document.getElementById("b01-hero-wrap"), dur, "battle");
+        window.LivingMotionKit.applyClothFlameRipple(tl, document.getElementById("b01-aura"), dur, 0.7, { seed: 101 });
+      }
+      if (window.MythicVFX) {
+        window.MythicVFX.IMPACT_FLASH(tl, document.getElementById("b01-camera"), document.getElementById("b01-flash"), hitAt, { seed: 101, baseScale: 1.0, amp: 15 });
+        window.MythicVFX.SPEEDLINES(tl, document.getElementById("b01-speedlines"), hitAt, { seed: 201, count: 44, duration: 0.36, color: "#ffd24a", peakOpacity: 0.45 });
+      }
+      tl.set("#b01-flash", { opacity: 0 }, 0);
+      tl.set("#b01-speedlines", { opacity: 0 }, 0);
+
+      window.__timelines["beat01"] = tl;
+    })();
+  </script>
+</template>

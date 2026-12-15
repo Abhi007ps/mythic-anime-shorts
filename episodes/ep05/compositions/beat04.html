@@ -1,0 +1,52 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #scene-grade { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); clip-path: inset(0 0 0 100%); }
+    #scene-camera { position: absolute; inset: 0; transform-origin: 62% 45%; }
+    #scene-bg { position: absolute; left: -12%; top: -12%; width: 124%; height: 124%; object-fit: cover; }
+    .scene-hero { position: absolute; left: 4%; top: 2%; width: 112%; height: 108%; object-fit: contain; pointer-events: none; }
+    #scene-pose-b { opacity: 0; }
+    #scene-speedlines, #scene-flash { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+    #slash {
+      position: absolute; left: 0; top: -10%; width: 32px; height: 130%;
+      background: #09080c; border-right: 10px solid #f5b82e;
+      pointer-events: none; opacity: 0;
+    }
+  </style>
+  <div id="root" data-composition-id="beat04" data-width="1080" data-height="1920">
+    <div id="scene-grade" data-layout-allow-overflow>
+      <div id="scene-camera" data-layout-allow-overflow>
+        <img id="scene-bg" src="assets/bg-storm-vajra.png" alt="Tempest Storm Sky" data-layout-ignore />
+        <img id="scene-pose-a" class="scene-hero" src="assets/indra-pose-a.png" alt="Indra Pose A" data-layout-ignore />
+        <img id="scene-pose-b" class="scene-hero" src="assets/indra-pose-b.png" alt="Indra Pose B" data-layout-ignore />
+      </div>
+      <div id="scene-speedlines" data-layout-ignore></div>
+      <div id="scene-flash" data-layout-ignore></div>
+    </div>
+    <div id="slash" data-layout-ignore></div>
+  </div>
+  <script src="assets/vfx/vfx-kit.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const dur = 2.25;
+      const hitAt = 0.95;
+      // INK_SLASH_WIPE (identical 0.30s power4.inOut)
+      tl.fromTo("#scene-grade", { clipPath: "inset(0 0 0 100%)" }, { clipPath: "inset(0 0 0 0%)", duration: 0.30, ease: "power4.inOut" }, 0);
+      tl.fromTo("#slash", { x: 1180, rotation: 0, opacity: 1 }, { x: -200, rotation: 0, opacity: 1, duration: 0.30, ease: "power4.inOut" }, 0).set("#slash", { opacity: 0 }, 0.31);
+      // Diagonal Drift + 2-pose snap
+      tl.fromTo("#scene-bg", { x: -24, y: -16, scale: 1.04 }, { x: 24, y: 16, scale: 1.10, duration: dur, ease: "none" }, 0);
+      tl.fromTo("#scene-pose-a", { x: 28, y: 14, scale: 0.96 }, { x: 0, y: 0, scale: 1.03, duration: hitAt, ease: "power1.out" }, 0);
+      tl.fromTo("#scene-pose-b", { x: 0, y: 0, scale: 1.03 }, { x: -28, y: -16, scale: 1.10, duration: dur - hitAt, ease: "power1.out" }, hitAt);
+      tl.set("#scene-pose-a", { opacity: 0 }, hitAt);
+      tl.set("#scene-pose-b", { opacity: 1 }, hitAt);
+      if (window.MythicVFX) {
+        window.MythicVFX.IMPACT_FLASH(tl, document.getElementById("scene-camera"), document.getElementById("scene-flash"), hitAt, { seed: 401, baseScale: 1.0, amp: 14 });
+        window.MythicVFX.SPEEDLINES(tl, document.getElementById("scene-speedlines"), hitAt, { seed: 402, count: 44, duration: 0.36, color: "#ffd24a", peakOpacity: 0.45 });
+      }
+      tl.set("#scene-flash", { opacity: 0 }, 0);
+      tl.set("#scene-speedlines", { opacity: 0 }, 0);
+      window.__timelines["beat04"] = tl;
+    })();
+  </script>
+</template>

@@ -1,0 +1,52 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #wipe-clip { position: absolute; inset: 0; clip-path: polygon(0 0, 0 0, 0 100%, 0 100%); }
+    #scene-grade { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); }
+    #scene-camera { position: absolute; inset: 0; transform-origin: 40% 50%; }
+    #scene-bg { position: absolute; left: -12%; top: -12%; width: 124%; height: 124%; object-fit: cover; filter: sepia(0.22) hue-rotate(-8deg); }
+    #revati-char {
+      position: absolute; left: 40px; bottom: 180px; width: 540px; height: 1260px; object-fit: contain;
+      filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.75));
+    }
+    #kakudmi-char {
+      position: absolute; right: 20px; bottom: 160px; width: 520px; height: 1020px; object-fit: contain;
+      filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.75));
+    }
+    #slash {
+      position: absolute; top: -20%; left: -30%; width: 160px; height: 140%;
+      background: linear-gradient(90deg, transparent 0%, #f5b82e 15%, #09080c 30%, #09080c 70%, #f5b82e 85%, transparent 100%);
+      transform: rotate(12deg); pointer-events: none; z-index: 50;
+    }
+  </style>
+  <div id="root" data-composition-id="beat03" data-width="1080" data-height="1920">
+    <div id="wipe-clip" data-layout-allow-overflow>
+      <div id="scene-grade" data-layout-allow-overflow>
+        <div id="scene-camera" data-layout-allow-overflow>
+          <img id="scene-bg" src="assets/bg-shadow-pillars.png" alt="Royal Palace Hall" data-layout-ignore />
+          <img id="revati-char" src="assets/revati.png" alt="Princess Revati" data-layout-ignore />
+          <img id="kakudmi-char" src="assets/kakudmi.png" alt="King Kakudmi" data-layout-ignore />
+        </div>
+      </div>
+    </div>
+    <div id="slash" data-layout-ignore></div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const dur = 3.40;
+      // INK_SLASH_WIPE (0.30s power4.inOut)
+      tl.fromTo("#wipe-clip",
+        { clipPath: "polygon(0 0, 0 0, 0 100%, 0 100%)" },
+        { clipPath: "polygon(0 0, 125% 0, 110% 100%, 0 100%)", duration: 0.30, ease: "power4.inOut" }, 0
+      );
+      tl.fromTo("#slash", { x: -200, opacity: 1 }, { x: 1420, opacity: 0.9, duration: 0.30, ease: "power4.inOut" }, 0);
+      tl.set("#slash", { opacity: 0 }, 0.31);
+      // Continuous Pan Right
+      tl.fromTo("#scene-bg", { x: 35, scale: 1.06 }, { x: -45, scale: 1.12, duration: dur, ease: "none" }, 0);
+      tl.fromTo("#revati-char", { x: 20, scale: 1.0 }, { x: -30, scale: 1.04, duration: dur, ease: "power1.out" }, 0);
+      tl.fromTo("#kakudmi-char", { x: 35, scale: 1.02 }, { x: -20, scale: 1.06, duration: dur, ease: "power1.out" }, 0);
+      window.__timelines["beat03"] = tl;
+    })();
+  </script>
+</template>

@@ -1,0 +1,73 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: visible;
+      pointer-events: none;
+    }
+    .cap-group {
+      position: absolute;
+      left: 90px;
+      width: 900px;
+      bottom: 505px;
+      text-align: center;
+      font-family: "Archivo Black", "Montserrat", sans-serif;
+      font-weight: 900;
+      font-size: 54px;
+      line-height: 1.18;
+      letter-spacing: 0.01em;
+      color: #ffffff;
+      -webkit-text-stroke: 4px #000000;
+      paint-order: stroke fill;
+      text-shadow: 0 6px 14px rgba(0, 0, 0, 0.85);
+      opacity: 0;
+      visibility: hidden;
+    }
+    .kw {
+      color: #ffd24a;
+    }
+  </style>
+  <div id="root" data-composition-id="captions" data-width="1080" data-height="1920">
+    <div id="cap-1" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>
+      Jab <span class="kw">INDRA DEV</span> ke krodh ne
+    </div>
+    <div id="cap-2" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>
+      pure Braj par <span class="kw">PRALAY</span> barsaya,
+    </div>
+    <div id="cap-3" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>
+      tab <span class="kw">SHRI KRISHNA</span> ne
+    </div>
+    <div id="cap-4" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>
+      bina kisi <span class="kw">SHASTRA</span> ke,
+    </div>
+    <div id="cap-5" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>
+      sirf apni <span class="kw">CHHOTI UNGLI</span> par
+    </div>
+    <div id="cap-6" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>
+      pura <span class="kw">GOVARDHAN PARVAT</span> utha liya.
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const cues = [
+        { id: "#cap-1", start: 0.15, end: 1.65 },
+        { id: "#cap-2", start: 1.75, end: 3.55 },
+        { id: "#cap-3", start: 4.05, end: 5.20 },
+        { id: "#cap-4", start: 5.25, end: 6.50 },
+        { id: "#cap-5", start: 6.80, end: 8.35 },
+        { id: "#cap-6", start: 8.45, end: 9.90 },
+      ];
+
+      cues.forEach(function (c) {
+        tl.set(c.id, { visibility: "visible" }, c.start)
+          .fromTo(c.id, { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.10, ease: "power3.out" }, c.start)
+          .to(c.id, { opacity: 0, duration: 0.10, ease: "power2.in" }, c.end - 0.10)
+          .set(c.id, { opacity: 0, visibility: "hidden" }, c.end);
+      });
+
+      window.__timelines["captions"] = tl;
+    })();
+  </script>
+</template>

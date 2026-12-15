@@ -1,0 +1,57 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #iris-wrap { position: absolute; inset: 0; clip-path: circle(0% at 50% 50%); }
+    #scene-grade { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); }
+    #scene-camera { position: absolute; inset: 0; transform-origin: 50% 50%; }
+    #scene-bg {
+      position: absolute; left: -12%; top: -12%; width: 124%; height: 124%;
+      object-fit: cover;
+    }
+    #sil-hero {
+      position: absolute; left: 6%; top: 20%; width: 88%; height: 74%;
+      object-fit: contain; pointer-events: none;
+      filter: brightness(0.14) drop-shadow(0 0 18px rgba(255,196,70,0.85));
+    }
+    #mandala-ring {
+      position: absolute; inset: 0; pointer-events: none; opacity: 0;
+    }
+  </style>
+  <div id="root" data-composition-id="beat05" data-width="1080" data-height="1920">
+    <div id="iris-wrap" data-layout-allow-overflow>
+      <div id="scene-grade" data-layout-allow-overflow>
+        <div id="scene-camera" data-layout-allow-overflow>
+          <img id="scene-bg" src="assets/bg-dawn-path.png" alt="Dawn Path" data-layout-ignore />
+          <img id="sil-hero" src="assets/ashtavakra-pose-b.png" alt="Ashtavakra Silhouette" data-layout-ignore />
+        </div>
+      </div>
+    </div>
+    <svg id="mandala-ring" viewBox="0 0 1080 1920" data-layout-ignore>
+      <circle cx="540" cy="960" r="420" fill="none" stroke="#ffd24a" stroke-width="8" stroke-dasharray="26 14" />
+      <circle cx="540" cy="960" r="360" fill="none" stroke="#ffd24a" stroke-width="3" />
+    </svg>
+  </div>
+  <script src="assets/vfx/living-motion-kit.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const dur = 3.20;
+
+      // MANDALA_IRIS_REVEAL
+      tl.fromTo("#iris-wrap", { clipPath: "circle(0% at 50% 50%)" }, { clipPath: "circle(100% at 50% 50%)", duration: 0.36, ease: "power3.inOut" }, 0);
+      tl.fromTo("#mandala-ring", { opacity: 0.9, scale: 0.1, rotation: 0, transformOrigin: "540px 960px" }, { opacity: 0, scale: 2.8, rotation: 90, duration: 0.40, ease: "power2.out" }, 0);
+
+      // Diagonal Drift
+      tl.fromTo("#scene-bg", { x: -22, y: 18, scale: 1.04 }, { x: 22, y: -18, scale: 1.12, duration: dur, ease: "none" }, 0);
+      tl.fromTo("#sil-hero", { x: -24, y: 16, scale: 0.95 }, { x: 18, y: -14, scale: 1.05, duration: dur, ease: "power1.out" }, 0);
+
+            if (window.LivingMotionKit) {
+        const cam = document.getElementById("scene-camera");
+        window.LivingMotionKit.applyBreathing(tl, document.getElementById("sil-hero"), dur, "mystery");
+        window.LivingMotionKit.applyClothFlameRipple(tl, document.getElementById("scene-bg"), dur, 0.45, { seed: 505 });
+        window.LivingMotionKit.applyDynamicLight(tl, cam, dur, "divine-shimmer", { seed: 506 });
+      }
+      window.__timelines["beat05"] = tl;
+    })();
+  </script>
+</template>

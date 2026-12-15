@@ -1,0 +1,46 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #b16-grade { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); transform-origin: 50% 50%; }
+    #b16-camera { position: absolute; inset: 0; }
+    #b16-bg { position: absolute; left: -12%; top: -12%; width: 124%; height: 124%; object-fit: cover; }
+    #b16-hero-wrap { position: absolute; right: -8%; top: 2%; width: 92%; height: 98%; pointer-events: none; }
+    #b16-hero { width: 100%; height: 100%; object-fit: contain; filter: brightness(0.22) contrast(1.3) drop-shadow(0 0 24px #ff9e2c); }
+    #b16-aura { position: absolute; left: 10%; top: 15%; width: 80%; height: 65%; border-radius: 50%; background: radial-gradient(circle, rgba(255,158,44,0.36) 0%, rgba(122,20,28,0.18) 55%, rgba(0,0,0,0) 75%); mix-blend-mode: screen; pointer-events: none; }
+  </style>
+  <div id="root" data-composition-id="beat16" data-width="1080" data-height="1920">
+    <div id="b16-grade" data-layout-allow-overflow>
+      <div id="b16-camera" data-layout-allow-overflow>
+        <img id="b16-bg" src="assets/bg-kurukshetra-dusk.png" alt="Kurukshetra dusk silhouette" data-layout-ignore />
+        <div id="b16-aura" data-layout-ignore></div>
+        <div id="b16-hero-wrap" data-layout-ignore>
+          <img id="b16-hero" src="assets/barbarik-canonical.png" alt="Barbarik backlit silhouette" data-layout-ignore />
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="assets/vfx/living-motion-kit.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const dur = 1.90;
+
+      // Smooth entry
+      tl.fromTo("#b16-grade", { opacity: 0 }, { opacity: 1, duration: 0.24, ease: "power2.out" }, 0);
+
+      // Pull-Back on Rule-of-Thirds Right
+      tl.fromTo("#b16-bg", { scale: 1.12, x: -20 }, { scale: 1.04, x: 24, duration: dur - 0.35, ease: "none" }, 0);
+      tl.fromTo("#b16-hero-wrap", { scale: 1.08, x: 20 }, { scale: 0.98, x: -16, duration: dur - 0.35, ease: "power1.out" }, 0);
+
+      if (window.LivingMotionKit) {
+        window.LivingMotionKit.applyBreathing(tl, document.getElementById("b16-hero-wrap"), dur, "drama");
+        window.LivingMotionKit.applyClothFlameRipple(tl, document.getElementById("b16-aura"), dur, 0.65, { seed: 1616 });
+      }
+
+      // 0.35s LOOP_BRIDGE (1.55s -> 1.90s): directional whip surge into Beat 01 Frame 0
+      tl.to("#b16-camera", { x: -1120, scaleX: 1.18, duration: 0.35, ease: "power4.in" }, dur - 0.35);
+
+      window.__timelines["beat16"] = tl;
+    })();
+  </script>
+</template>

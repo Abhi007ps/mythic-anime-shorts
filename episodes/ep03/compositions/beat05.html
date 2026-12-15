@@ -1,0 +1,55 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #b5-grade { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); }
+    #b5-camera { position: absolute; inset: 0; }
+    #b5-bg { position: absolute; left: -12%; top: -12%; width: 124%; height: 124%; object-fit: cover; }
+    .panel { position: absolute; overflow: hidden; border: 6px solid #000000; box-shadow: 0 0 0 3px #ffd24a; }
+    #p-top { left: 48px; top: 90px; width: 984px; height: 740px; background: #140c16; }
+    #p-bot { left: 48px; top: 860px; width: 984px; height: 530px; background: #0c1220; }
+    #b5-disc-a, #b5-disc-b { position: absolute; left: 4%; top: 2%; width: 92%; height: 96%; object-fit: contain; }
+    #b5-disc-b { opacity: 0; }
+    #b5-buddha { position: absolute; left: 22%; top: -4%; width: 56%; height: 112%; object-fit: contain; filter: drop-shadow(0 0 24px rgba(255, 210, 74, 0.6)); }
+    #b5-speedlines { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+    #b5-flash { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+  </style>
+  <div id="root" data-composition-id="beat05" data-width="1080" data-height="1920">
+    <div id="b5-grade" data-layout-allow-overflow>
+      <div id="b5-camera" data-layout-allow-overflow>
+        <img id="b5-bg" src="assets/bg-courtyard-wide.png" alt="Courtyard" data-layout-ignore />
+        <div id="p-top" class="panel" data-layout-allow-overlap>
+          <img id="b5-disc-a" src="assets/disciples-pose-a.png" alt="Disciples Pose A" data-layout-ignore />
+          <img id="b5-disc-b" src="assets/disciples-pose-b.png" alt="Disciples Pose B" data-layout-ignore />
+        </div>
+        <div id="p-bot" class="panel" data-layout-allow-overlap>
+          <img id="b5-buddha" src="assets/buddha.png" alt="Calm Buddha" data-layout-ignore />
+        </div>
+      </div>
+      <div id="b5-speedlines" data-layout-ignore></div>
+      <div id="b5-flash" data-layout-ignore></div>
+    </div>
+  </div>
+  <script src="assets/vfx/vfx-kit.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      tl.set("#b5-flash", { opacity: 0 }, 0)
+        .set("#b5-speedlines", { opacity: 0 }, 0)
+        // WHIP_TRANSITION in from right [0, 0.28]
+        .fromTo("#b5-camera", { x: 1080, scaleX: 1.18 }, { x: 0, scaleX: 1.0, duration: 0.28, ease: "power4.out" }, 0)
+        // Panel snap stagger
+        .fromTo("#p-top", { scale: 0.94 }, { scale: 1.02, duration: 2.80, ease: "power1.out" }, 0)
+        .fromTo("#p-bot", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.30, ease: "power3.out" }, 0.45)
+        .fromTo("#b5-buddha", { scale: 1.0 }, { scale: 1.08, duration: 2.25, ease: "none" }, 0.45)
+        // Disciples 2-pose snap at 0.22s (9.22s global)
+        .set("#b5-disc-a", { opacity: 0 }, 0.22)
+        .set("#b5-disc-b", { opacity: 1 }, 0.22);
+
+      if (window.MythicVFX) {
+        window.MythicVFX.IMPACT_FLASH(tl, document.getElementById("p-top"), document.getElementById("b5-flash"), 0.22, { seed: 501, baseScale: 1.0, amp: 12 });
+        window.MythicVFX.SPEEDLINES(tl, document.getElementById("b5-speedlines"), 0.22, { seed: 502, duration: 0.40, peakOpacity: 0.38 });
+      }
+      window.__timelines["beat05"] = tl;
+    })();
+  </script>
+</template>

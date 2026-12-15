@@ -1,0 +1,69 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #b6-grade { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); }
+    #b6-camera { position: absolute; inset: 0; transform-origin: 50% 50%; }
+    #b6-bg { position: absolute; left: -12%; top: -12%; width: 124%; height: 124%; object-fit: cover; filter: brightness(0.42); }
+    .panel {
+      position: absolute; overflow: hidden; border: 6px solid #000000;
+      box-shadow: 0 0 0 3px #ffd24a;
+    }
+    .panel-bg { position: absolute; left: -10%; top: -10%; width: 120%; height: 120%; object-fit: cover; }
+    #p1 { left: 48px; top: 90px; width: 984px; height: 470px; clip-path: polygon(0 0, 100% 0, 96% 100%, 0 92%); }
+    #p2 { left: 48px; top: 585px; width: 475px; height: 590px; clip-path: polygon(0 6%, 100% 0, 100% 100%, 0 96%); }
+    #p3 { left: 555px; top: 585px; width: 477px; height: 590px; clip-path: polygon(0 0, 100% 6%, 100% 96%, 0 100%); }
+    #p1-img { position: absolute; left: 22%; top: 0; width: 56%; height: 120%; object-fit: cover; object-position: 50% 18%; }
+    #p2-img { position: absolute; left: 5%; top: 4%; width: 90%; height: 105%; object-fit: contain; object-position: 50% 18%; }
+    #p3-a, #p3-b { position: absolute; left: 0; top: 4%; width: 100%; height: 105%; object-fit: contain; object-position: 50% 18%; }
+    #p3-b { opacity: 0; }
+    #b6-speedlines { position: absolute; inset: 0; pointer-events: none; }
+    #b6-flash { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+  </style>
+  <div id="root" data-composition-id="beat06" data-width="1080" data-height="1920">
+    <div id="b6-grade" data-layout-allow-overflow>
+      <div id="b6-camera" data-layout-allow-overflow>
+        <img id="b6-bg" src="assets/bg-storm-chase.png" alt="Storm BG" data-layout-ignore />
+        <div id="p1" class="panel" data-layout-ignore>
+          <img class="panel-bg" src="assets/bg-kailash-temple.png" alt="BG1" />
+          <img id="p1-img" src="assets/shiva-blessing.png" alt="Shiva" />
+        </div>
+        <div id="p2" class="panel" data-layout-ignore style="background: radial-gradient(circle at 50% 40%, #1d2744 0%, #090812 100%);">
+          <img id="p2-img" src="assets/shiva-running.png" alt="Shiva Run" />
+        </div>
+        <div id="p3" class="panel" data-layout-ignore>
+          <img class="panel-bg" src="assets/bg-forest-fire.png" alt="BG3" />
+          <img id="p3-a" src="assets/bhasmasur-penance.png" alt="Bhasmasur A" />
+          <img id="p3-b" src="assets/bhasmasur-lunge.png" alt="Bhasmasur B" />
+        </div>
+        <svg id="b6-speedlines" viewBox="0 0 1080 1920" data-layout-ignore></svg>
+      </div>
+      <div id="b6-flash" data-layout-ignore></div>
+    </div>
+  </div>
+  <script src="assets/vfx/vfx-kit.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const cam = document.getElementById("b6-camera");
+      const flash = document.getElementById("b6-flash");
+      const sl = document.getElementById("b6-speedlines");
+
+      tl.set("#b6-flash", { opacity: 0 }, 0)
+        .fromTo("#p1", { x: -1100, opacity: 0 }, { x: 0, opacity: 1, duration: 0.22, ease: "power4.out" }, 0)
+        .fromTo("#p2", { y: 900, opacity: 0 }, { y: 0, opacity: 1, duration: 0.22, ease: "power4.out" }, 0.1)
+        .fromTo("#p3", { x: 1100, opacity: 0 }, { x: 0, opacity: 1, duration: 0.22, ease: "power4.out" }, 0.2)
+        .fromTo("#p1-img", { scale: 1.0 }, { scale: 1.08, duration: 2.5, ease: "none" }, 0.2)
+        .fromTo("#p2-img", { x: 15 }, { x: -22, duration: 2.5, ease: "none" }, 0.2)
+        .set("#p3-a", { opacity: 0 }, 0.75)
+        .set("#p3-b", { opacity: 1 }, 0.75)
+        .fromTo("#p3-b", { scale: 0.98, x: 18 }, { scale: 1.1, x: -18, duration: 1.75, ease: "power2.out" }, 0.75)
+        .to("#b6-camera", { scale: 2.35, duration: 0.3, ease: "power3.in" }, 2.5);
+
+      if (window.VFXKit) {
+        window.VFXKit.IMPACT_FLASH(tl, cam, flash, 0.75, { seed: 601, baseScale: 1.0, amp: 15 });
+        window.VFXKit.SPEEDLINES(tl, sl, 0.75, { seed: 602, count: 46, duration: 0.5, peakOpacity: 0.5 });
+      }
+      window.__timelines["beat06"] = tl;
+    })();
+  </script>
+</template>

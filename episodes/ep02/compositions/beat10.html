@@ -1,0 +1,43 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #b10-grade { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); }
+    #b10-camera { position: absolute; inset: 0; }
+    #b10-bg { position: absolute; left: -12%; top: -12%; width: 124%; height: 124%; object-fit: cover; }
+    #b10-hero-wrap { position: absolute; right: -10%; top: -4%; width: 112%; height: 120%; pointer-events: none; }
+    #b10-hero { width: 100%; height: 100%; object-fit: contain; transform: scale(1.24); transform-origin: 50% 24%; }
+  </style>
+  <div id="root" data-composition-id="beat10" data-width="1080" data-height="1920">
+    <div id="b10-grade" data-layout-allow-overflow>
+      <div id="b10-camera" data-layout-allow-overflow>
+        <img id="b10-bg" src="assets/divine-aura-sky.png" alt="Divine sky" data-layout-ignore />
+        <div id="b10-hero-wrap" data-layout-ignore>
+          <img id="b10-hero" src="assets/krishna-pose-a.png" alt="Krishna knowing smile" data-layout-ignore />
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="assets/vfx/living-motion-kit.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const dur = 2.00;
+      const blinkAt = 0.78; // 25.30 + 0.78 = 26.08s ("समझ गए")
+
+      // MATCH_CUT settle
+      tl.fromTo("#b10-grade", { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1.0, duration: 0.30, ease: "power2.inOut" }, 0);
+
+      // Push-In on Rule-of-Thirds Right
+      tl.fromTo("#b10-bg", { scale: 1.02 }, { scale: 1.10, duration: dur, ease: "none" }, 0);
+      tl.fromTo("#b10-hero-wrap", { scale: 0.98, x: 16 }, { scale: 1.08, x: -12, duration: dur, ease: "power1.out" }, 0);
+
+      if (window.LivingMotionKit) {
+        window.LivingMotionKit.applyBreathing(tl, document.getElementById("b10-hero-wrap"), dur, "spiritual");
+        window.LivingMotionKit.applyEyeGlowOrBlink(tl, document.getElementById("b10-camera"), blinkAt, "blink", { x: 560, y: 455, eyeGap: 118, lidColor: "#3a6ea5", lidWidth: 74, lidHeight: 36 });
+        window.LivingMotionKit.applyDynamicLight(tl, document.getElementById("b10-camera"), dur, "divine-shimmer", { seed: 1010 });
+      }
+
+      window.__timelines["beat10"] = tl;
+    })();
+  </script>
+</template>

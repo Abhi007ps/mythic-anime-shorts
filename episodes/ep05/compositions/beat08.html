@@ -1,0 +1,38 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #scene-grade { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); clip-path: circle(0% at 50% 48%); }
+    #scene-camera { position: absolute; inset: 0; transform-origin: 50% 48%; }
+    #scene-bg { position: absolute; left: -12%; top: -12%; width: 124%; height: 124%; object-fit: cover; filter: brightness(0.6); }
+    #scene-hero {
+      position: absolute; left: -10%; top: 10%; width: 120%; height: 100%;
+      object-fit: contain; filter: brightness(0.22) contrast(1.4) drop-shadow(0 0 22px #ffd24a); pointer-events: none;
+    }
+    #mandala-ring {
+      position: absolute; left: 50%; top: 48%; width: 680px; height: 680px; margin: -340px 0 0 -340px;
+      border-radius: 50%; border: 6px dashed #ffd24a; box-shadow: 0 0 40px rgba(255,210,74,0.45); pointer-events: none;
+    }
+  </style>
+  <div id="root" data-composition-id="beat08" data-width="1080" data-height="1920">
+    <div id="scene-grade" data-layout-allow-overflow>
+      <div id="scene-camera" data-layout-allow-overflow>
+        <img id="scene-bg" src="assets/bg-ashram-curse.png" alt="Curse Mandala BG" data-layout-ignore />
+        <div id="mandala-ring" data-layout-ignore></div>
+        <img id="scene-hero" src="assets/bal-hanuman-leap.png" alt="Bal Hanuman Silhouette" data-layout-ignore />
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const dur = 2.40;
+      // MANDALA_IRIS_REVEAL
+      tl.fromTo("#scene-grade", { clipPath: "circle(0% at 50% 48%)" }, { clipPath: "circle(125% at 50% 48%)", duration: 0.36, ease: "power3.inOut" }, 0);
+      // Pull-Back + rotating mandala
+      tl.fromTo("#scene-bg", { scale: 1.14 }, { scale: 1.02, duration: dur, ease: "power1.inOut" }, 0);
+      tl.fromTo("#scene-hero", { scale: 1.10 }, { scale: 0.96, duration: dur, ease: "power1.out" }, 0);
+      tl.fromTo("#mandala-ring", { scale: 0.5, rotation: 0 }, { scale: 1.15, rotation: 90, duration: dur, ease: "none" }, 0);
+      window.__timelines["beat08"] = tl;
+    })();
+  </script>
+</template>

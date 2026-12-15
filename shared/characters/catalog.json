@@ -1,0 +1,120 @@
+{
+  "version": "1.0",
+  "usage": "Check this catalog alongside shared/characters/bible.md before generating any recurring character. Pass the locked reference image(s) for visual consistency and reuse matching cutouts whenever available.",
+  "characters": {
+    "krishna": {
+      "name": "Shri Krishna",
+      "bible_section": "1. Shri Krishna (Canonical Hero)",
+      "locked_prompt": "High-contrast 2D Indian mythic anime frame inspired by Ramayana: The Legend of Prince Rama and modern battle anime. Thick clean black ink outlines, crisp 2-tone cel shading, dramatic indigo/obsidian shadows with glowing golden-amber rim lighting, expressive sharp anime eyes, vibrant flat color blocks. ZERO photorealism, ZERO painterly blending, ZERO 3D render look, ZERO airbrush shading. Calm Shri Krishna with cerulean blue skin, ornate golden crown with a vibrant peacock feather (mor pankh) on the left, bright yellow silk pitambara robe with gold borders, golden necklaces and armlets, serene confident smile, sharp expressive anime eyes. Isolated full figure on a pure solid #FFFFFF white background, zero drop shadow, zero background elements.",
+      "assets": [
+        {
+          "filename": "krishna.png",
+          "type": "reference-sheet",
+          "angle": "front",
+          "expression": "calm",
+          "transparent": false,
+          "notes": "Canonical white-background hero reference sheet"
+        },
+        {
+          "filename": "krishna-pose-a.png",
+          "type": "cutout",
+          "angle": "front",
+          "expression": "calm",
+          "transparent": true,
+          "notes": "Standing calm smile pose, suitable for close-up and medium shots"
+        },
+        {
+          "filename": "krishna-full.png",
+          "type": "cutout",
+          "angle": "front-three-quarter",
+          "expression": "action",
+          "transparent": true,
+          "notes": "Left arm raised with pinky extended (anchor 647, 107 for lifted props)"
+        },
+        {
+          "filename": "krishna-pose-b.png",
+          "type": "cutout",
+          "angle": "front",
+          "expression": "close-up",
+          "transparent": true,
+          "notes": "Alternate heroic action/close-up cutout"
+        }
+      ]
+    },
+    "indra": {
+      "name": "Lord Indra Dev",
+      "bible_section": "2. Lord Indra Dev (King of the Gods)",
+      "locked_prompt": "High-contrast 2D Indian mythic anime frame inspired by Ramayana: The Legend of Prince Rama and modern battle anime. Thick clean black ink outlines, crisp 2-tone cel shading, dramatic indigo/obsidian shadows with glowing golden-amber rim lighting, expressive sharp anime eyes, vibrant flat color blocks. ZERO photorealism, ZERO painterly blending, ZERO 3D render look, ZERO airbrush shading. Angry Lord Indra Dev, king of the gods, wearing an ornate golden mukut crown, regal crimson and gold armor, flowing crimson cape and silk dhoti, fierce glowing golden eyes and scowl, holding his golden Vajra thunderbolt weapon. Isolated full figure on a pure solid #FFFFFF white background, zero drop shadow, zero background elements.",
+      "assets": [
+        {
+          "filename": "indra.png",
+          "type": "reference-sheet",
+          "angle": "front",
+          "expression": "fierce",
+          "transparent": false,
+          "notes": "Canonical white-background hero reference sheet"
+        },
+        {
+          "filename": "indra-pose-a.png",
+          "type": "cutout",
+          "angle": "low-angle-front",
+          "expression": "fierce",
+          "transparent": true,
+          "notes": "Pose A: Vajra raised overhead"
+        },
+        {
+          "filename": "indra-pose-b.png",
+          "type": "cutout",
+          "angle": "low-angle-front",
+          "expression": "action",
+          "transparent": true,
+          "notes": "Pose B: Vajra slammed downward with lightning"
+        }
+      ]
+    },
+    "ashtavakra": {
+      "name": "Sage Ashtavakra",
+      "bible_section": "ep07 Ashtavakra",
+      "assets": [
+        {
+          "filename": "ashtavakra-closeup.png",
+          "type": "cutout",
+          "angle": "front",
+          "expression": "determined",
+          "transparent": true,
+          "notes": "Close-up cel-shaded Ashtavakra"
+        },
+        {
+          "filename": "ashtavakra-pose-b.png",
+          "type": "cutout",
+          "angle": "front",
+          "expression": "action",
+          "transparent": true,
+          "notes": "Full standing Ashtavakra with staff"
+        }
+      ]
+    },
+    "vandi": {
+      "name": "Scholar Vandi",
+      "bible_section": "ep07 Vandi",
+      "assets": [
+        {
+          "filename": "vandi-pose-a.png",
+          "type": "cutout",
+          "angle": "front",
+          "expression": "arrogant",
+          "transparent": true,
+          "notes": "Vandi debating pose A"
+        },
+        {
+          "filename": "vandi-pose-b.png",
+          "type": "cutout",
+          "angle": "front",
+          "expression": "defeated",
+          "transparent": true,
+          "notes": "Vandi defeated recoil pose B"
+        }
+      ]
+    }
+  }
+}

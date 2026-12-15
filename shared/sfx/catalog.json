@@ -1,0 +1,528 @@
+{
+  "version": "1.1.0",
+  "description": "Complete catalog of reusable sound effects (shared/sfx/) and background music tracks (shared/bgm/) for 9:16 Indian Shorts episodes.",
+  "audioContract": {
+    "placement": "Root index.html only (never inside compositions/*.html)",
+    "bgmVolume": 1.0,
+    "bgmNote": "Use scripts/duck_bgm.py to generate assets/bgm_ducked.mp3 and wire at data-volume=\"1.0\" (sidechain ducking & fades baked in).",
+    "sfxVolumeRange": [
+      0.3,
+      0.4
+    ],
+    "transitionSfxVolume": 0.55,
+    "voiceoverVolume": 1.0
+  },
+  "sfxDir": "shared/sfx",
+  "bgmDir": "shared/bgm",
+  "effects": [
+    {
+      "id": "whoosh-whip",
+      "file": "whoosh-whip.mp3",
+      "path": "shared/sfx/whoosh-whip.mp3",
+      "category": "transitions",
+      "durationSeconds": 2.52,
+      "recommendedVolume": 0.55,
+      "whenToUse": "WHIP_TRANSITION, ZOOM_THROUGH, or fast OBJECT_PASS_WIPE 0.25s–0.40s scene transitions and rapid camera sweeps."
+    },
+    {
+      "id": "whoosh-soft",
+      "file": "whoosh-soft.mp3",
+      "path": "shared/sfx/whoosh-soft.mp3",
+      "category": "transitions",
+      "durationSeconds": 0.575,
+      "recommendedVolume": 0.55,
+      "whenToUse": "Smooth INK_SLASH_WIPE, MATCH_CUT, or MANDALA_IRIS_REVEAL scene transitions (peak at ~0.162s; start ~0.16s before swap midpoint)."
+    },
+    {
+      "id": "ink-brush",
+      "file": "ink-brush.mp3",
+      "path": "shared/sfx/ink-brush.mp3",
+      "category": "transitions",
+      "durationSeconds": 6.144,
+      "recommendedVolume": 0.34,
+      "whenToUse": "Sync with INK_SLASH_WIPE brush-sweep transitions, calligraphy reveals, or illustrated scene changes (use 0.55 if primary transition SFX)."
+    },
+    {
+      "id": "reverse-cymbal",
+      "file": "reverse-cymbal.mp3",
+      "path": "shared/sfx/reverse-cymbal.mp3",
+      "category": "transitions",
+      "durationSeconds": 1.56,
+      "recommendedVolume": 0.55,
+      "whenToUse": "Smooth 1.5s crescendo swell leading into LIGHT_AURA_BLOOM, MANDALA_IRIS_REVEAL, or dramatic scene revelations."
+    },
+    {
+      "id": "stone-slide",
+      "file": "stone-slide.mp3",
+      "path": "shared/sfx/stone-slide.mp3",
+      "category": "transitions",
+      "durationSeconds": 15.412,
+      "recommendedVolume": 0.35,
+      "whenToUse": "Heavy temple doors opening, pillar OBJECT_PASS_WIPE, ancient cave/tomb reveals, or monumental stone shifts (trim data-duration to 0.8–2.5s; 0.55 if used as transition)."
+    },
+    {
+      "id": "impact-deep",
+      "file": "impact-deep.mp3",
+      "path": "shared/sfx/impact-deep.mp3",
+      "category": "impacts",
+      "durationSeconds": 2.088,
+      "recommendedVolume": 0.38,
+      "whenToUse": "Dramatic story beats, divine power reveals, title slams, MANGA_SPLIT_PANELS snaps, or climax hits."
+    },
+    {
+      "id": "war-drum",
+      "file": "war-drum.mp3",
+      "path": "shared/sfx/war-drum.mp3",
+      "category": "impacts",
+      "durationSeconds": 7.08,
+      "recommendedVolume": 0.36,
+      "whenToUse": "Battle scenes, heroic marches, urgent conflict buildup, or high-energy historical/epic sequences."
+    },
+    {
+      "id": "sword-clash",
+      "file": "sword-clash.mp3",
+      "path": "shared/sfx/sword-clash.mp3",
+      "category": "impacts",
+      "durationSeconds": 1.097,
+      "recommendedVolume": 0.35,
+      "whenToUse": "Sharp combat strikes, weapon reveals, or sword-slash OBJECT_PASS_WIPE transitions."
+    },
+    {
+      "id": "thunder-clap",
+      "file": "thunder-clap.mp3",
+      "path": "shared/sfx/thunder-clap.mp3",
+      "category": "impacts",
+      "durationSeconds": 7.158,
+      "recommendedVolume": 0.36,
+      "whenToUse": "Lightning strikes, divine wrath, storm climax hits, or sudden dramatic turns paired with IMPACT_FLASH (trim data-duration as needed)."
+    },
+    {
+      "id": "earth-rumble",
+      "file": "earth-rumble.mp3",
+      "path": "shared/sfx/earth-rumble.mp3",
+      "category": "impacts",
+      "durationSeconds": 42.024,
+      "recommendedVolume": 0.34,
+      "whenToUse": "Seismic tremors, mountain/temple lifting, collapsing structures, or heavy ground-shaking sequences (trim data-duration to 1.5–4s)."
+    },
+    {
+      "id": "riser-tension",
+      "file": "riser-tension.mp3",
+      "path": "shared/sfx/riser-tension.mp3",
+      "category": "stingers",
+      "durationSeconds": 5.068,
+      "recommendedVolume": 0.32,
+      "whenToUse": "Building suspense over 2–5s leading into a major reveal, cliffhanger, or LIGHT_AURA_BLOOM turn."
+    },
+    {
+      "id": "shankh-blow",
+      "file": "shankh-blow.mp3",
+      "path": "shared/sfx/shankh-blow.mp3",
+      "category": "stingers",
+      "durationSeconds": 5.304,
+      "recommendedVolume": 0.34,
+      "whenToUse": "Sacred openings, battle proclamations, divine appearances, or auspicious mythological climaxes."
+    },
+    {
+      "id": "temple-bell",
+      "file": "temple-bell.mp3",
+      "path": "shared/sfx/temple-bell.mp3",
+      "category": "stingers",
+      "durationSeconds": 30.6,
+      "recommendedVolume": 0.32,
+      "whenToUse": "Devotional moments, temple/sanctuary scenes, LIGHT_AURA_BLOOM blessings, or serene moral takeaways (trim data-duration to 2–4s)."
+    },
+    {
+      "id": "singing-bowl",
+      "file": "singing-bowl.mp3",
+      "path": "shared/sfx/singing-bowl.mp3",
+      "category": "ambience",
+      "durationSeconds": 59.688,
+      "recommendedVolume": 0.3,
+      "whenToUse": "Meditative, spiritual, or reflective wisdom beats; works well under MANDALA_IRIS_REVEAL or MATCH_CUT (trim data-duration)."
+    },
+    {
+      "id": "fire-crackle",
+      "file": "fire-crackle.mp3",
+      "path": "shared/sfx/fire-crackle.mp3",
+      "category": "ambience",
+      "durationSeconds": 68.784,
+      "recommendedVolume": 0.3,
+      "whenToUse": "Warm hearth, yagya/havan fire, diya-lit sanctuary, or ember-heavy scenes paired with vfx-embers.html (trim data-duration)."
+    },
+    {
+      "id": "rain-sound",
+      "file": "rain-sound.mp3",
+      "path": "shared/sfx/rain-sound.mp3",
+      "category": "ambience",
+      "durationSeconds": 21.36,
+      "recommendedVolume": 0.3,
+      "whenToUse": "Monsoon storms, sorrowful/emotional rain scenes, or deluge sequences paired with vfx-rain.html (trim data-duration)."
+    },
+    {
+      "id": "river-flowing",
+      "file": "river-flowing.mp3",
+      "path": "shared/sfx/river-flowing.mp3",
+      "category": "ambience",
+      "durationSeconds": 22.073,
+      "recommendedVolume": 0.3,
+      "whenToUse": "Sacred rivers (Ganga/Yamuna), serene nature transitions, hermitage scenes, or reflective spiritual beats (trim data-duration)."
+    },
+    {
+      "id": "wind-howling",
+      "file": "wind-howling.mp3",
+      "path": "shared/sfx/wind-howling.mp3",
+      "category": "ambience",
+      "durationSeconds": 13.392,
+      "recommendedVolume": 0.3,
+      "whenToUse": "Desolate battlefields, mountain peaks, eerie mystery hooks, or tense calm-before-the-storm beats (trim data-duration)."
+    },
+    {
+      "id": "horse-galloping",
+      "file": "horse-galloping.mp3",
+      "path": "shared/sfx/horse-galloping.mp3",
+      "category": "ambience",
+      "durationSeconds": 8.098,
+      "recommendedVolume": 0.33,
+      "whenToUse": "Cavalry charges, chariot marches, royal messengers, or historical battle/journey beats (trim data-duration as needed)."
+    },
+    {
+      "id": "parchment-flip",
+      "file": "parchment-flip.mp3",
+      "path": "shared/sfx/parchment-flip.mp3",
+      "category": "ui",
+      "durationSeconds": 108.408,
+      "recommendedVolume": 0.32,
+      "whenToUse": "Scripture/scroll reveals, animated historical map/date cards, or MANGA_SPLIT_PANELS turns (trim data-duration to ~0.8–1.5s)."
+    },
+    {
+      "id": "thunder-crack",
+      "file": "thunder-crack.mp3",
+      "path": "shared/sfx/thunder-crack.mp3",
+      "category": "impacts",
+      "durationSeconds": 8.0,
+      "recommendedVolume": 0.35,
+      "whenToUse": "CC0 Freesound SFX for 'thunder crack' (thunder1.wav).",
+      "freesoundId": 38244,
+      "tags": [
+        "24-bit",
+        "crack",
+        "loud",
+        "thunder"
+      ],
+      "license": "CC0"
+    },
+    {
+      "id": "fire-burst",
+      "file": "fire-burst.mp3",
+      "path": "shared/sfx/fire-burst.mp3",
+      "category": "impacts",
+      "durationSeconds": 4.271,
+      "recommendedVolume": 0.35,
+      "whenToUse": "CC0 Freesound SFX for 'fire explosion' (fire_explosion.wav).",
+      "freesoundId": 186932,
+      "tags": [
+        "burst",
+        "explosion",
+        "fire",
+        "inferno"
+      ],
+      "license": "CC0"
+    },
+    {
+      "id": "footsteps-run",
+      "file": "footsteps-run.mp3",
+      "path": "shared/sfx/footsteps-run.mp3",
+      "category": "ambience",
+      "durationSeconds": 26.006,
+      "recommendedVolume": 0.3,
+      "whenToUse": "CC0 Freesound SFX for 'running footsteps stone' (Footsteps Dirt 01).",
+      "freesoundId": 264469,
+      "tags": [
+        "Dirt",
+        "Field-Recording",
+        "Footsteps",
+        "Grit",
+        "Hooves",
+        "Horse",
+        "Running",
+        "Stone",
+        "Walking"
+      ],
+      "license": "CC0"
+    },
+    {
+      "id": "ghungroo-bells",
+      "file": "ghungroo-bells.mp3",
+      "path": "shared/sfx/ghungroo-bells.mp3",
+      "category": "stingers",
+      "durationSeconds": 8.5,
+      "recommendedVolume": 0.32,
+      "whenToUse": "CC0 Freesound SFX for 'tambourine shake' (Happy Trance - Tambourine - 120bpm).",
+      "freesoundId": 509467,
+      "tags": [
+        "120",
+        "120bpm",
+        "16",
+        "16ths",
+        "EDM",
+        "beat",
+        "dance",
+        "fun",
+        "happy",
+        "metronome"
+      ],
+      "license": "CC0"
+    },
+    {
+      "id": "lightning-zap",
+      "file": "lightning-zap.mp3",
+      "path": "shared/sfx/lightning-zap.mp3",
+      "category": "impacts",
+      "durationSeconds": 4.908,
+      "recommendedVolume": 0.35,
+      "whenToUse": "CC0 Freesound SFX for 'electric lightning zap' (Electric Zap Loop).",
+      "freesoundId": 531421,
+      "tags": [
+        "buzz",
+        "coil",
+        "cool",
+        "electric",
+        "electrical",
+        "electricity",
+        "indoors",
+        "light",
+        "lightning",
+        "mono"
+      ],
+      "license": "CC0"
+    },
+    {
+      "id": "ocean-waves",
+      "file": "ocean-waves.mp3",
+      "path": "shared/sfx/ocean-waves.mp3",
+      "category": "ambience",
+      "durationSeconds": 34.993,
+      "recommendedVolume": 0.3,
+      "whenToUse": "CC0 Freesound SFX for 'ocean waves crashing' (Ocean Noise - Surf).",
+      "freesoundId": 372181,
+      "tags": [
+        "Beach",
+        "Crashing",
+        "Droning",
+        "Ocean",
+        "Sea",
+        "Surf",
+        "Waves",
+        "beach",
+        "breaking-waves",
+        "coast"
+      ],
+      "license": "CC0"
+    },
+    {
+      "id": "magic-chime",
+      "file": "magic-chime.mp3",
+      "path": "shared/sfx/magic-chime.mp3",
+      "category": "stingers",
+      "durationSeconds": 5.381,
+      "recommendedVolume": 0.32,
+      "whenToUse": "CC0 Freesound SFX for 'magic chime' (GLEAM-GLOW-SFX-CHIME.wav).",
+      "freesoundId": 351408,
+      "tags": [
+        "bells",
+        "chime",
+        "chimes",
+        "fairies",
+        "fairy",
+        "magic",
+        "sparkle",
+        "spell",
+        "wand",
+        "wizard"
+      ],
+      "license": "CC0"
+    },
+    {
+      "id": "sitar-celestial",
+      "file": "sitar-celestial.mp3",
+      "path": "shared/sfx/sitar-celestial.mp3",
+      "category": "ambience",
+      "durationSeconds": 28.409,
+      "recommendedVolume": 0.3,
+      "whenToUse": "CC0 Freesound SFX for 'indian sitar' (Indian sitar ).",
+      "freesoundId": 273666,
+      "tags": [
+        "ethnic",
+        "folk",
+        "india",
+        "indian",
+        "sitar"
+      ],
+      "license": "CC0"
+    },
+    {
+      "id": "clock-ticking",
+      "file": "clock-ticking.mp3",
+      "path": "shared/sfx/clock-ticking.mp3",
+      "category": "ambience",
+      "durationSeconds": 7.98,
+      "recommendedVolume": 0.3,
+      "whenToUse": "CC0 Freesound SFX for 'clock ticking echo' (ClockTickSound_01.wav).",
+      "freesoundId": 450509,
+      "tags": [
+        "Clock",
+        "Sound",
+        "Tick",
+        "clock",
+        "echo",
+        "sound",
+        "tick",
+        "ticking"
+      ],
+      "license": "CC0"
+    },
+    {
+      "id": "water-splash",
+      "file": "water-splash.mp3",
+      "path": "shared/sfx/water-splash.mp3",
+      "category": "ambience",
+      "durationSeconds": 2.852,
+      "recommendedVolume": 0.3,
+      "whenToUse": "CC0 Freesound SFX for 'water submerge splash' (Splash).",
+      "freesoundId": 547521,
+      "tags": [
+        "bubbles",
+        "cc0",
+        "edit",
+        "free",
+        "free-to-use",
+        "house-recording",
+        "plunge",
+        "pour",
+        "pouring",
+        "public-domain"
+      ],
+      "license": "CC0"
+    },
+    {
+      "id": "crowd-laughter",
+      "file": "crowd-laughter.mp3",
+      "path": "shared/sfx/crowd-laughter.mp3",
+      "category": "ambience",
+      "durationSeconds": 3.309,
+      "recommendedVolume": 0.3,
+      "whenToUse": "CC0 Freesound SFX for 'crowd laugh' (Crowd laugh.wav).",
+      "freesoundId": 324894,
+      "tags": [
+        "adr",
+        "audience",
+        "chatter",
+        "crowd",
+        "group",
+        "laugh",
+        "laughing",
+        "laughter",
+        "people",
+        "walla"
+      ],
+      "license": "CC0"
+    },
+    {
+      "id": "bow-twang",
+      "file": "bow-twang.mp3",
+      "path": "shared/sfx/bow-twang.mp3",
+      "category": "impacts",
+      "durationSeconds": 2.679,
+      "recommendedVolume": 0.35,
+      "whenToUse": "CC0 Freesound SFX for 'bow twang arrow' (Arrow strike.mp3).",
+      "freesoundId": 410751,
+      "tags": [
+        "Arrow",
+        "Robin-Hood",
+        "Ruler",
+        "Shoot",
+        "Strike",
+        "Twang",
+        "Whip",
+        "bow",
+        "hunter",
+        "hunting"
+      ],
+      "license": "CC0"
+    },
+    {
+      "id": "arrow-whoosh",
+      "file": "arrow-whoosh.mp3",
+      "path": "shared/sfx/arrow-whoosh.mp3",
+      "category": "transitions",
+      "durationSeconds": 0.437,
+      "recommendedVolume": 0.55,
+      "whenToUse": "CC0 Freesound SFX for 'arrow whoosh pass' (ARCHERY flyby 2.wav).",
+      "freesoundId": 394181,
+      "tags": [
+        "arrow",
+        "bow",
+        "by",
+        "fly",
+        "fly-by",
+        "flyby",
+        "long",
+        "longbow",
+        "single",
+        "swoosh"
+      ],
+      "license": "CC0"
+    }
+  ],
+  "bgm": [
+    {
+      "id": "bgm-emotional",
+      "file": "bgm-emotional.mp3",
+      "path": "shared/bgm/bgm-emotional.mp3",
+      "durationSeconds": 196.344,
+      "recommendedVolume": 0.13,
+      "whenToUse": "Heartfelt, devotional, compassionate, or Emotional / Drama storytelling Shorts (trim data-duration to video length with fade-in/out)."
+    },
+    {
+      "id": "bgm-heroic",
+      "file": "bgm-heroic.mp3",
+      "path": "shared/bgm/bgm-heroic.mp3",
+      "durationSeconds": 133.771,
+      "recommendedVolume": 0.13,
+      "whenToUse": "Epic / Battle, courageous, triumphant, or action-driven mythological and historical Shorts."
+    },
+    {
+      "id": "bgm-mystery",
+      "file": "bgm-mystery.mp3",
+      "path": "shared/bgm/bgm-mystery.mp3",
+      "durationSeconds": 421.407,
+      "recommendedVolume": 0.13,
+      "whenToUse": "History / Mystery hooks, hidden secrets, ancient riddles, or suspenseful narration."
+    },
+    {
+      "id": "bgm-mystical",
+      "file": "bgm-mystical.mp3",
+      "path": "shared/bgm/bgm-mystical.mp3",
+      "durationSeconds": 479.424,
+      "recommendedVolume": 0.13,
+      "whenToUse": "Sacred, divine, meditative, or cosmic Spiritual / Devotion wisdom Shorts."
+    },
+    {
+      "id": "bgm-om-chant",
+      "file": "bgm-om-chant.mp3",
+      "path": "shared/bgm/bgm-om-chant.mp3",
+      "durationSeconds": 81.072,
+      "recommendedVolume": 0.13,
+      "whenToUse": "Deep sacred Om resonance for Spiritual / Devotion Shorts, meditation, temple/sanctuary scenes, or cosmic divine reveals."
+    },
+    {
+      "id": "bgm-rebellion",
+      "file": "bgm-rebellion.mp3",
+      "path": "shared/bgm/bgm-rebellion.mp3",
+      "durationSeconds": 106.919,
+      "recommendedVolume": 0.13,
+      "whenToUse": "Gritty, urgent, defiant energy for Epic / Battle or History / Mystery uprising, resistance, and high-stakes conflict Shorts."
+    }
+  ]
+}

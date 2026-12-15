@@ -1,0 +1,57 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #b04-grade { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); }
+    #b04-camera { position: absolute; inset: 0; transform-origin: 42% 38%; }
+    #b04-bg { position: absolute; left: -12%; top: -12%; width: 124%; height: 124%; object-fit: cover; }
+    #b04-hero-wrap { position: absolute; left: -18%; top: -8%; width: 120%; height: 128%; pointer-events: none; }
+    #b04-hero { width: 100%; height: 100%; object-fit: contain; transform: scale(1.62); transform-origin: 50% 22%; }
+    #b04-slash { position: absolute; inset: 0; pointer-events: none; z-index: 40; }
+    #b04-speedlines, #b04-flash { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+  </style>
+  <div id="root" data-composition-id="beat04" data-width="1080" data-height="1920">
+    <div id="b04-grade" data-layout-allow-overflow>
+      <div id="b04-camera" data-layout-allow-overflow>
+        <img id="b04-bg" src="assets/bg-kurukshetra-dusk.png" alt="Kurukshetra dusk" data-layout-ignore />
+        <div id="b04-hero-wrap" data-layout-ignore>
+          <img id="b04-hero" src="assets/barbarik-canonical.png" alt="Barbarik ECU" data-layout-ignore />
+        </div>
+      </div>
+      <div id="b04-speedlines" data-layout-ignore></div>
+      <div id="b04-flash" data-layout-ignore></div>
+      <svg id="b04-slash" viewBox="0 0 1080 1920" preserveAspectRatio="none" data-layout-ignore>
+        <line x1="0" y1="0" x2="0" y2="1920" stroke="#ffd24a" stroke-width="26" stroke-linecap="round" />
+        <line x1="0" y1="0" x2="0" y2="1920" stroke="#09080c" stroke-width="12" stroke-linecap="round" />
+      </svg>
+    </div>
+  </div>
+  <script src="assets/vfx/vfx-kit.js"></script>
+  <script src="assets/vfx/living-motion-kit.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const dur = 2.60;
+      const hitAt = 0.82; // 6.00 + 0.82 = 6.82s ("बर्बरीक")
+
+      // INK_SLASH_WIPE reveal + slash riding the wipe seam (identical 0.30s power4.inOut)
+      tl.fromTo("#b04-grade", { clipPath: "polygon(0 0, 0 0, 0 100%, 0 100%)" }, { clipPath: "polygon(0 0, 100% 0, 100% 100%, 0 100%)", duration: 0.30, ease: "power4.inOut" }, 0);
+      tl.fromTo("#b04-slash", { x: 0, opacity: 1 }, { x: 1080, opacity: 0, duration: 0.30, ease: "power4.inOut" }, 0);
+
+      // Pull-Back from tight ECU
+      tl.fromTo("#b04-bg", { scale: 1.14, x: 20 }, { scale: 1.02, x: -24, duration: dur, ease: "none" }, 0);
+      tl.fromTo("#b04-hero-wrap", { scale: 1.12, x: -28 }, { scale: 1.0, x: 18, duration: dur, ease: "power1.out" }, 0);
+
+      if (window.LivingMotionKit) {
+        window.LivingMotionKit.applyBreathing(tl, document.getElementById("b04-hero-wrap"), dur, "battle");
+        window.LivingMotionKit.applyEyeGlowOrBlink(tl, document.getElementById("b04-camera"), hitAt, "flare", { x: 485, y: 505, scale: 1.15, color: "#ff9e2c" });
+      }
+      if (window.MythicVFX) {
+        window.MythicVFX.SPEEDLINES(tl, document.getElementById("b04-speedlines"), hitAt, { seed: 404, count: 38, duration: 0.35, color: "#ff9e2c", peakOpacity: 0.42 });
+      }
+      tl.set("#b04-flash", { opacity: 0 }, 0);
+      tl.set("#b04-speedlines", { opacity: 0 }, 0);
+
+      window.__timelines["beat04"] = tl;
+    })();
+  </script>
+</template>

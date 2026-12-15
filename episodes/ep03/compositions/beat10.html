@@ -1,0 +1,33 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #b10-reveal { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); }
+    #b10-camera { position: absolute; inset: 0; transform-origin: 34% 48%; }
+    #b10-bg { position: absolute; left: -15%; top: -12%; width: 130%; height: 124%; object-fit: cover; }
+    #b10-man { position: absolute; left: -8%; bottom: -6%; width: 88%; height: 92%; object-fit: contain; filter: drop-shadow(0 0 22px rgba(255, 180, 90, 0.42)); }
+    #b10-ink-wipe { position: absolute; inset: 0; pointer-events: none; z-index: 90; }
+  </style>
+  <div id="root" data-composition-id="beat10" data-width="1080" data-height="1920">
+    <div id="b10-reveal" data-layout-allow-overflow>
+      <div id="b10-camera" data-layout-allow-overflow>
+        <img id="b10-bg" src="assets/bg-storm-conflict.png" alt="Dark sky" data-layout-ignore />
+        <img id="b10-man" src="assets/angry-man.png" alt="Man realizes" data-layout-ignore />
+      </div>
+    </div>
+    <div id="b10-ink-wipe" data-layout-ignore></div>
+  </div>
+  <script src="assets/vfx/vfx-kit.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      if (window.MythicVFX) {
+        window.MythicVFX.INK_SLASH_WIPE(tl, document.getElementById("b10-ink-wipe"), 0.0, { angle: 28 });
+      }
+      tl.set("#b10-reveal", { opacity: 1 }, 0.15)
+        .fromTo("#b10-camera", { scale: 1.16, y: 28 }, { scale: 1.0, y: -22, duration: 2.50, ease: "power2.out" }, 0.15)
+        .fromTo("#b10-bg", { x: -65 }, { x: 65, duration: 2.50, ease: "none" }, 0.15)
+        .fromTo("#b10-man", { y: 24, x: -18 }, { y: -18, x: 18, duration: 2.50, ease: "none" }, 0.15);
+      window.__timelines["beat10"] = tl;
+    })();
+  </script>
+</template>

@@ -1,0 +1,29 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #scene-grade { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); }
+    #scene-camera { position: absolute; inset: 0; transform-origin: 65% 45%; }
+    #scene-bg { position: absolute; left: -12%; top: -12%; width: 124%; height: 124%; object-fit: cover; }
+    #scene-hero { position: absolute; left: 12%; top: 14%; width: 92%; height: 96%; object-fit: contain; pointer-events: none; }
+  </style>
+  <div id="root" data-composition-id="beat11" data-width="1080" data-height="1920">
+    <div id="scene-grade" data-layout-allow-overflow>
+      <div id="scene-camera" data-layout-allow-overflow>
+        <img id="scene-bg" src="assets/bg-ashram-curse.png" alt="Ashoka Vatika Lanka" style="filter: hue-rotate(195deg) saturate(1.15) brightness(0.75);" data-layout-ignore />
+        <img id="scene-hero" src="assets/sita-ashoka.png" alt="Sita Mata" data-layout-ignore />
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const dur = 2.20;
+      // ZOOM_THROUGH settle
+      tl.fromTo("#scene-camera", { scale: 0.85, opacity: 0 }, { scale: 1.0, opacity: 1, duration: 0.30, ease: "power3.out" }, 0);
+      // Intimate Push-In
+      tl.fromTo("#scene-bg", { scale: 1.00 }, { scale: 1.10, duration: dur, ease: "power1.inOut" }, 0);
+      tl.fromTo("#scene-hero", { scale: 0.96, y: 12 }, { scale: 1.08, y: -12, duration: dur, ease: "power1.out" }, 0);
+      window.__timelines["beat11"] = tl;
+    })();
+  </script>
+</template>

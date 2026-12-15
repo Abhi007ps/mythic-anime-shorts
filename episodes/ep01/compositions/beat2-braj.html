@@ -1,0 +1,138 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #080b18;
+    }
+    #b2-grade {
+      position: absolute;
+      inset: 0;
+      filter: contrast(1.08) saturate(1.12);
+    }
+    #b2-camera {
+      position: absolute;
+      inset: 0;
+      transform-origin: 50% 50%;
+    }
+    #b2-bg {
+      position: absolute;
+      left: -15%;
+      top: -12%;
+      width: 130%;
+      height: 124%;
+      object-fit: cover;
+    }
+    #b2-villagers {
+      position: absolute;
+      left: -25%;
+      bottom: 8%;
+      width: 155%;
+      height: 920px;
+      object-fit: contain;
+      pointer-events: none;
+    }
+    #b2-lightning {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+    #b2-rain-host {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    #b2-fg-mist {
+      position: absolute;
+      left: -12%;
+      bottom: -4%;
+      width: 124%;
+      height: 320px;
+      pointer-events: none;
+      opacity: 0.72;
+    }
+    #b2-flash {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+  </style>
+  <div id="root" data-composition-id="beat2-braj" data-width="1080" data-height="1920">
+    <div id="b2-grade" data-layout-allow-overflow>
+      <div id="b2-camera" data-layout-allow-overflow>
+        <img id="b2-bg" src="assets/beat2-braj-bg.png" alt="Braj village in monsoon" data-layout-ignore />
+        <svg id="b2-lightning" viewBox="0 0 1080 1920" preserveAspectRatio="none" data-layout-ignore>
+          <polyline
+            points="720,0 660,310 770,350 640,760 735,795 620,1180"
+            fill="none"
+            stroke="#fff7d6"
+            stroke-width="12"
+          />
+        </svg>
+        <img id="b2-villagers" src="assets/beat2-villagers-cows.png" alt="Fleeing villagers and cows" data-layout-ignore />
+        <svg id="b2-fg-mist" viewBox="0 0 1400 320" preserveAspectRatio="none" data-layout-ignore>
+          <path
+            d="M0,320 L0,190 Q180,120 360,175 Q560,95 760,165 Q980,105 1180,170 Q1300,130 1400,180 L1400,320 Z"
+            fill="#071022"
+            opacity="0.82"
+          />
+          <path
+            d="M0,320 L0,235 Q220,170 430,220 Q650,155 880,215 Q1110,165 1400,225 L1400,320 Z"
+            fill="#0e1c36"
+            opacity="0.65"
+          />
+        </svg>
+      </div>
+      <div id="b2-flash" data-layout-ignore></div>
+    </div>
+  </div>
+  <script src="assets/vfx/vfx-kit.js"></script>
+  <script src="assets/vfx/living-motion-kit.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+
+      // WHIP_TRANSITION downward entry from Beat 1 (t = 0.0 -> 0.28s)
+      tl.fromTo(
+        "#b2-camera",
+        { y: -1980, scaleY: 1.18 },
+        { y: 0, scaleY: 1, duration: 0.28, ease: "power4.out" },
+        0
+      );
+
+      // Rapid 2.5D parallax pan across Braj village (BG 0.35x, Villagers/Cows 1.0x)
+      tl.fromTo("#b2-bg", { x: 85, scale: 1.05 }, { x: -85, scale: 1.10, duration: 2.7, ease: "none" }, 0);
+      tl.fromTo("#b2-villagers", { x: 180, y: 18 }, { x: -220, y: -10, duration: 2.7, ease: "none" }, 0);
+
+      // Monsoon lightning + flash
+      tl.fromTo("#b2-lightning", { opacity: 0 }, { opacity: 0.9, duration: 0.04, ease: "none" }, 0.88)
+        .to("#b2-lightning", { opacity: 0, duration: 0.12, ease: "power2.out" }, 0.92)
+        .fromTo("#b2-lightning", { opacity: 0 }, { opacity: 0.95, duration: 0.04, ease: "none" }, 1.72)
+        .to("#b2-lightning", { opacity: 0, duration: 0.14, ease: "power2.out" }, 1.76);
+
+      if (window.MythicVFX) {
+        window.MythicVFX.IMPACT_FLASH(tl, document.getElementById("b2-camera"), document.getElementById("b2-flash"), 0.88, {
+          seed: 202,
+          baseScale: 1.0,
+          amp: 12,
+        });
+      }
+
+      if (window.LivingMotionKit) {
+        window.LivingMotionKit.applyDynamicLight(tl, document.getElementById("b2-camera"), 2.7, "storm-flash", {
+          peaks: [0.88, 1.72],
+          seed: 202,
+        });
+        window.LivingMotionKit.applyClothFlameRipple(tl, document.getElementById("b2-fg-mist"), 2.7, 0.45, {
+          seed: 205,
+          cycles: 2,
+        });
+      }
+
+      window.__timelines["beat2-braj"] = tl;
+    })();
+  </script>
+</template>

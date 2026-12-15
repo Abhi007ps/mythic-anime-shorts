@@ -1,0 +1,37 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #b11-grade { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); }
+    #b11-camera { position: absolute; inset: 0; transform-origin: 50% 45%; }
+    #b11-bg { position: absolute; left: -12%; top: -12%; width: 124%; height: 124%; object-fit: cover; }
+    #b11-mandala { position: absolute; left: 50%; top: 42%; width: 920px; height: 920px; margin: -460px 0 0 -460px; pointer-events: none; }
+    #b11-buddha-sil { position: absolute; left: 10%; top: 8%; width: 80%; height: 90%; object-fit: contain; filter: brightness(0.12) drop-shadow(0 0 24px rgba(255, 210, 74, 0.95)); }
+    #b11-bloom { position: absolute; inset: 0; background: radial-gradient(circle at 50% 44%, #fff8d6 0%, #ffd24a 45%, rgba(255, 210, 74, 0) 80%); opacity: 0; pointer-events: none; }
+  </style>
+  <div id="root" data-composition-id="beat11" data-width="1080" data-height="1920">
+    <div id="b11-grade" data-layout-allow-overflow>
+      <div id="b11-camera" data-layout-allow-overflow>
+        <img id="b11-bg" src="assets/bg-bodhi-sanctuary.png" alt="Bodhi sanctuary" data-layout-ignore />
+        <svg id="b11-mandala" viewBox="0 0 400 400" data-layout-ignore>
+          <circle cx="200" cy="200" r="175" fill="none" stroke="#ffd24a" stroke-width="2.5" stroke-dasharray="14 8" opacity="0.65" />
+          <circle cx="200" cy="200" r="135" fill="none" stroke="#ffd24a" stroke-width="2" opacity="0.45" />
+        </svg>
+        <img id="b11-buddha-sil" src="assets/buddha.png" alt="Buddha backlit aura" data-layout-ignore />
+      </div>
+    </div>
+    <div id="b11-bloom" data-layout-ignore></div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      // LIGHT_AURA_BLOOM over [0, 0.36]
+      tl.fromTo("#b11-bloom", { opacity: 0.95, scale: 0.6 }, { opacity: 0, scale: 1.5, duration: 0.38, ease: "power2.out" }, 0)
+        .fromTo("#b11-grade", { opacity: 0 }, { opacity: 1, duration: 0.20, ease: "power2.out" }, 0)
+        // Tilt Up (Crane) + slow mandala spin
+        .fromTo("#b11-camera", { y: 40, scale: 1.04 }, { y: -30, scale: 1.0, duration: 3.00, ease: "power1.inOut" }, 0)
+        .fromTo("#b11-mandala", { rotation: 0 }, { rotation: 24, duration: 3.00, ease: "none" }, 0)
+        .fromTo("#b11-bg", { y: 20 }, { y: -22, duration: 3.00, ease: "none" }, 0);
+      window.__timelines["beat11"] = tl;
+    })();
+  </script>
+</template>

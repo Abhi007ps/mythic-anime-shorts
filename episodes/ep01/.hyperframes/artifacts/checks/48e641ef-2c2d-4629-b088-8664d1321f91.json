@@ -1,0 +1,223 @@
+{
+  "ok": true,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 2,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#b1-lightning\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#b1-lightning",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\apsin\\OneDrive\\Documents\\abhi\\episodes\\ep01\\compositions\\beat1-indra.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 0.42s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#b2-lightning\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#b2-lightning",
+        "dataAttributes": {},
+        "sourceFile": "C:\\Users\\apsin\\OneDrive\\Documents\\abhi\\episodes\\ep01\\compositions\\beat2-braj.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 0.88s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      }
+    ],
+    "filesScanned": 6
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "duration": 10,
+    "samples": [
+      0.556,
+      1.667,
+      2.778,
+      3.889,
+      5,
+      6.111,
+      7.222,
+      8.333,
+      9.444
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 0,
+    "truncated": false,
+    "faceCheck": {
+      "ran": true,
+      "candidates": 0,
+      "faces": 0
+    }
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 3,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 1.02:1; WCAG AA requires 3:1.",
+        "text": "INDRA DEV",
+        "fg": "rgb(255,210,74)",
+        "bg": "rgb(214,212,213)",
+        "ratio": 1.02,
+        "requiredRatio": 3,
+        "suggestedColor": "rgb(142,117,41)",
+        "large": true,
+        "selector": "div > div:nth-of-type(6) > div > div:nth-of-type(1) > span",
+        "dataAttributes": {},
+        "sourceFile": "compositions/captions.html",
+        "bbox": {
+          "x": 249.40625,
+          "y": 1346.28125,
+          "width": 337.875,
+          "height": 73
+        },
+        "time": 0.556,
+        "times": [
+          0.556
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 1.03:1; WCAG AA requires 3:1.",
+        "text": "SHRI KRISHNA",
+        "fg": "rgb(255,210,74)",
+        "bg": "rgb(213,212,213)",
+        "ratio": 1.03,
+        "requiredRatio": 3,
+        "suggestedColor": "rgb(142,117,41)",
+        "large": true,
+        "selector": "div > div:nth-of-type(6) > div > div:nth-of-type(3) > span",
+        "dataAttributes": {},
+        "sourceFile": "compositions/captions.html",
+        "bbox": {
+          "x": 328.03125,
+          "y": 1346.28125,
+          "width": 449.484375,
+          "height": 73
+        },
+        "time": 5,
+        "times": [
+          5
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 1.12:1; WCAG AA requires 3:1.",
+        "text": "CHHOTI UNGLI",
+        "fg": "rgb(255,210,74)",
+        "bg": "rgb(204,203,204)",
+        "ratio": 1.12,
+        "requiredRatio": 3,
+        "suggestedColor": "rgb(134,110,39)",
+        "large": true,
+        "selector": "div > div:nth-of-type(6) > div > div:nth-of-type(5) > span",
+        "dataAttributes": {},
+        "sourceFile": "compositions/captions.html",
+        "bbox": {
+          "x": 389.375,
+          "y": 1346.28125,
+          "width": 452.484375,
+          "height": 73
+        },
+        "time": 7.222,
+        "times": [
+          7.222
+        ]
+      }
+    ],
+    "enabled": true,
+    "samples": [
+      0.556,
+      2.778,
+      5,
+      7.222,
+      9.444
+    ],
+    "checked": 6,
+    "passed": 3
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "step": 0.125,
+    "samples": 80
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": true,
+    "files": [
+      ".hyperframes\\artifacts\\snapshots\\318ff7ee-9134-4b8d-986c-6b2e3fd0afe7\\frame-00-at-0.6s.png",
+      ".hyperframes\\artifacts\\snapshots\\318ff7ee-9134-4b8d-986c-6b2e3fd0afe7\\frame-01-at-2.8s.png",
+      ".hyperframes\\artifacts\\snapshots\\318ff7ee-9134-4b8d-986c-6b2e3fd0afe7\\frame-02-at-5.0s.png",
+      ".hyperframes\\artifacts\\snapshots\\318ff7ee-9134-4b8d-986c-6b2e3fd0afe7\\frame-03-at-7.2s.png",
+      ".hyperframes\\artifacts\\snapshots\\318ff7ee-9134-4b8d-986c-6b2e3fd0afe7\\frame-04-at-9.4s.png"
+    ],
+    "times": [
+      0.556,
+      2.778,
+      5,
+      7.222,
+      9.444
+    ],
+    "findingFiles": []
+  }
+}

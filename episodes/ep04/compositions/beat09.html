@@ -1,0 +1,39 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #b9-grade { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); }
+    #b9-camera { position: absolute; inset: 0; transform-origin: 50% 42%; }
+    #b9-bg { position: absolute; left: -12%; top: -12%; width: 124%; height: 124%; object-fit: cover; }
+    #b9-aura {
+      position: absolute; left: 50%; top: 45%; width: 760px; height: 760px;
+      margin-left: -380px; margin-top: -380px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 224, 130, 0.52) 0%, rgba(255, 160, 40, 0.18) 52%, transparent 74%);
+      pointer-events: none;
+    }
+    #b9-mohini {
+      position: absolute; left: 16%; bottom: 2%; width: 68%; height: 80%;
+      object-fit: contain; object-position: 50% 18%;
+      filter: drop-shadow(0 0 28px rgba(255, 210, 74, 0.65));
+    }
+  </style>
+  <div id="root" data-composition-id="beat09" data-width="1080" data-height="1920">
+    <div id="b9-grade" data-layout-allow-overflow>
+      <div id="b9-camera" data-layout-allow-overflow>
+        <img id="b9-bg" src="assets/bg-celestial-garden.png" alt="Garden" data-layout-ignore />
+        <div id="b9-aura" data-layout-ignore></div>
+        <img id="b9-mohini" src="assets/mohini-graceful.png" alt="Mohini" data-layout-ignore />
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#b9-grade", { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "power2.out" }, 0)
+        .fromTo("#b9-camera", { scale: 1.16, y: -15 }, { scale: 1.0, y: 0, duration: 2.9, ease: "power1.inOut" }, 0)
+        .fromTo("#b9-bg", { scale: 1.05 }, { scale: 0.96, duration: 2.9, ease: "none" }, 0)
+        .fromTo("#b9-aura", { scale: 0.88, opacity: 0.65 }, { scale: 1.12, opacity: 0.95, duration: 2.9, ease: "none" }, 0)
+        .fromTo("#b9-mohini", { y: 18, scale: 1.04 }, { y: -12, scale: 0.98, duration: 2.9, ease: "none" }, 0);
+      window.__timelines["beat09"] = tl;
+    })();
+  </script>
+</template>

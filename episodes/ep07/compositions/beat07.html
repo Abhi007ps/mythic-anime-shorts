@@ -1,0 +1,48 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #zoom-wrap { position: absolute; inset: 0; opacity: 0; }
+    #scene-grade { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); }
+    #scene-camera { position: absolute; inset: 0; transform-origin: 50% 45%; }
+    #scene-bg {
+      position: absolute; left: -12%; top: -12%; width: 124%; height: 124%;
+      object-fit: cover;
+    }
+    #sages {
+      position: absolute; left: -5%; top: 12%; width: 110%; height: 82%;
+      object-fit: contain; pointer-events: none;
+    }
+  </style>
+  <div id="root" data-composition-id="beat07" data-width="1080" data-height="1920">
+    <div id="zoom-wrap" data-layout-allow-overflow>
+      <div id="scene-grade" data-layout-allow-overflow>
+        <div id="scene-camera" data-layout-allow-overflow>
+          <img id="scene-bg" src="assets/bg-underwater-abyss.png" alt="Underwater Abyss" data-layout-ignore />
+          <img id="sages" src="assets/sages-underwater.png" alt="Submerged Sages" data-layout-ignore />
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="assets/vfx/living-motion-kit.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const dur = 2.90;
+
+      // ZOOM_THROUGH settle
+      tl.fromTo("#zoom-wrap", { scale: 0.85, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.30, ease: "power3.out" }, 0);
+
+      // Tilt Down (sinking into depths)
+      tl.fromTo("#scene-bg", { y: -24, scale: 1.06 }, { y: 26, scale: 1.12, duration: dur, ease: "none" }, 0);
+      tl.fromTo("#sages", { y: -20, scale: 0.96 }, { y: 30, scale: 1.02, duration: dur, ease: "power1.inOut" }, 0);
+
+            if (window.LivingMotionKit) {
+        const cam = document.getElementById("scene-camera");
+        window.LivingMotionKit.applyBreathing(tl, document.getElementById("sages"), dur, "drama");
+        window.LivingMotionKit.applyClothFlameRipple(tl, document.getElementById("scene-bg"), dur, 0.75, { seed: 707 });
+        window.LivingMotionKit.applyDynamicLight(tl, cam, dur, "storm-flash", { seed: 708, peaks: [0.6, 1.8] });
+      }
+      window.__timelines["beat07"] = tl;
+    })();
+  </script>
+</template>

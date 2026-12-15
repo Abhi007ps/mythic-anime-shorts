@@ -1,0 +1,58 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #scene-grade { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); }
+    #scene-camera { position: absolute; inset: 0; }
+    .panel {
+      position: absolute; left: 48px; width: 984px; overflow: hidden;
+      border: 6px solid #ffd24a; box-shadow: 0 12px 30px rgba(0,0,0,0.85); opacity: 0;
+    }
+    #panel-1 { top: 180px; height: 540px; clip-path: polygon(0 0, 100% 4%, 100% 96%, 0 100%); }
+    #panel-2 { top: 760px; height: 620px; clip-path: polygon(0 4%, 100% 0, 100% 100%, 0 96%); }
+    .panel img.p-bg { position: absolute; left: -12%; top: -12%; width: 124%; height: 124%; object-fit: cover; }
+    .panel img.p-char { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 18%; }
+    #aura-ring {
+      position: absolute; left: 50%; top: 50%; width: 460px; height: 460px; margin: -230px 0 0 -230px;
+      border-radius: 50%; border: 10px solid #ffd24a; box-shadow: 0 0 60px #ffb732; opacity: 0;
+    }
+    #scene-speedlines, #scene-flash { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+  </style>
+  <div id="root" data-composition-id="beat05" data-width="1080" data-height="1920">
+    <div id="scene-grade" data-layout-allow-overflow>
+      <div id="scene-camera" data-layout-allow-overflow>
+        <div id="panel-1" class="panel" data-layout-ignore>
+          <img class="p-bg" src="assets/bg-storm-vajra.png" alt="Vajra Strike BG" />
+          <img id="p1-char" class="p-char" src="assets/indra-pose-b.png" alt="Vajra Strike" />
+        </div>
+        <div id="panel-2" class="panel" data-layout-ignore>
+          <img class="p-bg" src="assets/bg-awakening-aura.png" alt="Aura BG" />
+          <div id="aura-ring"></div>
+          <img id="p2-char" class="p-char" src="assets/bal-hanuman-leap.png" alt="Unbroken Aura" />
+        </div>
+      </div>
+      <div id="scene-speedlines" data-layout-ignore></div>
+      <div id="scene-flash" data-layout-ignore></div>
+    </div>
+  </div>
+  <script src="assets/vfx/vfx-kit.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const dur = 2.40;
+      const hitAt = 1.05;
+      // MANGA_SPLIT_PANELS staggered snap
+      tl.fromTo("#panel-1", { x: -1100, opacity: 1 }, { x: 0, opacity: 1, duration: 0.22, ease: "power4.out" }, 0);
+      tl.fromTo("#panel-2", { x: 1100, opacity: 1 }, { x: 0, opacity: 1, duration: 0.22, ease: "power4.out" }, 0.12);
+      tl.fromTo("#p1-char", { scale: 1.02 }, { scale: 1.12, duration: dur, ease: "none" }, 0);
+      tl.fromTo("#p2-char", { scale: 0.96, y: 12 }, { scale: 1.08, y: -12, duration: dur, ease: "power1.out" }, 0);
+      tl.fromTo("#aura-ring", { scale: 0.6, opacity: 0.2 }, { scale: 1.25, opacity: 0.9, duration: dur - hitAt, ease: "power2.out" }, hitAt);
+      if (window.MythicVFX) {
+        window.MythicVFX.IMPACT_FLASH(tl, document.getElementById("scene-camera"), document.getElementById("scene-flash"), hitAt, { seed: 501, baseScale: 1.0, amp: 12 });
+        window.MythicVFX.SPEEDLINES(tl, document.getElementById("scene-speedlines"), hitAt, { seed: 502, count: 36, duration: 0.32, color: "#fff6d6", peakOpacity: 0.40 });
+      }
+      tl.set("#scene-flash", { opacity: 0 }, 0);
+      tl.set("#scene-speedlines", { opacity: 0 }, 0);
+      window.__timelines["beat05"] = tl;
+    })();
+  </script>
+</template>

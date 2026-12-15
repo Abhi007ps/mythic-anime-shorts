@@ -1,0 +1,75 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #wipe-wrap { position: absolute; inset: 0; clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%); }
+    #scene-grade { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); }
+    #scene-camera { position: absolute; inset: 0; transform-origin: 50% 45%; }
+    #scene-bg {
+      position: absolute; left: -12%; top: -12%; width: 124%; height: 124%;
+      object-fit: cover;
+    }
+    #pose-a {
+      position: absolute; left: 2%; bottom: -4%; width: 96%; height: auto;
+      object-fit: contain; pointer-events: none;
+    }
+    #pose-b {
+      position: absolute; left: 8%; top: 16%; width: 84%; height: 74%;
+      object-fit: contain; pointer-events: none; opacity: 0;
+    }
+    #slash, #scene-speedlines, #scene-flash { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+  </style>
+  <div id="root" data-composition-id="beat10" data-width="1080" data-height="1920">
+    <div id="wipe-wrap" data-layout-allow-overflow>
+      <div id="scene-grade" data-layout-allow-overflow>
+        <div id="scene-camera" data-layout-allow-overflow>
+          <img id="scene-bg" src="assets/bg-sabha-wide.png" alt="Sabha" data-layout-ignore />
+          <img id="pose-a" src="assets/ashtavakra-closeup.png" alt="Ashtavakra A" data-layout-ignore />
+          <img id="pose-b" src="assets/ashtavakra-pose-b.png" alt="Ashtavakra B" data-layout-ignore />
+        </div>
+        <div id="scene-speedlines" data-layout-ignore></div>
+        <div id="scene-flash" data-layout-ignore></div>
+      </div>
+    </div>
+    <div id="slash" data-layout-ignore></div>
+  </div>
+  <script src="assets/vfx/vfx-kit.js"></script>
+  <script src="assets/vfx/living-motion-kit.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const dur = 2.95;
+      const hitAt = 1.05;
+
+      // INK_SLASH_WIPE
+      tl.fromTo(
+        "#wipe-wrap",
+        { clipPath: "polygon(0 0, 0 0, 0 100%, 0 100%)" },
+        { clipPath: "polygon(0 0, 130% 0, 100% 100%, 0 100%)", duration: 0.30, ease: "power4.inOut" },
+        0
+      );
+      if (window.MythicVFX) {
+        window.MythicVFX.INK_SLASH_WIPE(tl, document.getElementById("slash"), 0, { angle: 26 });
+      }
+
+      // Tilt Up (Crane)
+      tl.fromTo("#scene-bg", { y: 24, scale: 1.06 }, { y: -24, scale: 1.14, duration: dur, ease: "none" }, 0);
+      tl.fromTo("#pose-a", { y: 24, scale: 0.98 }, { y: 4, scale: 1.04, duration: hitAt, ease: "power2.out" }, 0);
+      tl.fromTo("#pose-b", { y: 14, scale: 0.98 }, { y: -20, scale: 1.06, duration: dur - hitAt, ease: "power2.out" }, hitAt);
+
+      tl.set("#pose-a", { opacity: 0 }, hitAt);
+      tl.set("#pose-b", { opacity: 1 }, hitAt);
+
+      if (window.MythicVFX) {
+        window.MythicVFX.IMPACT_FLASH(tl, document.getElementById("scene-camera"), document.getElementById("scene-flash"), hitAt, { seed: 1010, baseScale: 1.0, amp: 14 });
+        window.MythicVFX.SPEEDLINES(tl, document.getElementById("scene-speedlines"), hitAt, { seed: 1011, count: 44, duration: 0.36, color: "#ffd24a", peakOpacity: 0.45 });
+      }
+            if (window.LivingMotionKit) {
+        const cam = document.getElementById("scene-camera");
+        window.LivingMotionKit.applyBreathing(tl, document.getElementById("pose-a"), hitAt, "battle");
+        window.LivingMotionKit.applyBreathing(tl, document.getElementById("pose-b"), dur - hitAt, "battle", { startAt: hitAt });
+        window.LivingMotionKit.applyDynamicLight(tl, cam, dur, "firelight", { seed: 1010 });
+      }
+      window.__timelines["beat10"] = tl;
+    })();
+  </script>
+</template>

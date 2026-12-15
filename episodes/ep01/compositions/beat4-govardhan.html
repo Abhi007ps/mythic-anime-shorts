@@ -1,0 +1,170 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: transparent;
+    }
+    #b4-grade {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      filter: contrast(1.08) saturate(1.12);
+    }
+    #b4-camera {
+      position: absolute;
+      inset: 0;
+      transform-origin: 540px 880px;
+    }
+    #b4-bg {
+      position: absolute;
+      left: -12%;
+      top: -12%;
+      width: 124%;
+      height: 124%;
+      object-fit: cover;
+    }
+    #b4-breath-wrap {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    /* Same parent group locks Govardhan Parvat bottom rock tip (611, 859)
+       directly onto Krishna's raised left pinky tip (647, 107) with ZERO gap. */
+    #b4-lift-group {
+      position: absolute;
+      left: 156px;
+      top: 520px;
+      width: 768px;
+      height: 1376px;
+      transform-origin: 384px 688px;
+    }
+    #b4-krishna-full {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 768px;
+      height: 1376px;
+      pointer-events: none;
+    }
+    #b4-govardhan {
+      position: absolute;
+      left: 36px;
+      top: -752px;
+      width: 1200px;
+      height: 896px;
+      transform-origin: 611px 859px;
+      transform: scale(0.95);
+      pointer-events: none;
+    }
+    #b4-finger-spark {
+      position: absolute;
+      left: 557px;
+      top: 17px;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 248, 200, 0.95) 0%, rgba(255, 210, 74, 0.6) 45%, rgba(255, 210, 74, 0) 75%);
+      mix-blend-mode: screen;
+      pointer-events: none;
+    }
+    #b4-villagers-fg {
+      position: absolute;
+      left: -12%;
+      bottom: -3%;
+      width: 124%;
+      height: 620px;
+      object-fit: contain;
+      pointer-events: none;
+    }
+    #b4-god-rays-host {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    #b4-flash {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+  </style>
+  <div id="root" data-composition-id="beat4-govardhan" data-width="1080" data-height="1920">
+    <div id="b4-grade" data-layout-allow-overflow>
+      <div id="b4-camera" data-layout-allow-overflow>
+        <img id="b4-bg" src="assets/beat4-sky-bg.png" alt="Parting golden storm clouds" data-layout-ignore />
+        <div id="b4-breath-wrap" data-layout-allow-overflow>
+          <div id="b4-lift-group" data-layout-allow-overflow>
+            <img id="b4-krishna-full" src="assets/krishna-full.png" alt="Shri Krishna lifting Govardhan" data-layout-ignore />
+            <img id="b4-govardhan" src="assets/govardhan-parvat.png" alt="Govardhan Parvat" data-layout-ignore />
+            <div id="b4-finger-spark" data-layout-ignore></div>
+          </div>
+        </div>
+        <img id="b4-villagers-fg" src="assets/beat4-villagers-fg.png" alt="Backlit Braj villagers" data-layout-ignore />
+      </div>
+      <div id="b4-flash" data-layout-ignore></div>
+    </div>
+  </div>
+  <script src="assets/vfx/vfx-kit.js"></script>
+  <script src="assets/vfx/living-motion-kit.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+
+      // Allow Beat 3 fast zoom-out handoff to play visibly (0.00 -> 0.12s), then reveal Beat 4
+      tl.fromTo("#b4-grade", { opacity: 0 }, { opacity: 1, duration: 0.08, ease: "power2.out" }, 0.12);
+
+      // Fast zoom-out handoff entry from Beat 3 (t = 0.0 -> 0.24s) followed by sweeping pull-back
+      tl.fromTo("#b4-bg", { scale: 1.15, y: -30 }, { scale: 1.0, y: 20, duration: 2.9, ease: "none" }, 0);
+      tl.fromTo(
+        "#b4-lift-group",
+        { scale: 1.48, y: 240 },
+        { scale: 0.98, y: 60, duration: 0.24, ease: "power4.out" },
+        0
+      ).to(
+        "#b4-lift-group",
+        { scale: 0.80, y: 120, duration: 2.66, ease: "power1.out" },
+        0.24
+      );
+
+      // Foreground backlit villagers moving at 1.45x parallax
+      tl.fromTo(
+        "#b4-villagers-fg",
+        { scale: 1.24, y: 110, opacity: 0.65 },
+        { scale: 1.04, y: 0, opacity: 1, duration: 2.9, ease: "power1.out" },
+        0
+      );
+
+      // IMPACT_FLASH + camera shake on the lift at t = 0.22s (global 7.32s)
+      if (window.MythicVFX) {
+        window.MythicVFX.IMPACT_FLASH(tl, document.getElementById("b4-camera"), document.getElementById("b4-flash"), 0.22, {
+          seed: 401,
+          baseScale: 1.0,
+          amp: 16,
+        });
+      }
+
+      if (window.LivingMotionKit) {
+        window.LivingMotionKit.applyBreathing(tl, document.getElementById("b4-breath-wrap"), 2.9, "battle", {
+          ampScaleY: 0.012,
+          ampY: -2,
+        });
+        window.LivingMotionKit.applyDynamicLight(tl, document.getElementById("b4-camera"), 2.78, "divine-shimmer", {
+          startAt: 0.12,
+          seed: 405,
+        });
+      }
+
+      // SEAMLESS INFINITE LOOP (LOOP_BRIDGE): 0.35s full-bleed zoom-in into Beat 1 Frame 0
+      tl.fromTo(
+        "#b4-camera",
+        { scale: 1, y: 0 },
+        { scale: 1.38, y: -80, duration: 0.35, ease: "power3.in", immediateRender: false },
+        2.55
+      );
+
+      window.__timelines["beat4-govardhan"] = tl;
+    })();
+  </script>
+</template>

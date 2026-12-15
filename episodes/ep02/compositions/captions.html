@@ -1,0 +1,135 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "NirmalaDevanagari";
+      src: url("assets/fonts/NirmalaB.ttf") format("truetype");
+      font-weight: 700 900;
+      font-style: normal;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: visible;
+      pointer-events: none;
+      background: transparent;
+    }
+    .cap-group {
+      position: absolute;
+      left: 70px;
+      width: 940px;
+      bottom: 505px;
+      text-align: center;
+      font-family: "Archivo Black", "NirmalaDevanagari", "Montserrat", sans-serif;
+      font-weight: 900;
+      font-size: 52px;
+      line-height: 1.24;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      color: #ffffff;
+      -webkit-text-stroke: 4px #000000;
+      paint-order: stroke fill;
+      text-shadow: 0 6px 14px rgba(0, 0, 0, 0.85);
+      opacity: 0;
+      visibility: hidden;
+    }
+    .kw {
+      color: #ffd24a;
+    }
+  </style>
+  <div id="root" data-composition-id="captions" data-width="1080" data-height="1920">
+    <div id="cap-01" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>
+      एक <span class="kw">योद्धा</span>, जो सिर्फ़ <span class="kw">तीन बाणों</span> से
+    </div>
+    <div id="cap-02" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>
+      <span class="kw">महाभारत</span> का युद्ध खत्म कर सकता था।
+    </div>
+    <div id="cap-03" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>
+      फिर वो <span class="kw">लड़ा</span> क्यों नहीं?
+    </div>
+    <div id="cap-04" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>
+      उसका नाम था <span class="kw">बर्बरीक</span>, भीम का पोता।
+    </div>
+    <div id="cap-05" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>
+      उसने <span class="kw">वचन</span> दिया था कि वो हमेशा
+    </div>
+    <div id="cap-06" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>
+      <span class="kw">हारने वाले पक्ष</span> का साथ देगा।
+    </div>
+    <div id="cap-07" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>
+      <span class="kw">श्रीकृष्ण</span> ब्राह्मण बनकर आए और कहा,
+    </div>
+    <div id="cap-08" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>
+      एक ही <span class="kw">बाण</span> से इस पेड़ के <span class="kw">सारे पत्ते</span> भेदकर दिखाओ।
+    </div>
+    <div id="cap-09" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>
+      और चुपके से <span class="kw">एक पत्ता</span> अपने पैर के नीचे दबा लिया।
+    </div>
+    <div id="cap-10" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>
+      बाण <span class="kw">सारे पत्ते</span> भेदकर
+    </div>
+    <div id="cap-11" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>
+      कृष्ण के <span class="kw">पैर</span> के चारों ओर घूमने लगा।
+    </div>
+    <div id="cap-12" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>
+      <span class="kw">कृष्ण</span> समझ गए।
+    </div>
+    <div id="cap-13" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>
+      जो पक्ष <span class="kw">हारने</span> लगता, <span class="kw">बर्बरीक</span> उसी की तरफ़ हो जाता
+    </div>
+    <div id="cap-14" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>
+      और अंत में <span class="kw">कोई नहीं</span> बचता।
+    </div>
+    <div id="cap-15" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>
+      तब कृष्ण ने <span class="kw">दान</span> में माँगा... <span class="kw">उसका शीश</span>।
+    </div>
+    <div id="cap-16" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>
+      और बर्बरीक ने <span class="kw">मुस्कुराते हुए</span> दे दिया।
+    </div>
+    <div id="cap-17" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>
+      आज लाखों लोग उन्हें <span class="kw">खाटू श्याम</span> के नाम से पूजते हैं।
+    </div>
+    <div id="cap-18" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>
+      क्या आप ऐसा <span class="kw">वचन</span> निभा पाते?
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const cues = [
+        { id: "#cap-01", start: 0.00, end: 2.50 },
+        { id: "#cap-02", start: 2.52, end: 4.30 },
+        { id: "#cap-03", start: 4.84, end: 6.26 },
+        { id: "#cap-04", start: 6.28, end: 8.30 },
+        { id: "#cap-05", start: 8.88, end: 10.98 },
+        { id: "#cap-06", start: 11.00, end: 12.60 },
+        { id: "#cap-07", start: 13.26, end: 15.22 },
+        { id: "#cap-08", start: 15.24, end: 18.40 },
+        { id: "#cap-09", start: 18.42, end: 21.48 },
+        { id: "#cap-10", start: 22.08, end: 23.70 },
+        { id: "#cap-11", start: 23.72, end: 25.54 },
+        { id: "#cap-12", start: 25.56, end: 26.95 },
+        { id: "#cap-13", start: 27.40, end: 30.16 },
+        { id: "#cap-14", start: 30.18, end: 32.06 },
+        { id: "#cap-15", start: 32.08, end: 34.86 },
+        { id: "#cap-16", start: 34.88, end: 37.56 },
+        { id: "#cap-17", start: 37.58, end: 41.16 },
+        { id: "#cap-18", start: 41.18, end: 42.78 },
+      ];
+
+      cues.forEach(function (c, idx) {
+        if (idx === 0 && c.start === 0) {
+          tl.set(c.id, { visibility: "visible", opacity: 1, scale: 1 }, 0)
+            .to(c.id, { opacity: 0, duration: 0.04, ease: "power2.in" }, c.end - 0.04)
+            .set(c.id, { opacity: 0, visibility: "hidden" }, c.end);
+        } else {
+          tl.set(c.id, { visibility: "visible" }, c.start)
+            .fromTo(c.id, { opacity: 0, scale: 0.95 }, { opacity: 1, scale: 1, duration: 0.04, ease: "power3.out" }, c.start)
+            .to(c.id, { opacity: 0, duration: 0.04, ease: "power2.in" }, c.end - 0.04)
+            .set(c.id, { opacity: 0, visibility: "hidden" }, c.end);
+        }
+      });
+
+      window.__timelines["captions"] = tl;
+    })();
+  </script>
+</template>

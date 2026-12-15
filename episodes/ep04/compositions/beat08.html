@@ -1,0 +1,55 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #b8-grade { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); }
+    #b8-camera { position: absolute; inset: 0; transform-origin: 35% 45%; }
+    #b8-bg { position: absolute; left: -12%; top: -12%; width: 124%; height: 124%; object-fit: cover; filter: brightness(0.45) hue-rotate(15deg); }
+    #b8-chakra {
+      position: absolute; left: 10%; top: 24%; width: 520px; height: 520px;
+      filter: drop-shadow(0 0 36px rgba(255, 210, 74, 0.9));
+    }
+    #b8-bloom {
+      position: absolute; inset: 0; opacity: 0; pointer-events: none;
+      background: radial-gradient(circle at 42% 48%, #ffffff 0%, #ffd24a 45%, rgba(255, 170, 40, 0.9) 100%);
+    }
+  </style>
+  <div id="root" data-composition-id="beat08" data-width="1080" data-height="1920">
+    <div id="b8-grade" data-layout-allow-overflow>
+      <div id="b8-camera" data-layout-allow-overflow>
+        <img id="b8-bg" src="assets/bg-celestial-garden.png" alt="Cosmic" data-layout-ignore />
+        <svg id="b8-chakra" viewBox="0 0 400 400" data-layout-ignore>
+          <defs>
+            <radialGradient id="cg" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#fff8d6" />
+              <stop offset="55%" stop-color="#ffd24a" />
+              <stop offset="100%" stop-color="#ff8c1a" />
+            </radialGradient>
+          </defs>
+          <circle cx="200" cy="200" r="150" fill="none" stroke="url(#cg)" stroke-width="18" />
+          <circle cx="200" cy="200" r="110" fill="none" stroke="#ffd24a" stroke-width="8" />
+          <circle cx="200" cy="200" r="32" fill="url(#cg)" />
+          <g stroke="#ffd24a" stroke-width="10" stroke-linecap="round">
+            <line x1="200" y1="22" x2="200" y2="378" />
+            <line x1="22" y1="200" x2="378" y2="200" />
+            <line x1="74" y1="74" x2="326" y2="326" />
+            <line x1="326" y1="74" x2="74" y2="326" />
+          </g>
+        </svg>
+      </div>
+      <div id="b8-bloom" data-layout-ignore></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      tl.set("#b8-bloom", { opacity: 0 }, 0)
+        .fromTo("#b8-grade", { clipPath: "inset(0 0 0 100%)" }, { clipPath: "inset(0 0 0 0%)", duration: 0.35, ease: "power2.inOut" }, 0)
+        .fromTo("#b8-camera", { scale: 0.96 }, { scale: 1.15, duration: 2.75, ease: "power1.inOut" }, 0)
+        .fromTo("#b8-chakra", { rotation: 0, scale: 0.92 }, { rotation: 240, scale: 1.12, duration: 3.1, ease: "none" }, 0)
+        .fromTo("#b8-bg", { scale: 1.08 }, { scale: 1.0, duration: 3.1, ease: "none" }, 0)
+        .to("#b8-bloom", { opacity: 1, duration: 0.18, ease: "power2.in" }, 2.75)
+        .to("#b8-bloom", { opacity: 0, duration: 0.17, ease: "power2.out" }, 2.93);
+      window.__timelines["beat08"] = tl;
+    })();
+  </script>
+</template>

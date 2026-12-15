@@ -1,0 +1,57 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #reveal-wrap { position: absolute; inset: 0; opacity: 0; }
+    #scene-grade { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); }
+    #scene-camera { position: absolute; inset: 0; transform-origin: 50% 45%; }
+    #scene-bg {
+      position: absolute; left: -12%; top: -12%; width: 124%; height: 124%;
+      object-fit: cover;
+    }
+    #vandi-sil {
+      position: absolute; left: 10%; top: 18%; width: 82%; height: 76%;
+      object-fit: contain; pointer-events: none;
+      filter: brightness(0.16) drop-shadow(0 0 22px rgba(80,220,255,0.85));
+    }
+    #aura-bloom {
+      position: absolute; inset: 0;
+      background: radial-gradient(circle at 50% 45%, #e0fbff 0%, #5ce1ff 48%, rgba(40,140,255,0) 88%);
+      opacity: 0; pointer-events: none;
+    }
+  </style>
+  <div id="root" data-composition-id="beat13" data-width="1080" data-height="1920">
+    <div id="reveal-wrap" data-layout-allow-overflow>
+      <div id="scene-grade" data-layout-allow-overflow>
+        <div id="scene-camera" data-layout-allow-overflow>
+          <img id="scene-bg" src="assets/bg-varuna-realm.png" alt="Varuna Realm" data-layout-ignore />
+          <img id="vandi-sil" src="assets/vandi-pose-b.png" alt="Vandi Silhouette" data-layout-ignore />
+        </div>
+      </div>
+    </div>
+    <div id="aura-bloom" data-layout-ignore></div>
+  </div>
+  <script src="assets/vfx/living-motion-kit.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const dur = 2.80;
+
+      // LIGHT_AURA_BLOOM
+      tl.fromTo("#aura-bloom", { opacity: 0, scale: 0.4 }, { opacity: 0.95, scale: 1.5, duration: 0.16, ease: "power2.in" }, 0);
+      tl.set("#reveal-wrap", { opacity: 1 }, 0.15);
+      tl.to("#aura-bloom", { opacity: 0, scale: 2.0, duration: 0.22, ease: "power2.out" }, 0.16);
+
+      // Pan Right
+      tl.fromTo("#scene-bg", { x: -26, scale: 1.05 }, { x: 26, scale: 1.11, duration: dur, ease: "none" }, 0);
+      tl.fromTo("#vandi-sil", { x: -18, scale: 0.96 }, { x: 18, scale: 1.04, duration: dur, ease: "power1.inOut" }, 0);
+
+            if (window.LivingMotionKit) {
+        const cam = document.getElementById("scene-camera");
+        window.LivingMotionKit.applyBreathing(tl, document.getElementById("vandi-sil"), dur, "mystery");
+        window.LivingMotionKit.applyClothFlameRipple(tl, document.getElementById("scene-bg"), dur, 0.55, { seed: 1313 });
+        window.LivingMotionKit.applyDynamicLight(tl, cam, dur, "divine-shimmer", { seed: 1314 });
+      }
+      window.__timelines["beat13"] = tl;
+    })();
+  </script>
+</template>

@@ -1,0 +1,115 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "NirmalaDevanagari";
+      src: url("assets/fonts/NirmalaB.ttf") format("truetype");
+      font-weight: 700 900;
+      font-style: normal;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: visible;
+      pointer-events: none;
+    }
+    .cap-group {
+      position: absolute;
+      left: 90px;
+      width: 900px;
+      bottom: 505px;
+      text-align: center;
+      font-family: "Archivo Black", "NirmalaDevanagari", "Montserrat", sans-serif;
+      font-weight: 900;
+      font-size: 54px;
+      line-height: 1.24;
+      letter-spacing: 0.01em;
+      color: #ffffff;
+      -webkit-text-stroke: 4px #000000;
+      paint-order: stroke fill;
+      text-shadow: 0 6px 14px rgba(0, 0, 0, 0.85);
+      opacity: 0;
+      visibility: hidden;
+    }
+    .kw {
+      color: #ffd24a;
+    }
+  </style>
+  <div id="root" data-composition-id="captions" data-width="1080" data-height="1920">
+    <div id="cap-1" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>
+      एक आदमी <span class="kw">बुद्ध</span> को<br />सबके सामने गालियाँ देता रहा...
+    </div>
+    <div id="cap-2" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>
+      और बुद्ध बस <span class="kw">मुस्कुराते</span> रहे।
+    </div>
+    <div id="cap-3" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>
+      <span class="kw">क्यों?</span>
+    </div>
+    <div id="cap-4" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>
+      वो <span class="kw">गुस्से</span> में आया और<br />जो मन में आया, बोलता गया।
+    </div>
+    <div id="cap-5" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>
+      शिष्य <span class="kw">भड़क उठे</span>,
+    </div>
+    <div id="cap-6" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>
+      पर बुद्ध <span class="kw">शांत</span> बैठे रहे।
+    </div>
+    <div id="cap-7" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>
+      जब वो <span class="kw">थक</span> गया,<br />तो बुद्ध ने पूछा,
+    </div>
+    <div id="cap-8" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>
+      "अगर तुम किसी को <span class="kw">उपहार</span> दो,<br />और वो उसे न ले,"
+    </div>
+    <div id="cap-9" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>
+      "तो वो <span class="kw">किसका</span> हुआ?"
+    </div>
+    <div id="cap-10" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>
+      आदमी बोला,<br />"<span class="kw">मेरा ही</span> रहेगा।"
+    </div>
+    <div id="cap-11" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>
+      बुद्ध ने कहा,<br />"तुम्हारी गालियाँ मैंने <span class="kw">स्वीकार</span> नहीं कीं।"
+    </div>
+    <div id="cap-12" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>
+      "वो <span class="kw">तुम्हारे पास</span> ही रहीं।"
+    </div>
+    <div id="cap-13" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>
+      अगली बार कोई आपका <span class="kw">अपमान</span> करे,<br />तो याद रखिए,
+    </div>
+    <div id="cap-14" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>
+      उसे लेना या न लेना<br /><span class="kw">आपके हाथ</span> में है।
+    </div>
+    <div id="cap-15" class="cap-group" data-layout-allow-caption-zone data-layout-allow-safe-zone>
+      क्या आप <span class="kw">ऐसा कर</span> पाएँगे?
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const cues = [
+        { id: "#cap-1", start: 0.05, end: 2.35 },
+        { id: "#cap-2", start: 2.60, end: 4.35 },
+        { id: "#cap-3", start: 4.95, end: 5.75 },
+        { id: "#cap-4", start: 5.95, end: 8.50 },
+        { id: "#cap-5", start: 8.95, end: 9.95 },
+        { id: "#cap-6", start: 10.30, end: 11.75 },
+        { id: "#cap-7", start: 12.55, end: 14.90 },
+        { id: "#cap-8", start: 15.35, end: 17.95 },
+        { id: "#cap-9", start: 18.25, end: 19.15 },
+        { id: "#cap-10", start: 19.60, end: 21.30 },
+        { id: "#cap-11", start: 21.85, end: 25.20 },
+        { id: "#cap-12", start: 25.60, end: 26.90 },
+        { id: "#cap-13", start: 27.45, end: 30.30 },
+        { id: "#cap-14", start: 30.55, end: 33.05 },
+        { id: "#cap-15", start: 33.65, end: 35.40 },
+      ];
+
+      cues.forEach(function (c) {
+        tl.set(c.id, { visibility: "visible" }, c.start)
+          .fromTo(c.id, { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.10, ease: "power3.out" }, c.start)
+          .to(c.id, { opacity: 0, duration: 0.10, ease: "power2.in" }, c.end - 0.10)
+          .set(c.id, { opacity: 0, visibility: "hidden" }, c.end);
+      });
+
+      window.__timelines["captions"] = tl;
+    })();
+  </script>
+</template>

@@ -1,0 +1,50 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #wipe-clip { position: absolute; inset: 0; clip-path: inset(0 100% 0 0); }
+    #scene-grade { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); }
+    #scene-camera { position: absolute; inset: 0; }
+    #scene-bg { position: absolute; left: -12%; top: -12%; width: 124%; height: 124%; object-fit: cover; }
+    #revati-giant {
+      position: absolute; left: 20px; bottom: 160px; width: 650px; height: 1480px;
+      object-fit: contain; filter: drop-shadow(0 16px 32px rgba(0, 0, 0, 0.8));
+    }
+    #balarama-small {
+      position: absolute; right: 50px; bottom: 160px; width: 380px; height: 680px;
+      object-fit: contain; pointer-events: none;
+      filter: brightness(0.06) contrast(1.6) drop-shadow(0 0 20px #ffd24a);
+    }
+    #wiper {
+      position: absolute; top: -10%; left: -200px; width: 180px; height: 120%;
+      background: linear-gradient(90deg, #09080c 0%, #3a2a12 45%, #ffd24a 90%, #09080c 100%);
+      pointer-events: none; z-index: 50;
+    }
+  </style>
+  <div id="root" data-composition-id="beat14" data-width="1080" data-height="1920">
+    <div id="wipe-clip" data-layout-allow-overflow>
+      <div id="scene-grade" data-layout-allow-overflow>
+        <div id="scene-camera" data-layout-allow-overflow>
+          <img id="scene-bg" src="assets/bg-dwapara-sky.png" alt="Scale Contrast Courtyard" data-layout-ignore />
+          <img id="revati-giant" src="assets/revati.png" alt="Towering Satya-Yuga Revati" data-layout-ignore />
+          <img id="balarama-small" src="assets/hero-pose-a.png" alt="Balarama Scale Contrast" data-layout-ignore />
+        </div>
+      </div>
+    </div>
+    <div id="wiper" data-layout-ignore></div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const dur = 4.40;
+      // OBJECT_PASS_WIPE
+      tl.fromTo("#wipe-clip", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.32, ease: "power4.inOut" }, 0);
+      tl.fromTo("#wiper", { x: 0, opacity: 1 }, { x: 1350, opacity: 1, duration: 0.32, ease: "power4.inOut" }, 0);
+      tl.set("#wiper", { opacity: 0 }, 0.33);
+      // Continuous Pan Right (emphasizing towering Revati)
+      tl.fromTo("#scene-bg", { x: 40, scale: 1.06 }, { x: -45, scale: 1.12, duration: dur, ease: "none" }, 0);
+      tl.fromTo("#revati-giant", { x: 20, y: 30, scale: 1.0 }, { x: -20, y: -35, scale: 1.06, duration: dur, ease: "power1.out" }, 0);
+      tl.fromTo("#balarama-small", { x: 30 }, { x: -20, duration: dur, ease: "none" }, 0);
+      window.__timelines["beat14"] = tl;
+    })();
+  </script>
+</template>

@@ -1,0 +1,40 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #b4-grade { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); }
+    #b4-camera { position: absolute; inset: 0; transform-origin: 65% 38%; }
+    #b4-bg { position: absolute; left: -12%; top: -12%; width: 124%; height: 124%; object-fit: cover; filter: brightness(0.65); }
+    #b4-bhasma-ecu {
+      position: absolute; right: -8%; top: 8%; width: 92%; height: 92%;
+      object-fit: cover; object-position: 50% 18%;
+      filter: drop-shadow(0 0 28px rgba(255, 110, 30, 0.55));
+    }
+    #b4-boon-orb {
+      position: absolute; left: 50%; top: 44%; width: 180px; height: 180px;
+      margin-left: -90px; margin-top: -90px; border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 0%, #ffd24a 35%, rgba(255, 90, 20, 0.65) 68%, transparent 100%);
+      box-shadow: 0 0 60px rgba(255, 210, 74, 0.85);
+      pointer-events: none;
+    }
+  </style>
+  <div id="root" data-composition-id="beat04" data-width="1080" data-height="1920">
+    <div id="b4-grade" data-layout-allow-overflow>
+      <div id="b4-camera" data-layout-allow-overflow>
+        <img id="b4-bg" src="assets/bg-forest-fire.png" alt="Cave" data-layout-ignore />
+        <img id="b4-bhasma-ecu" src="assets/bhasmasur-penance.png" alt="Bhasmasur ECU" data-layout-ignore />
+        <div id="b4-boon-orb" data-layout-ignore></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#b4-grade", { clipPath: "circle(0% at 50% 50%)" }, { clipPath: "circle(125% at 50% 50%)", duration: 0.35, ease: "power3.out" }, 0)
+        .fromTo("#b4-camera", { scale: 1.28, x: -30, y: 20 }, { scale: 1.0, x: 0, y: 0, duration: 2.5, ease: "power2.out" }, 0)
+        .fromTo("#b4-bg", { scale: 1.05 }, { scale: 0.96, duration: 2.5, ease: "none" }, 0)
+        .fromTo("#b4-boon-orb", { scale: 0.55, opacity: 0.7 }, { scale: 1.35, opacity: 1.0, duration: 2.15, ease: "power2.inOut" }, 0)
+        .to("#b4-boon-orb", { scale: 2.4, opacity: 0.95, duration: 0.32, ease: "power2.in" }, 2.18);
+      window.__timelines["beat04"] = tl;
+    })();
+  </script>
+</template>

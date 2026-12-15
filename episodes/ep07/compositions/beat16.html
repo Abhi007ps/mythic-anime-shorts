@@ -1,0 +1,59 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #iris-wrap { position: absolute; inset: 0; clip-path: circle(0% at 50% 45%); }
+    #scene-grade { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); }
+    #scene-camera { position: absolute; inset: 0; transform-origin: 50% 45%; }
+    #scene-bg {
+      position: absolute; left: -12%; top: -12%; width: 124%; height: 124%;
+      object-fit: cover;
+    }
+    #ashtavakra-final {
+      position: absolute; left: 2%; bottom: -4%; width: 96%; height: auto;
+      object-fit: contain; pointer-events: none;
+    }
+    #mandala-ring { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="beat16" data-width="1080" data-height="1920">
+    <div id="iris-wrap" data-layout-allow-overflow>
+      <div id="scene-grade" data-layout-allow-overflow>
+        <div id="scene-camera" data-layout-allow-overflow>
+          <img id="scene-bg" src="assets/bg-mandala-gold.png" alt="Golden Mandala" data-layout-ignore />
+          <img id="ashtavakra-final" src="assets/ashtavakra-closeup.png" alt="Ashtavakra Wisdom" data-layout-ignore />
+        </div>
+      </div>
+    </div>
+    <div id="loop-bloom" style="position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 45%, rgba(255,214,107,0.85) 0%, rgba(255,190,60,0.45) 55%, rgba(74,18,27,0.2) 100%);mix-blend-mode:screen;z-index:48;" data-layout-ignore></div>
+    <svg id="mandala-ring" viewBox="0 0 1080 1920" data-layout-ignore>
+      <circle cx="540" cy="864" r="380" fill="none" stroke="#ffd24a" stroke-width="8" stroke-dasharray="22 14" />
+    </svg>
+  </div>
+  <script src="assets/vfx/living-motion-kit.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const dur = 2.00;
+
+      // MANDALA_IRIS_REVEAL
+      tl.fromTo("#iris-wrap", { clipPath: "circle(0% at 50% 45%)" }, { clipPath: "circle(100% at 50% 45%)", duration: 0.36, ease: "power3.inOut" }, 0);
+      tl.fromTo("#mandala-ring", { opacity: 0.9, scale: 0.15, rotation: 0, transformOrigin: "540px 864px" }, { opacity: 0, scale: 2.6, rotation: -90, duration: 0.40, ease: "power2.out" }, 0);
+
+      // Pull-Back
+      tl.fromTo("#scene-bg", { scale: 1.14 }, { scale: 1.03, duration: dur, ease: "none" }, 0);
+      tl.fromTo("#ashtavakra-final", { scale: 1.08, y: 0 }, { scale: 0.98, y: 14, duration: dur, ease: "power1.out" }, 0);
+
+            if (window.LivingMotionKit) {
+        const cam = document.getElementById("scene-camera");
+        window.LivingMotionKit.applyBreathing(tl, document.getElementById("ashtavakra-final"), dur, "spiritual");
+        window.LivingMotionKit.applyEyeGlowOrBlink(tl, cam, 0.75, "flare", { x: 540, y: 806, scale: 1.0 });
+        window.LivingMotionKit.applyDynamicLight(tl, cam, dur, "divine-shimmer", { seed: 1616 });
+      }
+      // 0.35s Seamless LOOP_BRIDGE into Beat 01
+      const bridgeAt = Math.max(0, dur - 0.35);
+      tl.set("#loop-bloom", { opacity: 0 }, 0);
+      tl.to("#loop-bloom", { opacity: 0.62, duration: 0.35, ease: "power2.in" }, bridgeAt);
+      tl.to("#scene-camera", { scale: 1.06, duration: 0.35, ease: "power2.in" }, bridgeAt);
+      window.__timelines["beat16"] = tl;
+    })();
+  </script>
+</template>

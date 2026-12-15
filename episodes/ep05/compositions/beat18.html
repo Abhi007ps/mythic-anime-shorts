@@ -1,0 +1,34 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #scene-grade { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); }
+    #scene-camera { position: absolute; inset: 0; transform-origin: 40% 45%; }
+    #scene-ecu { position: absolute; left: -12%; top: -12%; width: 124%; height: 124%; object-fit: cover; }
+    #aura-bloom {
+      position: absolute; inset: 0;
+      background: radial-gradient(circle at 50% 45%, #fff7d6 0%, #ffd24a 45%, rgba(255,183,50,0) 75%);
+      opacity: 0; pointer-events: none;
+    }
+  </style>
+  <div id="root" data-composition-id="beat18" data-width="1080" data-height="1920">
+    <div id="scene-grade" data-layout-allow-overflow>
+      <div id="scene-camera" data-layout-allow-overflow>
+        <img id="scene-ecu" src="assets/bg-awakening-aura.png" alt="Golden Aura" data-layout-ignore />
+        <img id="scene-hero" src="assets/hanuman-sit.png" alt="Radiant Hanuman" style="position:absolute;left:-10%;top:5%;width:120%;height:110%;object-fit:contain;filter:drop-shadow(0 0 28px #ffd24a);pointer-events:none;" data-layout-ignore />
+      </div>
+      <div id="aura-bloom" data-layout-ignore></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const dur = 2.25;
+      // LIGHT_AURA_BLOOM
+      tl.fromTo("#scene-grade", { opacity: 0 }, { opacity: 1, duration: 0.22, ease: "power2.out" }, 0);
+      tl.fromTo("#aura-bloom", { opacity: 0.95, scale: 0.6 }, { opacity: 0, scale: 1.8, duration: 0.38, ease: "power2.out" }, 0);
+      // Calm Push-In
+      tl.fromTo("#scene-ecu", { scale: 1.00, x: -16 }, { scale: 1.09, x: 16, duration: dur, ease: "power1.inOut" }, 0);
+      window.__timelines["beat18"] = tl;
+    })();
+  </script>
+</template>

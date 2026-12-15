@@ -1,0 +1,190 @@
+{
+  "version": "1.0",
+  "usage": "Check this catalog before generating any new background, prop, or foreground layer. Reuse matching assets whenever they fit the beat and episode palette.",
+  "assets": [
+    {
+      "filename": "bgs/storm-sky.png",
+      "layer": "bg",
+      "tags": [
+        "storm-sky",
+        "lightning",
+        "monsoon",
+        "clouds",
+        "dark-sky"
+      ],
+      "palette": "MONSOON_GOLD",
+      "source_episode": "ep01"
+    },
+    {
+      "filename": "bgs/braj-village-monsoon.png",
+      "layer": "bg",
+      "tags": [
+        "village",
+        "braj",
+        "monsoon",
+        "rain",
+        "cottages"
+      ],
+      "palette": "MONSOON_GOLD",
+      "source_episode": "ep01"
+    },
+    {
+      "filename": "bgs/divine-aura-sky.png",
+      "layer": "bg",
+      "tags": [
+        "divine-aura",
+        "golden-glow",
+        "cosmic",
+        "spiritual"
+      ],
+      "palette": "MONSOON_GOLD",
+      "source_episode": "ep01"
+    },
+    {
+      "filename": "bgs/parting-golden-clouds.png",
+      "layer": "bg",
+      "tags": [
+        "storm-sky",
+        "parting-clouds",
+        "golden-rays",
+        "miracle"
+      ],
+      "palette": "MONSOON_GOLD",
+      "source_episode": "ep01"
+    },
+    {
+      "filename": "props/govardhan-parvat.png",
+      "layer": "prop",
+      "tags": [
+        "mountain",
+        "govardhan",
+        "rock",
+        "sacred-prop",
+        "transparent-cutout"
+      ],
+      "palette": "MONSOON_GOLD",
+      "source_episode": "ep01"
+    },
+    {
+      "filename": "fg/braj-villagers-cows.png",
+      "layer": "fg",
+      "tags": [
+        "village",
+        "villagers",
+        "cows",
+        "crowd",
+        "transparent-cutout"
+      ],
+      "palette": "MONSOON_GOLD",
+      "source_episode": "ep01"
+    },
+    {
+      "filename": "fg/braj-villagers-fg.png",
+      "layer": "fg",
+      "tags": [
+        "village",
+        "villagers",
+        "silhouette",
+        "backlit",
+        "transparent-cutout"
+      ],
+      "palette": "MONSOON_GOLD",
+      "source_episode": "ep01"
+    },
+    {
+      "filename": "bgs/royal-sabha-wide.png",
+      "layer": "bg",
+      "tags": [
+        "sabha",
+        "royal-court",
+        "janaka",
+        "palace"
+      ],
+      "palette": "ROYAL_SANDSTONE",
+      "source_episode": "ep07"
+    },
+    {
+      "filename": "bgs/hermitage-yagya-fire.png",
+      "layer": "bg",
+      "tags": [
+        "hermitage",
+        "ashram",
+        "yagya",
+        "fire"
+      ],
+      "palette": "ROYAL_SANDSTONE",
+      "source_episode": "ep07"
+    },
+    {
+      "filename": "bgs/forest-dawn-path.png",
+      "layer": "bg",
+      "tags": [
+        "dawn",
+        "forest",
+        "path",
+        "temple-distant"
+      ],
+      "palette": "ROYAL_SANDSTONE",
+      "source_episode": "ep07"
+    },
+    {
+      "filename": "bgs/royal-scroll-court.png",
+      "layer": "bg",
+      "tags": [
+        "scroll",
+        "royal-court",
+        "history"
+      ],
+      "palette": "ROYAL_SANDSTONE",
+      "source_episode": "ep07"
+    },
+    {
+      "filename": "bgs/underwater-abyss.png",
+      "layer": "bg",
+      "tags": [
+        "underwater",
+        "ocean",
+        "abyss",
+        "varuna"
+      ],
+      "palette": "ROYAL_SANDSTONE",
+      "source_episode": "ep07"
+    },
+    {
+      "filename": "bgs/varuna-underwater-realm.png",
+      "layer": "bg",
+      "tags": [
+        "varuna",
+        "underwater",
+        "palace",
+        "mystic"
+      ],
+      "palette": "ROYAL_SANDSTONE",
+      "source_episode": "ep07"
+    },
+    {
+      "filename": "bgs/sacred-mandala-gold.png",
+      "layer": "bg",
+      "tags": [
+        "mandala",
+        "golden",
+        "spiritual",
+        "aura"
+      ],
+      "palette": "ROYAL_SANDSTONE",
+      "source_episode": "ep07"
+    },
+    {
+      "filename": "props/royal-stone-pillar.png",
+      "layer": "prop",
+      "tags": [
+        "pillar",
+        "temple",
+        "wiper",
+        "transparent-cutout"
+      ],
+      "palette": "ROYAL_SANDSTONE",
+      "source_episode": "ep07"
+    }
+  ]
+}

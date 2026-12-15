@@ -1,0 +1,66 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #wipe-wrap { position: absolute; inset: 0; clip-path: polygon(0 0, 0 0, 0 100%, 0 100%); }
+    #scene-grade { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); }
+    #scene-camera { position: absolute; inset: 0; transform-origin: 50% 40%; }
+    #scene-bg {
+      position: absolute; left: -12%; top: -12%; width: 124%; height: 124%;
+      object-fit: cover;
+    }
+    #kahoda {
+      position: absolute; left: 2%; top: 12%; width: 96%; height: 82%;
+      object-fit: contain; pointer-events: none;
+    }
+    #slash, #scene-speedlines, #scene-flash { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+  </style>
+  <div id="root" data-composition-id="beat04" data-width="1080" data-height="1920">
+    <div id="wipe-wrap" data-layout-allow-overflow>
+      <div id="scene-grade" data-layout-allow-overflow>
+        <div id="scene-camera" data-layout-allow-overflow>
+          <img id="scene-bg" src="assets/bg-hermitage-fire.png" alt="Hermitage" data-layout-ignore />
+          <img id="kahoda" src="assets/kahoda-wrath.png" alt="Kahoda Wrath" data-layout-ignore />
+        </div>
+        <div id="scene-speedlines" data-layout-ignore></div>
+        <div id="scene-flash" data-layout-ignore></div>
+      </div>
+    </div>
+    <div id="slash" data-layout-ignore></div>
+  </div>
+  <script src="assets/vfx/vfx-kit.js"></script>
+  <script src="assets/vfx/living-motion-kit.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const dur = 3.80;
+      const hitAt = 1.25;
+
+      // INK_SLASH_WIPE (clipPath + slash synchronized 0.30s power4.inOut)
+      tl.fromTo(
+        "#wipe-wrap",
+        { clipPath: "polygon(0 0, 0 0, 0 100%, 0 100%)" },
+        { clipPath: "polygon(0 0, 130% 0, 100% 100%, 0 100%)", duration: 0.30, ease: "power4.inOut" },
+        0
+      );
+      if (window.MythicVFX) {
+        window.MythicVFX.INK_SLASH_WIPE(tl, document.getElementById("slash"), 0, { angle: -24 });
+      }
+
+      // Pull-Back + diagonal split energy
+      tl.fromTo("#scene-bg", { scale: 1.15, x: 16 }, { scale: 1.04, x: -16, duration: dur, ease: "none" }, 0);
+      tl.fromTo("#kahoda", { scale: 1.18, y: -18 }, { scale: 1.0, y: 12, duration: dur, ease: "power1.out" }, 0);
+
+      // Curse strike impact
+      if (window.MythicVFX) {
+        window.MythicVFX.IMPACT_FLASH(tl, document.getElementById("scene-camera"), document.getElementById("scene-flash"), hitAt, { seed: 404, baseScale: 1.0, amp: 15 });
+        window.MythicVFX.SPEEDLINES(tl, document.getElementById("scene-speedlines"), hitAt, { seed: 405, count: 44, duration: 0.38, color: "#ff7840", peakOpacity: 0.45 });
+      }
+            if (window.LivingMotionKit) {
+        const cam = document.getElementById("scene-camera");
+        window.LivingMotionKit.applyBreathing(tl, document.getElementById("kahoda"), dur, "battle");
+        window.LivingMotionKit.applyDynamicLight(tl, cam, dur, "storm-flash", { seed: 404, peaks: [1.25, 2.5] });
+      }
+      window.__timelines["beat04"] = tl;
+    })();
+  </script>
+</template>

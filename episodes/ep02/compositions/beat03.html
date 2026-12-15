@@ -1,0 +1,67 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #b03-grade { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); }
+    .b03-panel {
+      position: absolute;
+      left: 60px;
+      width: 960px;
+      overflow: hidden;
+      border: 6px solid #000000;
+      box-shadow: 0 0 0 3px #ffd24a, 0 18px 36px rgba(0, 0, 0, 0.75);
+      opacity: 0;
+    }
+    #b03-p1 { top: 130px; height: 390px; clip-path: polygon(0 4%, 100% 0, 100% 94%, 0 100%); }
+    #b03-p2 { top: 545px; height: 420px; clip-path: polygon(0 0, 100% 5%, 100% 100%, 0 95%); }
+    #b03-p3 { top: 990px; height: 410px; clip-path: polygon(0 5%, 100% 0, 100% 96%, 0 100%); }
+    .b03-bg { position: absolute; inset: -10%; width: 120%; height: 120%; object-fit: cover; }
+    .b03-char { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 18%; }
+    #b03-qmark {
+      position: absolute; right: 90px; top: 80px;
+      font-family: "Archivo Black", sans-serif; font-size: 200px; font-weight: 900;
+      color: #ffd24a; -webkit-text-stroke: 8px #000000; paint-order: stroke fill;
+      text-shadow: 0 10px 24px rgba(0,0,0,0.9);
+    }
+  </style>
+  <div id="root" data-composition-id="beat03" data-width="1080" data-height="1920">
+    <div id="b03-grade" data-layout-allow-overflow>
+      <img src="assets/bg-kurukshetra-dusk.png" alt="Backdrop" style="position:absolute;inset:-10%;width:120%;height:120%;object-fit:cover;filter:brightness(0.28) blur(2px);" data-layout-ignore />
+      <div id="b03-p1" class="b03-panel" data-layout-ignore>
+        <img class="b03-bg" src="assets/bg-split-battlefield.png" alt="Battlefield clash" data-layout-ignore />
+      </div>
+      <div id="b03-p2" class="b03-panel" data-layout-ignore>
+        <img class="b03-bg" src="assets/bg-kurukshetra-dusk.png" alt="Kurukshetra sky" data-layout-ignore />
+        <img class="b03-char" src="assets/barbarik-canonical.png" alt="Barbarik watching" data-layout-ignore />
+      </div>
+      <div id="b03-p3" class="b03-panel" data-layout-ignore>
+        <img class="b03-bg" src="assets/bg-cosmic-indigo.png" alt="Mystery sky" data-layout-ignore />
+        <img class="b03-char" src="assets/golden-arrow.png" alt="Withheld arrow" style="transform: rotate(-18deg) scale(0.82);" data-layout-ignore />
+        <div id="b03-qmark" data-layout-ignore>?</div>
+      </div>
+    </div>
+  </div>
+  <script src="assets/vfx/living-motion-kit.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const dur = 2.20;
+
+      // MANGA_SPLIT_PANELS sequential snap-in
+      tl.fromTo("#b03-p1", { x: -180, opacity: 0 }, { x: 0, opacity: 1, duration: 0.22, ease: "power4.out" }, 0.00);
+      tl.fromTo("#b03-p2", { x: 180, opacity: 0 }, { x: 0, opacity: 1, duration: 0.22, ease: "power4.out" }, 0.12);
+      tl.fromTo("#b03-p3", { y: 120, opacity: 0, scale: 0.92 }, { y: 0, opacity: 1, scale: 1, duration: 0.26, ease: "power4.out" }, 0.24);
+
+      // Continuous motion inside panels
+      tl.fromTo("#b03-p1 .b03-bg", { x: -20 }, { x: 24, duration: dur, ease: "none" }, 0);
+      tl.fromTo("#b03-p2 .b03-char", { scale: 1.0 }, { scale: 1.08, duration: dur, ease: "power1.out" }, 0);
+      tl.fromTo("#b03-qmark", { scale: 0.9, rotation: -8 }, { scale: 1.12, rotation: 6, duration: dur, ease: "power2.out" }, 0.24);
+
+      if (window.LivingMotionKit) {
+        window.LivingMotionKit.applyDynamicLight(tl, document.getElementById("b03-grade"), dur, "divine-shimmer", { seed: 303 });
+        window.LivingMotionKit.applyClothFlameRipple(tl, document.getElementById("b03-p1"), dur, 0.45, { seed: 304 });
+      }
+
+      window.__timelines["beat03"] = tl;
+    })();
+  </script>
+</template>

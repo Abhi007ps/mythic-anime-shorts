@@ -1,0 +1,44 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+    #b3-grade { position: absolute; inset: 0; filter: contrast(1.08) saturate(1.12); }
+    #b3-camera { position: absolute; inset: 0; transform-origin: 50% 50%; }
+    #b3-bg { position: absolute; left: -12%; top: -14%; width: 124%; height: 128%; object-fit: cover; }
+    #b3-bhasma {
+      position: absolute; left: 20%; top: 28%; width: 60%; height: 56%;
+      object-fit: contain; object-position: 50% 22%;
+      filter: drop-shadow(0 0 26px rgba(255, 130, 40, 0.55));
+    }
+    #b3-fg-frame { position: absolute; inset: -6%; width: 112%; height: 112%; pointer-events: none; }
+    #b3-slash { position: absolute; inset: 0; pointer-events: none; }
+  </style>
+  <div id="root" data-composition-id="beat03" data-width="1080" data-height="1920">
+    <div id="b3-grade" data-layout-allow-overflow>
+      <div id="b3-camera" data-layout-allow-overflow>
+        <img id="b3-bg" src="assets/bg-forest-fire.png" alt="Forest Fire" data-layout-ignore />
+        <img id="b3-bhasma" src="assets/bhasmasur-penance.png" alt="Bhasmasur Penance" data-layout-ignore />
+        <svg id="b3-fg-frame" viewBox="0 0 1080 1920" preserveAspectRatio="none" data-layout-ignore>
+          <path d="M0,0 L165,0 L125,1920 L0,1920 Z" fill="#08070f" opacity="0.92" />
+          <path d="M915,0 L1080,0 L1080,1920 L955,1920 Z" fill="#08070f" opacity="0.92" />
+          <path d="M0,0 L1080,0 L1080,160 Q540,260 0,160 Z" fill="#08070f" opacity="0.88" />
+        </svg>
+      </div>
+    </div>
+    <svg id="b3-slash" viewBox="0 0 1080 1920" preserveAspectRatio="none" data-layout-ignore>
+      <polygon points="340,-40 420,-40 -40,1960 -120,1960" fill="#09080c" stroke="#f5b82e" stroke-width="12" />
+    </svg>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#b3-grade", { clipPath: "polygon(-100% 0%, 0% 0%, -35% 100%, -135% 100%)" }, { clipPath: "polygon(0% 0%, 140% 0%, 105% 100%, 0% 100%)", duration: 0.30, ease: "power4.inOut" }, 0)
+        .fromTo("#b3-slash", { x: -380, opacity: 1 }, { x: 1180, opacity: 1, duration: 0.30, ease: "power4.inOut" }, 0)
+        .set("#b3-slash", { opacity: 0 }, 0.30)
+        .fromTo("#b3-camera", { y: -50, scale: 1.06 }, { y: 45, scale: 1.0, duration: 2.5, ease: "power1.inOut" }, 0)
+        .fromTo("#b3-bg", { y: -25 }, { y: 30, duration: 2.5, ease: "none" }, 0)
+        .fromTo("#b3-bhasma", { scale: 0.96, y: -14 }, { scale: 1.04, y: 18, duration: 2.5, ease: "none" }, 0)
+        .fromTo("#b3-fg-frame", { scale: 1.04 }, { scale: 1.0, duration: 2.5, ease: "none" }, 0);
+      window.__timelines["beat03"] = tl;
+    })();
+  </script>
+</template>

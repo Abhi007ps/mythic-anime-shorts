@@ -1,0 +1,61 @@
+{
+  "version": "1.0",
+  "usage": "Select ONE primary palette per episode based on the story and inject its prompt_suffix immediately after the Mandatory Art Prefix in every image generation prompt.",
+  "palettes": {
+    "MONSOON_GOLD": {
+      "name": "Monsoon Gold",
+      "mood_fit": ["storms", "cosmic miracles", "monsoon", "divine intervention"],
+      "colors": {
+        "shadow": "#090814",
+        "secondary": "#132242",
+        "accent": "#38d6ff",
+        "rim_light": "#ffd24a"
+      },
+      "prompt_suffix": "Color Palette: MONSOON_GOLD — deep indigo and obsidian storm shadows, electric cyan highlights, and glowing amber-gold rim lighting."
+    },
+    "KURUKSHETRA_CRIMSON": {
+      "name": "Kurukshetra Crimson",
+      "mood_fit": ["battles", "wrath", "warriors", "duels"],
+      "colors": {
+        "shadow": "#1a1416",
+        "secondary": "#7a141c",
+        "accent": "#b86b2b",
+        "rim_light": "#ff9e2c"
+      },
+      "prompt_suffix": "Color Palette: KURUKSHETRA_CRIMSON — scorched bronze, blood crimson skies, charcoal ash shadows, and fierce orange-gold rim lighting."
+    },
+    "HIMALAYAN_SAFFRON": {
+      "name": "Himalayan Saffron",
+      "mood_fit": ["Shiva", "mountains", "mystic lore", "penance"],
+      "colors": {
+        "shadow": "#0f172a",
+        "secondary": "#475569",
+        "accent": "#e2eef8",
+        "rim_light": "#ff9933"
+      },
+      "prompt_suffix": "Color Palette: HIMALAYAN_SAFFRON — midnight slate blue, icy mist white, deep ash grey, and radiant saffron-gold accents."
+    },
+    "ROYAL_SANDSTONE": {
+      "name": "Royal Sandstone",
+      "mood_fit": ["ancient kingdoms", "Chanakya", "royal courts", "strategy"],
+      "colors": {
+        "shadow": "#4a121b",
+        "secondary": "#c98a4b",
+        "accent": "#157f5c",
+        "rim_light": "#ffd66b"
+      },
+      "prompt_suffix": "Color Palette: ROYAL_SANDSTONE — warm sandstone ochre, deep royal maroon, emerald accents, and sunlit gold highlights."
+    },
+    "FOREST_MYSTIC": {
+      "name": "Forest Mystic",
+      "mood_fit": ["ashrams", "secrets", "night raids", "vanvas"],
+      "colors": {
+        "shadow": "#071c22",
+        "secondary": "#0f3828",
+        "accent": "#ffb347",
+        "rim_light": "#d8e6f3"
+      },
+      "prompt_suffix": "Color Palette: FOREST_MYSTIC — deep temple teal, nocturnal forest green, glowing diya amber, and moonlit silver rim lighting."
+    }
+  }
+}
