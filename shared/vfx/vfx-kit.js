@@ -28,16 +28,27 @@
     const rand = mulberry32(o.seed);
 
     if (flashEl) {
-      tl.fromTo(
-        flashEl,
-        { opacity: 0.95, backgroundColor: "#ffffff" },
-        { opacity: 0.75, backgroundColor: "#ffd24a", duration: 0.035, ease: "none" },
-        at
-      ).to(
-        flashEl,
-        { opacity: 0, duration: 0.035, ease: "power2.out" },
-        at + 0.035
-      );
+      if (flashEl.style) {
+        flashEl.style.opacity = "0";
+      }
+      tl.set(flashEl, { opacity: 0 }, 0)
+        .fromTo(
+          flashEl,
+          { opacity: 0.95, backgroundColor: "#ffffff" },
+          {
+            opacity: 0.75,
+            backgroundColor: "#ffd24a",
+            duration: 0.035,
+            ease: "none",
+            immediateRender: false,
+          },
+          at
+        )
+        .to(
+          flashEl,
+          { opacity: 0, duration: 0.035, ease: "power2.out" },
+          at + 0.035
+        );
     }
 
     if (cameraEl) {

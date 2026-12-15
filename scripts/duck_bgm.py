@@ -101,17 +101,22 @@ def duck_bgm(
     # by ~7.6 dB (0.24 -> ~0.10) with 25ms attack and 300ms release.
     filter_complex = (
         f"[0:a]aformat=sample_rates={SAMPLE_RATE}:channel_layouts=stereo,"
+        f"asetpts=PTS-STARTPTS,"
+        f"apad=whole_dur={target_dur:.6f},"
         f"atrim=0:{target_dur:.6f},asetpts=PTS-STARTPTS,"
         f"volume={BASE_BGM_VOLUME}[bgm];"
         f"[1:a]aformat=sample_rates={SAMPLE_RATE}:channel_layouts=stereo,"
+        f"asetpts=PTS-STARTPTS,"
         f"apad=whole_dur={target_dur:.6f},"
         f"atrim=0:{target_dur:.6f},asetpts=PTS-STARTPTS[vo];"
         "[bgm][vo]sidechaincompress="
         "threshold=0.0316:ratio=2.2:attack=25:release=300:"
         "makeup=1:knee=4:detection=rms:level_sc=1"
         f"{drop_chain},"
-        f"afade=t=in:st=0:d={fade_in:.3f},"
-        f"afade=t=out:st={fade_out_start:.6f}:d={fade_out:.3f}[out]"
+        f"apad=whole_dur={target_dur:.6f},"
+        f"atrim=0:{target_dur:.6f},asetpts=PTS-STARTPTS,"
+        f"afade=t=in:st=0:d={fade_in:.6f},"
+        f"afade=t=out:st={fade_out_start:.6f}:d={fade_out:.6f}[out]"
     )
 
     out_path.parent.mkdir(parents=True, exist_ok=True)

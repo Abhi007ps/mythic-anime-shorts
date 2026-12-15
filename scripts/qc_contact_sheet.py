@@ -90,38 +90,56 @@ def parse_episode_timeline(episode_dir: Path) -> tuple[list[dict], float]:
 def build_sample_plan(beats: list[dict], total_dur: float) -> list[tuple[float, str]]:
     """
     Build up to 12 deterministic sample timestamps:
-    - Frame 0 (0.0s) Cold Open
-    - Midpoint of every story beat
-    - Transition overlap midpoints
-    - Final frame (duration - 0.05s) Loop End
+    - Tile 1: Frame 0 (0.0s) Cold Open (always pinned)
+    - Middle 10 tiles: beat midpoints, transition overlaps, and evenly spaced samples
+    - Final tile (Tile 12): Final frame (max(0.0, duration - 0.05)) Loop End (always pinned)
     """
-    samples: list[tuple[float, str]] = [(0.0, "Cold Open")]
+    first_sample = (0.0, "Cold Open")
+    end_t = round(max(0.0, total_dur - 0.05), 3)
+    last_sample = (end_t, "Loop End")
 
+    if end_t < 0.03:
+        return [first_sample]
+
+    candidates: list[tuple[float, str]] = []
     for idx, beat in enumerate(beats):
         mid = beat["start"] + beat["duration"] * 0.5
-        samples.append((round(mid, 3), f"{beat['id']} Mid"))
+        candidates.append((round(mid, 3), f"{beat['id']} Mid"))
         if idx + 1 < len(beats):
             nxt = beats[idx + 1]
             if nxt["start"] < beat["end"]:
                 trans_t = (nxt["start"] + beat["end"]) * 0.5
             else:
                 trans_t = nxt["start"]
-            samples.append((round(trans_t, 3), f"Cut -> {nxt['id']}"))
+            candidates.append((round(trans_t, 3), f"Cut -> {nxt['id']}"))
 
-    end_t = round(max(0.0, total_dur - 0.05), 3)
-    samples.append((end_t, "Loop End"))
-
-    # Deduplicate timestamps within 0.03s while keeping Cold Open and Loop End
-    samples.sort(key=lambda x: x[0])
-    deduped: list[tuple[float, str]] = []
-    for t, label in samples:
-        if deduped and abs(t - deduped[-1][0]) < 0.03:
-            if label in ("Cold Open", "Loop End"):
-                deduped[-1] = (t, label)
+    # Deduplicate middle candidates and exclude anything too close to pinned endpoints
+    candidates.sort(key=lambda x: x[0])
+    middle: list[tuple[float, str]] = []
+    for t, label in candidates:
+        if abs(t - first_sample[0]) < 0.03 or abs(t - last_sample[0]) < 0.03:
             continue
-        deduped.append((t, label))
+        if middle and abs(t - middle[-1][0]) < 0.03:
+            continue
+        middle.append((t, label))
 
-    return deduped[:12]
+    if len(middle) > 10:
+        selected_indices = [round(i * (len(middle) - 1) / 9.0) for i in range(10)]
+        middle = [middle[i] for i in selected_indices]
+    elif len(middle) < 10 and end_t >= 0.4:
+        # Backfill with evenly spaced timestamps so standard sheets have 10 middle tiles
+        for i in range(1, 11):
+            if len(middle) >= 10:
+                break
+            even_t = round(end_t * (i / 11.0), 3)
+            if abs(even_t - first_sample[0]) < 0.03 or abs(even_t - last_sample[0]) < 0.03:
+                continue
+            if any(abs(even_t - existing_t) < 0.03 for existing_t, _ in middle):
+                continue
+            middle.append((even_t, f"Sample {even_t:.2f}s"))
+        middle.sort(key=lambda x: x[0])
+
+    return [first_sample, *middle[:10], last_sample]
 
 
 def build_transitions_plan(
