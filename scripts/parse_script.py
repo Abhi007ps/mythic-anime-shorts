@@ -3,6 +3,8 @@
 Structured Hindi Script & Caption Truth Aligner for mythic-anime-shorts.
 Uses ONLY Python's standard library.
 
+Studio Pipeline Stage: Script Parsing & Whisper-to-Devanagari Caption Alignment.
+
 Modes:
 1. Parse structured script (`script.txt`) -> `parsed_script.json`
 2. Align Whisper transcript (`--align transcript.json`) onto exact Devanagari

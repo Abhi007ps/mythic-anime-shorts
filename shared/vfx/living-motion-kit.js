@@ -2,6 +2,8 @@
  * Option 1: High-Contrast 2D Anime Action Cuts — Living Secondary Motion Kit
  * Strictly deterministic, seek-safe GSAP/SVG helpers using finite durations
  * and Mulberry32 PRNG. Never uses Math.random() or repeat: -1.
+ *
+ * Studio VFX Module: Shared secondary motion primitives for HyperFrames scenes.
  */
 (function (global) {
   "use strict";
