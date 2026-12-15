@@ -37,19 +37,25 @@
 
       const rootEl = document.getElementById("root");
       const dur = parseFloat(rootEl.getAttribute("data-duration") || "3.0");
+      const layer = (rootEl.getAttribute("data-layer") || "").toLowerCase();
+      const isBack = layer === "back";
+      const isFront = layer === "front";
       const svg = document.getElementById("embers-svg");
+      if (isFront) {
+        svg.style.filter = "blur(1.8px)";
+      }
       const ns = "http://www.w3.org/2000/svg";
-      const rand = mulberry32(7712);
+      const rand = mulberry32(isFront ? 8823 : 7712);
       const tl = gsap.timeline({ paused: true });
       const colors = ["#ffd24a", "#ff8c1a", "#ff4d00"];
 
-      const count = 44;
+      const count = isFront ? 16 : isBack ? 30 : 44;
       for (let i = 0; i < count; i++) {
         const x = rand() * 1080;
-        const r = 2.5 + rand() * 5.0;
-        const cycle = 1.4 + rand() * 1.4;
+        const r = isFront ? 5.2 + rand() * 5.0 : isBack ? 1.8 + rand() * 2.2 : 2.5 + rand() * 5.0;
+        const cycle = isFront ? 0.95 + rand() * 0.75 : isBack ? 1.85 + rand() * 1.35 : 1.4 + rand() * 1.4;
         const offset = rand() * cycle;
-        const driftX = (rand() - 0.5) * 160;
+        const driftX = (rand() - 0.5) * (isFront ? 240 : isBack ? 120 : 160);
         const color = colors[Math.floor(rand() * colors.length)];
 
         const dot = document.createElementNS(ns, "circle");

@@ -12,7 +12,10 @@ Prepend this exact prefix to **EVERY** image generation prompt:
 > `High-contrast 2D Indian mythic anime frame inspired by Ramayana: The Legend of Prince Rama and modern battle anime. Thick clean black ink outlines, crisp 2-tone cel shading, dramatic indigo/obsidian shadows with glowing golden-amber rim lighting, expressive sharp anime eyes, vibrant flat color blocks. ZERO photorealism, ZERO painterly blending, ZERO 3D render look, ZERO airbrush shading.`
 
 For characters and isolated props destined for `scripts/cutout.py`, append:
-> `Isolated full figure on a pure solid #FFFFFF white background, zero drop shadow, zero background elements.`
+> `Isolated figure on a pure solid #FFFFFF white background, zero drop shadow, zero background elements.`
+
+- **Strict Full-Body Rule:** **BAN** full-body standing or kneeling `CHAR` cutouts pasted over complex ground, rooftop, altar, or battlefield `BG` images. Whenever a beat shows a full-body character interacting with the ground or architecture, generate it as **ONE integrated 9:16 `BG` frame** in Nano Banana 3 (animated with camera push/tilt, dust, embers, rack focus, and lighting overlays). Restrict `CHAR` cutouts strictly to **waist-up, chest-up, or close-up portraits** anchored cleanly to the bottom/side frame edge.
+- **Text-Free Maps, Scrolls & Banners:** Hardcode `"strictly zero text, no letters, no words, no Devanagari or Latin script, blank aged parchment surface"` into every Nano Banana 3 prompt for maps, scrolls, books, or banners so AI gibberish never appears behind HyperFrames overlays.
 
 ---
 
@@ -20,16 +23,20 @@ For characters and isolated props destined for `scripts/cutout.py`, append:
 - **Resolution:** `1080 × 1920` (9:16 vertical)
 - **Root Background:** `#07060b` (strictly on root `index.html` ONLY — every `compositions/beat*.html` MUST use `#root { background: transparent; }` so incoming `clipPath`/`opacity` transitions never paint an opaque black box over the outgoing beat).
 - **Alternating Scene Tracks:** `data-track-index="1"` and `data-track-index="2"` with **`0.25s–0.40s` overlaps** (`z-index: 10, 20, 30, 40...`).
-- **Root-Only Weather / Global Overlays:** Never nest sub-compositions inside beat compositions (`beat*.html`). Mount global overlays (`vfx-vignette-grain.html` at `data-track-index="9"`, `z-index: 50`; weather layers like `vfx-rain.html`, `vfx-god-rays.html`, `vfx-embers.html` at `data-track-index="3"`, `z-index: 25 / 45`; and `captions.html` at `data-track-index="4"`, `data-track-kind="captions"`, `z-index: 60`) directly on root `index.html`. **CRITICAL:** Keep each overlay's `data-composition-id` identical to the internal `data-composition-id` inside `assets/vfx/vfx-*.html` (e.g., `vfx-embers`, `vfx-god-rays`) and mount each VFX file at most once on `index.html` — renaming it (e.g., `vfx-embers-penance`) causes an opaque black overlay bug.
+- **Persistent Root-Level Caption Layer & Global Overlays:** Never nest sub-compositions inside beat compositions (`beat*.html`). Mount ALL `captions_locked.json` lower-third Devanagari subtitles on a single persistent root-level overlay track (`captions.html` at `data-track-index="4"`, `data-track-kind="captions"`, `z-index: 230` — strictly **ABOVE** all scene tracks) in root `index.html`, and **never** inside individual scene sub-files (`beat*.html`), so captions never slide off-screen attached to whip-pans or wipes. Mount global overlays (`vfx-vignette-grain.html` at `data-track-index="9"`, `z-index: 220`; weather layers like `vfx-rain.html`, `vfx-god-rays.html`, `vfx-embers.html` at `data-track-index="3"`) directly on root `index.html`. **CRITICAL:** Keep each overlay's `data-composition-id` identical to the internal `data-composition-id` inside `assets/vfx/vfx-*.html` (e.g., `vfx-embers`, `vfx-god-rays`) and mount each VFX file at most once on `index.html` — renaming it (e.g., `vfx-embers-penance`) causes an opaque black overlay bug.
 
 ---
 
-## 3. Global CSS Color Grading & Vignette
+## 3. Global CSS Color Grading, Vignette & Cutout Grounding
 - **Scene Grade Wrapper (`#grade` / `#scene-grade`):**
   ```css
   filter: contrast(1.08) saturate(1.12);
   ```
-- **Film Grain & Vignette:** `assets/vfx/vfx-vignette-grain.html` mounted on root `index.html` at `z-index: 50` for the full duration.
+- **Film Grain & Vignette:** `assets/vfx/vfx-vignette-grain.html` mounted on root `index.html` at `z-index: 220` (above scene tracks, below `captions.html`) for the full duration.
+- **Mandatory Cutout Grounding & Blend Pass:** Whenever a `CHAR` cutout is placed over a `BG`, always wrap it with:
+  1. A soft bottom atmospheric mist/vignette gradient anchoring the lower edge cleanly into the scene.
+  2. A subtle scene-matched rim/lighting color tint (`mix-blend-mode` / subtle CSS filter or directional glow) so characters match the background's lighting temperature instead of looking sticker-pasted.
+  3. Full steady-state opacity (`1.0` when held; never `0.05–0.95` semi-transparent ghosting).
 
 ---
 
@@ -63,8 +70,10 @@ For characters and isolated props destined for `scripts/cutout.py`, append:
   - Shadow: `text-shadow: 0 6px 14px rgba(0, 0, 0, 0.85);`
   - Keyword highlight (`.kw`): `color: #ffd24a;`
 - **Safe-Zone Placement (Zero Collision):**
-  - **Lower-Third VO Subtitles:** `position: absolute; left: 70px; width: 940px; bottom: 430px–510px; text-align: center;` (default `bottom: 505px;`). Attributes: `data-layout-allow-caption-zone data-layout-allow-safe-zone`.
+  - **Lower-Third VO Subtitles:** `position: absolute; left: 70px; width: 940px; bottom: 430px–510px; text-align: center;` (default `bottom: 505px;`). Attributes: `data-layout-allow-caption-zone data-layout-allow-safe-zone`. Mounted **only** in root `compositions/captions.html` (never inside `beat*.html`).
   - **Upper-Mid Impact Stamps (`(On-screen text:)`):** `position: absolute; left: 70px; width: 940px; top: 240px–360px; text-align: center;` — MUST NEVER enter the lower-third subtitle zone (`bottom: 430px–510px`).
+  - **Split-Panel / High-Face Close-Up Stamp Safe-Zone:** When a split-panel layout or high-face close-up is active, automatically place the `(On-screen text:)` stamp inside the upper dark letterbox margin (`top: 110px–170px`) so text never crosses eyes, faces, or chests.
+  - **Immediate Hook Stamp Timing:** Always trigger the opening Hook `(On-screen text:)` stamp at `0.15s` (strictly `<= 0.30s`) so viewers see it before they can swipe away.
 - **Cue Animation (Word-Locked via `scripts/parse_script.py --align`):**
   - `tl.set(c.id, { visibility: "visible" }, c.start)`
   - `tl.fromTo(c.id, { opacity: 0, scale: 0.95 }, { opacity: 1, scale: 1, duration: 0.04, ease: "power3.out" }, c.start)`

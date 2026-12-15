@@ -13,6 +13,13 @@ Checks:
    padding-block >= 10px).
 4. Loop Seam Audio (when Loop Check: is present, voiceover_clean.wav combined
    start+end silence <= 0.15s).
+5. Cutout Opacity Leak (flags CHAR cutout images with steady-state/held opacity
+   between 0.05 and 0.95).
+6. Cutout Repetition (flags any single CHAR image filename referenced in > 2
+   scenes, excluding Frame 0 / Final Loop pair).
+7. Root Caption Mounting (flags if lower-third VO captions are rendered inside
+   scene sub-files instead of the persistent root overlay in index.html).
+8. Hook Stamp Latency (flags if the first On-screen text stamp starts > 0.40s).
 """
 
 from __future__ import annotations
@@ -472,6 +479,306 @@ def check_loop_seam_audio(episode_dir: Path, issues: list[dict]) -> dict:
     return {"passed": True, "loop_check_present": True, "combined_silence_sec": combined}
 
 
+CHAR_IMG_RE = re.compile(r"""<img\b([^>]*?)>""", re.IGNORECASE | re.DOTALL)
+CHAR_FILE_RE = re.compile(r"(?:^|[\\/])(char[_-][^\\/\"'?#]+\.(?:png|webp|jpg|jpeg))", re.IGNORECASE)
+STYLE_BLOCK_RE = re.compile(r"<style\b[^>]*>(.*?)</style>", re.IGNORECASE | re.DOTALL)
+GSAP_CALL_RE = re.compile(
+    r"""(?:tl|gsap)\s*\.\s*(set|to|fromTo)\s*\(\s*([^,]+?)\s*,\s*\{([^}]*)\}(?:\s*,\s*\{([^}]*)\})?(?:\s*,\s*([0-9]+(?:\.[0-9]+)?))?""",
+    re.DOTALL,
+)
+
+
+def _extract_attr(attrs_str: str, name: str) -> str | None:
+    m = re.search(rf"""\b{name}\s*=\s*["']([^"']*)["']""", attrs_str, re.IGNORECASE)
+    return m.group(1) if m else None
+
+
+def check_cutout_opacity_leak(episode_dir: Path, issues: list[dict]) -> dict:
+    """Flag any CHAR cutout image whose steady-state/held opacity sits between 0.05 and 0.95."""
+    comp_dir = episode_dir / "compositions"
+    if not comp_dir.exists():
+        return {"passed": True, "char_files_scanned": 0}
+
+    char_files_scanned = 0
+    for html_file in sorted(comp_dir.glob("*.html")):
+        if html_file.name == "captions.html":
+            continue
+        text = html_file.read_text(encoding="utf-8")
+
+        # Find all CHAR <img> tags and their IDs / inline styles
+        char_ids: set[str] = set()
+        has_char = False
+        for m in CHAR_IMG_RE.finditer(text):
+            attrs = m.group(1)
+            src = _extract_attr(attrs, "src") or ""
+            if not CHAR_FILE_RE.search(src):
+                continue
+            has_char = True
+            char_files_scanned += 1
+            img_id = _extract_attr(attrs, "id")
+            if img_id:
+                char_ids.add(img_id)
+            inline_style = _extract_attr(attrs, "style") or ""
+            m_op = re.search(r"opacity\s*:\s*([0-9]+(?:\.[0-9]+)?)", inline_style)
+            if m_op:
+                op = float(m_op.group(1))
+                if 0.05 < op < 0.95:
+                    line_no = text[: m.start()].count("\n") + 1
+                    add_issue(
+                        issues,
+                        "cutout_opacity_leak",
+                        "error",
+                        html_file,
+                        episode_dir,
+                        line_no,
+                        f"CHAR cutout '{Path(src).name}' has inline opacity {op} (between 0.05 and 0.95, causes background bleed-through).",
+                        "Set steady-state CHAR cutout opacity to 1.0.",
+                    )
+
+        if not has_char:
+            continue
+
+        # Also include wrapper IDs that directly wrap a CHAR <img>
+        for wm in re.finditer(
+            r"""<div\b[^>]*\bid\s*=\s*["']([^"']+)["'][^>]*>\s*<img\b[^>]*src\s*=\s*["'][^"']*char[_-][^"']*["']""",
+            text,
+            re.IGNORECASE | re.DOTALL,
+        ):
+            char_ids.add(wm.group(1))
+
+        # Check CSS <style> rules for those char IDs
+        for sm in STYLE_BLOCK_RE.finditer(text):
+            css_text = sm.group(1)
+            for cid in char_ids:
+                for rule in re.finditer(rf"#{re.escape(cid)}(?:\s+img)?\s*\{{([^}}]*)\}}", css_text):
+                    m_op = re.search(r"opacity\s*:\s*([0-9]+(?:\.[0-9]+)?)", rule.group(1))
+                    if m_op:
+                        op = float(m_op.group(1))
+                        if 0.05 < op < 0.95:
+                            add_issue(
+                                issues,
+                                "cutout_opacity_leak",
+                                "error",
+                                html_file,
+                                episode_dir,
+                                1,
+                                f"CSS rule for '#{cid}' sets opacity: {op} (between 0.05 and 0.95, causes ghosting).",
+                                "Set steady-state CHAR cutout opacity to 1.0.",
+                            )
+
+        # Map JS variables bound to char_ids
+        char_vars: set[str] = set()
+        for cid in char_ids:
+            for vm in re.finditer(
+                rf"""(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*document\.(?:getElementById\(\s*["']{re.escape(cid)}["']\s*\)|querySelector\(\s*["']#{re.escape(cid)}["']\s*\))""",
+                text,
+            ):
+                char_vars.add(vm.group(1))
+
+        # Check GSAP calls targeting char_vars or #char_ids
+        for gm in GSAP_CALL_RE.finditer(text):
+            method, target_raw, vars1, vars2, _pos = gm.groups()
+            target_clean = target_raw.strip().strip("\"'")
+            is_char_target = target_clean in char_vars or any(
+                target_clean == f"#{cid}" or target_clean == cid for cid in char_ids
+            )
+            if not is_char_target:
+                continue
+            held_vars = vars2 if (method == "fromTo" and vars2 is not None) else vars1
+            m_op = re.search(r"\bopacity\s*:\s*([0-9]+(?:\.[0-9]+)?)", held_vars)
+            if m_op:
+                op = float(m_op.group(1))
+                if 0.05 < op < 0.95:
+                    line_no = text[: gm.start()].count("\n") + 1
+                    add_issue(
+                        issues,
+                        "cutout_opacity_leak",
+                        "error",
+                        html_file,
+                        episode_dir,
+                        line_no,
+                        f"GSAP .{method}({target_raw.strip()}) sets held CHAR opacity to {op} (between 0.05 and 0.95, causes ghosting).",
+                        "Use opacity: 1.0 for steady-state CHAR cutouts (0 -> 1 for reveals).",
+                    )
+
+    has_err = any(x["check"] == "cutout_opacity_leak" and x["severity"] == "error" for x in issues)
+    return {"passed": not has_err, "char_files_scanned": char_files_scanned}
+
+
+def check_cutout_repetition(episode_dir: Path, issues: list[dict]) -> dict:
+    """Flag any single CHAR image filename referenced in > 2 scenes (excluding Frame 0 / Final Loop pair)."""
+    index_path = episode_dir / "index.html"
+    if not index_path.exists():
+        return {"passed": True, "unique_chars": 0}
+
+    parser = IndexClipParser()
+    parser.feed(index_path.read_text(encoding="utf-8"))
+    scenes = sorted(parser.scenes, key=lambda s: s["start"])
+    if not scenes:
+        return {"passed": True, "unique_chars": 0}
+
+    first_id = scenes[0]["id"]
+    last_id = scenes[-1]["id"]
+    char_scenes: dict[str, list[str]] = {}
+
+    for sc in scenes:
+        src_rel = sc.get("src") or ""
+        if not src_rel:
+            continue
+        sc_path = (episode_dir / src_rel).resolve()
+        if not sc_path.exists():
+            continue
+        text = sc_path.read_text(encoding="utf-8")
+        found_in_scene: set[str] = set()
+        for m in CHAR_IMG_RE.finditer(text):
+            src = _extract_attr(m.group(1), "src") or ""
+            cm = CHAR_FILE_RE.search(src)
+            if cm:
+                found_in_scene.add(cm.group(1).lower())
+        for cname in found_in_scene:
+            char_scenes.setdefault(cname, []).append(sc["id"])
+
+    for cname, sc_ids in sorted(char_scenes.items()):
+        effective = len(sc_ids)
+        if len(scenes) >= 2 and first_id != last_id and first_id in sc_ids and last_id in sc_ids:
+            effective -= 1  # Frame 0 <-> Final Loop bookend pair counts as 1
+        if effective > 2:
+            add_issue(
+                issues,
+                "cutout_repetition",
+                "error",
+                index_path,
+                episode_dir,
+                None,
+                f"CHAR cutout '{cname}' is used in {effective} scenes ({', '.join(sc_ids)}), exceeding the Max 2 Uses Rule.",
+                "Generate >= 2 distinct angles/expressions or vary framing dramatically; cap each CHAR asset at 2 uses.",
+            )
+
+    has_err = any(x["check"] == "cutout_repetition" and x["severity"] == "error" for x in issues)
+    return {"passed": not has_err, "unique_chars": len(char_scenes)}
+
+
+def check_root_caption_mounting(episode_dir: Path, issues: list[dict]) -> dict:
+    """Flag if lower-third VO captions are rendered inside scene sub-files instead of persistent root overlay."""
+    index_path = episode_dir / "index.html"
+    comp_dir = episode_dir / "compositions"
+    root_has_captions = False
+
+    if index_path.exists():
+        idx_text = index_path.read_text(encoding="utf-8")
+        root_has_captions = bool(
+            re.search(r"""data-composition-id\s*=\s*["']captions["']|data-track-kind\s*=\s*["']captions["']""", idx_text, re.IGNORECASE)
+        )
+        if not root_has_captions:
+            add_issue(
+                issues,
+                "root_caption_mounting",
+                "error",
+                index_path,
+                episode_dir,
+                1,
+                "Missing persistent root-level captions overlay in index.html.",
+                "Mount compositions/captions.html on root index.html above all scene tracks.",
+            )
+
+    if comp_dir.exists():
+        for html_file in sorted(comp_dir.glob("*.html")):
+            if html_file.name == "captions.html":
+                continue
+            text = html_file.read_text(encoding="utf-8")
+            if re.search(r"""class\s*=\s*["'][^"']*\bcap-group\b|data-layout-allow-caption-zone|\bid\s*=\s*["']cap-\d+["']""", text, re.IGNORECASE):
+                add_issue(
+                    issues,
+                    "root_caption_mounting",
+                    "error",
+                    html_file,
+                    episode_dir,
+                    1,
+                    "Lower-third VO captions rendered inside scene sub-composition instead of root captions.html.",
+                    "Move all lower-third VO captions to persistent root compositions/captions.html.",
+                )
+
+    has_err = any(x["check"] == "root_caption_mounting" and x["severity"] == "error" for x in issues)
+    return {"passed": not has_err, "root_has_captions": root_has_captions}
+
+
+def check_hook_stamp_latency(episode_dir: Path, issues: list[dict]) -> dict:
+    """Flag if the first (On-screen text:) stamp starts later than 0.40s."""
+    checked = False
+    earliest_trigger: float | None = None
+
+    locked_path = episode_dir / "captions_locked.json"
+    if locked_path.exists():
+        try:
+            ldata = json.loads(locked_path.read_text(encoding="utf-8"))
+            triggers = ldata.get("on_screen_triggers") or []
+            times = [float(t["trigger_time"]) for t in triggers if isinstance(t, dict) and t.get("trigger_time") is not None]
+            if times:
+                checked = True
+                earliest_trigger = min(times)
+                if earliest_trigger > 0.40:
+                    add_issue(
+                        issues,
+                        "hook_stamp_latency",
+                        "error",
+                        locked_path,
+                        episode_dir,
+                        None,
+                        f"First (On-screen text:) trigger_time is {earliest_trigger:.2f}s (> 0.40s Hook Stamp latency limit).",
+                        "Trigger the opening Hook stamp at 0.15s (strictly <= 0.30s).",
+                    )
+        except Exception:
+            pass
+
+    beat01 = episode_dir / "compositions" / "beat01.html"
+    if beat01.exists():
+        text = beat01.read_text(encoding="utf-8")
+        stamp_ids = re.findall(r"""\bid\s*=\s*["'](stamp[^"']*)["']""", text, re.IGNORECASE)
+        if stamp_ids:
+            checked = True
+            stamp_vars: set[str] = set()
+            for sid in stamp_ids:
+                for vm in re.finditer(
+                    rf"""(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*document\.(?:getElementById\(\s*["']{re.escape(sid)}["']\s*\)|querySelector\(\s*["']#{re.escape(sid)}["']\s*\))""",
+                    text,
+                ):
+                    stamp_vars.add(vm.group(1))
+            reveal_times: list[float] = []
+            for gm in GSAP_CALL_RE.finditer(text):
+                method, target_raw, vars1, vars2, pos = gm.groups()
+                target_clean = target_raw.strip().strip("\"'")
+                if target_clean not in stamp_vars and not any(target_clean in (sid, f"#{sid}") for sid in stamp_ids):
+                    continue
+                if pos is None:
+                    continue
+                t_val = float(pos)
+                # Ignore initial hiding set at t=0
+                if method == "set" and re.search(r"opacity\s*:\s*0\b|visibility\s*:\s*[\"']hidden", vars1):
+                    continue
+                # Ignore exit fades near end of beat
+                held = vars2 if (method == "fromTo" and vars2 is not None) else vars1
+                if method == "to" and re.search(r"opacity\s*:\s*0\b", held) and t_val > 0.5:
+                    continue
+                reveal_times.append(t_val)
+            if reveal_times:
+                first_beat_t = min(reveal_times)
+                earliest_trigger = first_beat_t if earliest_trigger is None else min(earliest_trigger, first_beat_t)
+                if first_beat_t > 0.40:
+                    add_issue(
+                        issues,
+                        "hook_stamp_latency",
+                        "error",
+                        beat01,
+                        episode_dir,
+                        1,
+                        f"Opening Hook stamp in beat01.html starts at {first_beat_t:.2f}s (> 0.40s limit).",
+                        "Start the opening Hook stamp at 0.15s (strictly <= 0.30s).",
+                    )
+
+    has_err = any(x["check"] == "hook_stamp_latency" and x["severity"] == "error" for x in issues)
+    return {"passed": not has_err, "checked": checked, "earliest_sec": earliest_trigger}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Run fast deterministic pre-render self-audit on an episode.")
     parser.add_argument("episode", help="Path to episode directory (e.g. episodes/ep07)")
@@ -488,8 +795,12 @@ def main() -> int:
     c2 = check_gsap_and_assets(episode_dir, issues)
     c3 = check_text_collision_and_overflow(episode_dir, issues)
     c4 = check_loop_seam_audio(episode_dir, issues)
+    c5 = check_cutout_opacity_leak(episode_dir, issues)
+    c6 = check_cutout_repetition(episode_dir, issues)
+    c7 = check_root_caption_mounting(episode_dir, issues)
+    c8 = check_hook_stamp_latency(episode_dir, issues)
 
-    passed = all(c["passed"] for c in (c1, c2, c3, c4))
+    passed = all(c["passed"] for c in (c1, c2, c3, c4, c5, c6, c7, c8))
     report = {
         "episode": episode_dir.name,
         "passed": passed,
@@ -499,6 +810,10 @@ def main() -> int:
             "gsap_and_assets": c2,
             "text_collision_and_overflow": c3,
             "loop_seam_audio": c4,
+            "cutout_opacity_leak": c5,
+            "cutout_repetition": c6,
+            "root_caption_mounting": c7,
+            "hook_stamp_latency": c8,
         },
         "issues": issues,
     }

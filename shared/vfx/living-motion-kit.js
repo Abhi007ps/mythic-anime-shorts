@@ -410,11 +410,189 @@
     return tl;
   }
 
+  function setBlurFilter(el, px) {
+    if (!el) return;
+    var val = Math.max(0, Number(px) || 0);
+    var cur = (el.style.filter || "").replace(/blur\([^)]*\)/gi, "").trim();
+    if (val < 0.02) {
+      el.style.filter = cur;
+    } else {
+      el.style.filter = (cur ? cur + " " : "") + "blur(" + val.toFixed(2) + "px)";
+    }
+  }
+
+  /**
+   * 5. applyRackFocus(tl, bgEl, fgEl, startTime, duration, opts) [or (bgEl, fgEl, startTime, duration, opts)]
+   * Smoothly pulls subtle CSS blur() (0px <-> 3.5px) between background and foreground
+   * layers during dramatic camera pushes. Deterministic GSAP only, zero Math.random().
+   * opts: { maxBlur: 3.5, direction: "bg-to-fg" | "fg-to-bg", ease: "power2.inOut" }
+   */
+  function applyRackFocus() {
+    var resolved = resolveArgs(arguments, 4);
+    var tl = ensureTimeline(resolved.tl);
+    var bgEl = resolved.rest[0];
+    var fgEl = resolved.rest[1];
+    var startTime = Number(resolved.rest[2]) || 0;
+    var duration = Number(resolved.rest[3]) || 1.2;
+    var opts = Object.assign(
+      {
+        maxBlur: 3.5,
+        direction: "bg-to-fg",
+        ease: "power2.inOut",
+      },
+      resolved.rest[4] || {}
+    );
+
+    if ((!bgEl && !fgEl) || duration <= 0) return tl;
+
+    var maxB = Math.max(0, Number(opts.maxBlur) || 3.5);
+    var fgToBg = String(opts.direction || "bg-to-fg").toLowerCase() === "fg-to-bg";
+    var fromBg = fgToBg ? maxB : 0;
+    var toBg = fgToBg ? 0 : maxB;
+    var fromFg = fgToBg ? 0 : maxB;
+    var toFg = fgToBg ? maxB : 0;
+
+    var state = { bgBlur: fromBg, fgBlur: fromFg };
+    function syncBlur() {
+      if (bgEl) setBlurFilter(bgEl, state.bgBlur);
+      if (fgEl) setBlurFilter(fgEl, state.fgBlur);
+    }
+
+    tl.set(state, { bgBlur: fromBg, fgBlur: fromFg, onComplete: syncBlur }, startTime);
+    tl.fromTo(
+      state,
+      { bgBlur: fromBg, fgBlur: fromFg },
+      {
+        bgBlur: toBg,
+        fgBlur: toFg,
+        duration: duration,
+        ease: opts.ease,
+        immediateRender: false,
+        onUpdate: syncBlur,
+      },
+      startTime
+    );
+
+    return tl;
+  }
+
+  /**
+   * 6. applyWeatherParticles(container, duration, type, opts) [or (tl, container, duration, type, opts)]
+   * Depth-sandwiched deterministic weather particles ("embers" | "ash" | "rain")
+   * supporting opts.layer = "back" | "front":
+   * - "back": small, sharp, slower particles behind the character layer.
+   * - "front": larger, subtly blurred, faster particles passing in front of the foreground/lens.
+   */
+  function applyWeatherParticles() {
+    var resolved = resolveArgs(arguments, 3);
+    var tl = ensureTimeline(resolved.tl);
+    var container = resolved.rest[0];
+    var duration = Number(resolved.rest[1]) || 2.5;
+    var type = String(resolved.rest[2] || "embers").toLowerCase();
+    var rawOpts = resolved.rest[3] || {};
+    var isFront = String(rawOpts.layer || "back").toLowerCase() === "front";
+    var opts = Object.assign(
+      {
+        layer: isFront ? "front" : "back",
+        count: isFront ? 14 : 28,
+        seed: isFront ? 8823 : 7712,
+        startAt: 0,
+        zIndex: isFront ? 42 : 12,
+      },
+      rawOpts
+    );
+
+    if (!container || duration <= 0) return tl;
+
+    var rand = mulberry32(opts.seed);
+    var svg = document.createElementNS(SVG_NS, "svg");
+    svg.setAttribute("viewBox", "0 0 1080 1920");
+    svg.setAttribute("preserveAspectRatio", "none");
+    svg.setAttribute("data-weather-layer", opts.layer);
+    svg.style.cssText =
+      "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:" +
+      opts.zIndex +
+      ";" +
+      (isFront ? "filter:blur(1.8px);" : "");
+    container.appendChild(svg);
+
+    var colors =
+      type === "ash"
+        ? ["#cbd5e1", "#94a3b8", "#e2e8f0"]
+        : type === "rain"
+        ? ["#d6ecff", "#a5d8ff"]
+        : ["#ffd24a", "#ff8c1a", "#ff4d00"];
+
+    for (var i = 0; i < opts.count; i++) {
+      if (type === "rain") {
+        var rx = rand() * 1240 - 80;
+        var rLen = isFront ? 120 + rand() * 130 : 55 + rand() * 75;
+        var rCycle = isFront ? 0.22 + rand() * 0.14 : 0.42 + rand() * 0.22;
+        var rOffset = rand() * rCycle;
+        var rWidth = isFront ? 2.6 + rand() * 1.6 : 1.1 + rand() * 0.9;
+        var rOp = isFront ? 0.35 + rand() * 0.3 : 0.18 + rand() * 0.22;
+
+        var line = document.createElementNS(SVG_NS, "line");
+        line.setAttribute("x1", rx.toFixed(1));
+        line.setAttribute("y1", (-rLen).toFixed(1));
+        line.setAttribute("x2", (rx - rLen * 0.22).toFixed(1));
+        line.setAttribute("y2", "0");
+        line.setAttribute("stroke", colors[Math.floor(rand() * colors.length)]);
+        line.setAttribute("stroke-width", rWidth.toFixed(1));
+        line.setAttribute("stroke-linecap", "round");
+        line.setAttribute("opacity", rOp.toFixed(2));
+        svg.appendChild(line);
+
+        var rReps = Math.max(0, Math.floor(duration / rCycle));
+        tl.fromTo(
+          line,
+          { x: 0, y: -120 },
+          { x: -440, y: 2100, duration: rCycle, repeat: rReps, ease: "none" },
+          opts.startAt - rOffset
+        );
+      } else {
+        var px = rand() * 1080;
+        var radius = isFront ? 5.2 + rand() * 5.0 : 1.8 + rand() * 2.2;
+        var cycle = isFront ? 0.95 + rand() * 0.75 : 1.85 + rand() * 1.35;
+        var offset = rand() * cycle;
+        var driftX = (rand() - 0.5) * (isFront ? 240 : 120);
+        var color = colors[Math.floor(rand() * colors.length)];
+
+        var dot = document.createElementNS(SVG_NS, "circle");
+        dot.setAttribute("cx", px.toFixed(1));
+        dot.setAttribute("cy", "1960");
+        dot.setAttribute("r", radius.toFixed(1));
+        dot.setAttribute("fill", color);
+        svg.appendChild(dot);
+
+        var reps = Math.max(0, Math.floor(duration / cycle));
+        tl.fromTo(
+          dot,
+          { x: 0, y: 0, opacity: isFront ? 0.85 : 0.75, scale: 1 },
+          {
+            x: driftX,
+            y: -2060,
+            opacity: 0.05,
+            scale: isFront ? 0.6 : 0.35,
+            duration: cycle,
+            repeat: reps,
+            ease: "none",
+          },
+          opts.startAt - offset
+        );
+      }
+    }
+
+    return tl;
+  }
+
   global.LivingMotionKit = {
     mulberry32: mulberry32,
     applyBreathing: applyBreathing,
     applyClothFlameRipple: applyClothFlameRipple,
     applyEyeGlowOrBlink: applyEyeGlowOrBlink,
     applyDynamicLight: applyDynamicLight,
+    applyRackFocus: applyRackFocus,
+    applyWeatherParticles: applyWeatherParticles,
   };
 })(window);

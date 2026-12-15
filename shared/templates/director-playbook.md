@@ -10,7 +10,7 @@
 - **LOCKED (Brand Only — `golden-style-lock.md`):**
   1. Option 1 cel-shaded anime art prefix + bold ink outlines + 2-tone cel shading.
   2. Local Devanagari font safety (`shared/fonts/` copied to `assets/fonts/`, `line-height: 1.35`, `padding-block: 10px` on all Devanagari containers).
-  3. Safe zones: Lower-third `VO` subtitles (`bottom: 430px–510px`), Upper-mid `(On-screen text:)` impact stamps (`top: 240px–360px`) — zero collision.
+  3. Safe zones: Lower-third `VO` subtitles (`bottom: 430px–510px`, root `captions.html` only), Upper-mid `(On-screen text:)` impact stamps (`top: 240px–360px` standard; `top: 110px–170px` upper letterbox margin during split-panels or high-face close-ups) — zero collision, Hook stamp at `0.15s` (`<= 0.30s`).
   4. `-14 LUFS` mastering (`scripts/master_video.py`), root-only `<audio>`, `#root { background: transparent; }` on beats, `120%+` overscale.
 - **UNLOCKED (Bespoke Per Film — `episodes/<ep>/film_bible.json`):**
   - Before building any scene in `episodes/<ep>/`, invent a unique **`episodes/<ep>/film_bible.json`** defining:
@@ -18,11 +18,12 @@
     - `palette`: selected palette ID from `shared/templates/palettes.json`
     - `signature_motif`: a custom visual motif invented for THIS story (e.g., animated ancient geopolitical map, glowing arrow flight-path connector, ink-splatter reveal, split-screen dual timeline, silhouette lighting drama, sacred geometry constellation)
     - `bespoke_transitions`: script-motivated transition mechanics tailored to this episode's story beats
+    - `act_costume_lock`: explicit character wardrobe/props locked per act (`Act 1`, `Act 2`, `Act 3`) so Frame 0 matches Act 1 and never accidentally spoils a later reveal or flips outfits between beats
     - `avoid_from_previous`: explicit note of the previous episode's motif/rhythm so it is **never** reused back-to-back.
 - **AUTONOMOUS SUB-CUTTING:**
   - Treat every `[start–end sec | Section Role]` script block in `parsed_script.json` as a **creative directive**, NOT a single static shot.
   - Automatically break any block longer than **`3.5s`** into **2–4 dynamic sub-shots (`1.8s–3.2s` each)** while honoring and elevating the `(Visual:)` director notes.
-  - Place every `(On-screen text:)` callout as a bold **upper-mid anime stamp** (`top: 240px–360px`, `line-height: 1.35`, `padding-block: 10px`) synced to its exact spoken `trigger_time` from `captions_locked.json`.
+  - Place every `(On-screen text:)` callout as a bold anime stamp (`top: 240px–360px` standard, or `top: 110px–170px` for split-panel / high-face close-ups; `line-height: 1.35`, `padding-block: 10px`) synced to its exact spoken `trigger_time` from `captions_locked.json` (with the opening Hook stamp triggered at `0.15s`, strictly `<= 0.30s`).
 
 ---
 
@@ -72,6 +73,12 @@ Cycle across these 6 distinct shot framings so the Short feels like a directed a
 5. **`Backlit Silhouette` (SIL):** Strong rim-lit dark silhouette against glowing sun, fire, lightning, or divine aura — high contrast, minimal interior detail.
 6. **`Multi-Panel Comic Layout` (PANEL):** 2–3 angled or stacked manga/anime panels on one canvas showing simultaneous reactions, cause-and-effect, or rapid sequence.
 
+### Cutout Framing, Grounding & Repetition Cap
+- **Strict Full-Body Rule:** **BAN** full-body standing or kneeling `CHAR` cutouts pasted over complex ground, rooftop, altar, or battlefield `BG` images. Any beat showing a full-body character interacting with ground or architecture MUST be generated as **ONE integrated 9:16 `BG` frame** in Nano Banana 3 (animated with camera push/tilt, dust, embers, rack focus, and lighting overlays). Restrict `CHAR` cutouts strictly to **waist-up, chest-up, or close-up portraits** anchored cleanly to the bottom or side frame edge.
+- **Mandatory Cutout Grounding & Blend Pass:** Whenever a `CHAR` cutout is placed over a `BG`, always wrap it with (1) a soft bottom atmospheric mist/vignette gradient anchoring the lower edge into the scene, (2) a subtle scene-matched rim/lighting color tint (`mix-blend-mode` / subtle CSS filter or directional glow) matching the background's lighting temperature, and (3) full steady-state opacity (`1.0` when held).
+- **Max 2 Uses Rule:** No identical `CHAR` cutout asset may be used more than **2 times** in a single Short (excluding exact Frame 0 ↔ Final Frame loop bookends).
+- **Recurring Character Variation:** If a narrator or anchor character returns `3+` times (e.g., 3 lessons), either generate at least **2 distinct angles/expressions** in `image_prompts.md` OR vary framing dramatically (e.g., tight eye-level macro vs. shadowed side crop) — never repeat the same centered medium cutout.
+
 ---
 
 ## 4. Layout & Camera Move Variety Reference
@@ -87,9 +94,11 @@ To satisfy the **No-Repeat Rule**, vary both **Layout** and **Camera Move** alon
 
 All living secondary motion MUST be deterministic and seek-safe (finite durations derived from scene length, Mulberry32 PRNG — **never** `Math.random()` or `repeat: -1`).
 
-- **Mandatory Living Layers Rule:** Every character shot MUST include `applyBreathing(el, duration, mood)` (parenting any held or lifted prop inside the same wrapper when needed so zero-gap prop contact never breaks), and every beat MUST include at least one living environment layer (`applyDynamicLight`, `applyClothFlameRipple`, or weather VFX).
+- **Mandatory Living Layers Rule:** Every character shot MUST include `applyBreathing(el, duration, mood)` (parenting any held or lifted prop inside the same wrapper when needed so zero-gap prop contact never breaks), and every beat MUST include at least one living environment layer (`applyDynamicLight`, `applyClothFlameRipple`, `applyRackFocus`, or depth-sandwiched weather VFX).
 - **Strict Ripple Scope:** `applyClothFlameRipple` MUST only be applied to capes, flags, flames, water, clouds, mist, foliage, or aura layers — **never** to character faces.
 - **Close-Up Polish Rule:** Use `applyEyeGlowOrBlink` (`mode="flare"` or `mode="blink"`) on at least **2 close-up / extreme-close-up beats** per 40–60s Short (never on distant/wide figures where alignment could drift).
+- **Rack Focus (`applyRackFocus(tl, bgEl, fgEl, startTime, duration, opts)`):** Use during dramatic camera pushes to smoothly pull CSS `blur()` (`0px ↔ 3.5px`) between background and foreground layers (deterministic GSAP only, zero `Math.random()`).
+- **Depth-Sandwiched Weather Particles (`layer: "back" | "front"`):** Render small, sharp, slower embers/ash/rain behind the character layer (`layer: "back"`) AND larger, subtly blurred, faster particles passing in front of the foreground/lens (`layer: "front"`).
 
 ---
 
@@ -100,7 +109,7 @@ All living secondary motion MUST be deterministic and seek-safe (finite duration
 - **3-ACT ENERGY CURVE (40–60s Shorts):**
   - **Act 1 — Hook (`0s–5s`):** High energy, `1.8s–2.2s` beats, immediate hook visual/action snap.
   - **Act 2 — Build & Tension (`5s–35s`):** Controlled `2.6s–3.5s` beats mixing framings, split-panels, maps, silhouettes, and story moods so intensity breathes.
-  - **Act 3 — Climax & Payoff (final `10–15s`):** Tighten back to `2.0s–2.5s` beats with peak 2-pose action snap, `IMPACT_FLASH`, `SPEEDLINES`, and BGM swell.
+  - **Act 3 — Climax & Payoff (final `10–15s`):** Tighten back to `2.0s–2.5s` beats with peak 2-pose action snap, `IMPACT_FLASH`, `SPEEDLINES`, **at least 1 Animated Hero Prop** (e.g., rotating golden divine chakra/halo, streaking glowing arrow wipe, or animated crimson ink map vector), and BGM swell (`scripts/duck_bgm.py --drop-at` supports multiple timestamps, e.g., a `0.55s` drop at the `15s` re-hook AND a `0.35s–0.55s` tension pause right before the climax proof line).
 - **SEAMLESS INFINITE LOOP (`LOOP_BRIDGE`):** Unless the user specifies `"no loop"`, design the final `0.35s` of the last beat to launch a directional motion/transition (whip, zoom-in, or aura bloom) + tail transition whoosh that visually matches how Frame 0 of Beat 1 enters (and pass `--loop` to `scripts/clean_audio.py` and `scripts/duck_bgm.py`).
 
 ---
@@ -112,7 +121,7 @@ Runs immediately after `scripts/self_audit.py`, `npx hyperframes validate`, `npx
 | Critic | Focus | What They Score |
 | :--- | :--- | :--- |
 | **1. The Impatient Scroller** | Retention & Pacing | Frame 0 cold-open immediacy, autonomous sub-cut rhythm (`1.8s–3.2s` target; flags sluggish holds), `15s` re-hook impact, and Frame 0 ↔ Final Frame loop continuity. |
-| **2. The Anime Art Director** | Visual Craft & Typography | Cutout alpha edge halos, prop/eye-glow alignment, transition overlap smoothness (`qc_transitions.png`), `palettes.json` lock, and Devanagari stamp (`top: 240px–360px`) / caption (`bottom: 430px–510px`) safe zones & matra clearance. |
+| **2. The Anime Art Director** | Visual Craft & Typography | Inspects `qc_sheet.png` and `qc_transitions.png` for: floating feet or mismatched ground perspective on cutouts; character ghosting / background bleed-through; repeated static cutout poses (`> 2` uses); garbled AI text baked into maps/scrolls; stamps overlapping faces/eyes (`top: 110px–170px` for split-panel/high-face close-ups, `top: 240px–360px` standard) or missing Hook stamp at `0.15s–0.4s`; cutout alpha edge halos, prop/eye-glow alignment, transition overlap smoothness, `palettes.json` lock, and Devanagari caption (`bottom: 430px–510px`) matra clearance. |
 | **3. The Mythic Story Purist** | Emotion & Cultural Accuracy | Visual mood mode, camera energy, and `(On-screen text:)` stamps matching the emotional intent and cultural/mythological accuracy of `script.txt`. |
 
 ### Strict Scorecard Output Format

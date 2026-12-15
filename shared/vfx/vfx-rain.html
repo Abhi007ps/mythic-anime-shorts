@@ -37,18 +37,25 @@
 
       const rootEl = document.getElementById("root");
       const dur = parseFloat(rootEl.getAttribute("data-duration") || "3.0");
+      const layer = (rootEl.getAttribute("data-layer") || "").toLowerCase();
+      const isBack = layer === "back";
+      const isFront = layer === "front";
       const svg = document.getElementById("rain-svg");
+      if (isFront) {
+        svg.style.filter = "blur(1.8px)";
+      }
       const ns = "http://www.w3.org/2000/svg";
-      const rand = mulberry32(9001);
+      const rand = mulberry32(isFront ? 9913 : 9001);
       const tl = gsap.timeline({ paused: true });
 
-      const dropCount = 72;
+      const dropCount = isFront ? 24 : isBack ? 48 : 72;
       for (let i = 0; i < dropCount; i++) {
         const x = rand() * 1240 - 80;
-        const len = 70 + rand() * 110;
-        const opacity = 0.22 + rand() * 0.35;
-        const cycle = 0.32 + rand() * 0.22;
+        const len = isFront ? 120 + rand() * 130 : isBack ? 55 + rand() * 75 : 70 + rand() * 110;
+        const opacity = isFront ? 0.35 + rand() * 0.3 : isBack ? 0.18 + rand() * 0.22 : 0.22 + rand() * 0.35;
+        const cycle = isFront ? 0.22 + rand() * 0.14 : isBack ? 0.42 + rand() * 0.22 : 0.32 + rand() * 0.22;
         const offset = rand() * cycle;
+        const strokeWidth = isFront ? 2.6 + rand() * 1.6 : isBack ? 1.1 + rand() * 0.9 : 1.6 + rand() * 1.4;
 
         const line = document.createElementNS(ns, "line");
         line.setAttribute("x1", x.toFixed(1));
@@ -56,7 +63,7 @@
         line.setAttribute("x2", (x - len * 0.22).toFixed(1));
         line.setAttribute("y2", "0");
         line.setAttribute("stroke", "#d6ecff");
-        line.setAttribute("stroke-width", (1.6 + rand() * 1.4).toFixed(1));
+        line.setAttribute("stroke-width", strokeWidth.toFixed(1));
         line.setAttribute("stroke-linecap", "round");
         line.setAttribute("opacity", opacity.toFixed(2));
         svg.appendChild(line);
