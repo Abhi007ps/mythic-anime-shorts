@@ -68,7 +68,7 @@ def build_captions_html(episode_dir: Path, mode: str = "karaoke") -> Path:
 
     mode = mode.lower().strip()
     if mode not in ("reveal", "karaoke"):
-        mode = "reveal"
+        mode = "karaoke"
 
     data = json.loads(locked_path.read_text(encoding="utf-8"))
     cues: list[dict] = data.get("cues") or []

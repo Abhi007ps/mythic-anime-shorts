@@ -27,16 +27,17 @@ For characters and isolated props destined for `scripts/cutout.py`, append:
 
 ---
 
-## 3. Global CSS Color Grading, Vignette & Cutout Grounding
+## 3. Global CSS Color Grading, Vignette, Center Lock & Satsuei Composite
 - **Scene Grade Wrapper (`#grade` / `#scene-grade`):**
   ```css
   filter: contrast(1.08) saturate(1.12);
   ```
 - **Film Grain & Vignette:** `assets/vfx/vfx-vignette-grain.html` mounted on root `index.html` at `z-index: 220` (above scene tracks, below `captions.html`) for the full duration.
-- **Mandatory Cutout Grounding & Blend Pass:** Whenever a `CHAR` cutout is placed over a `BG`, always wrap it with:
-  1. A soft bottom atmospheric mist/vignette gradient anchoring the lower edge cleanly into the scene.
-  2. A subtle scene-matched rim/lighting color tint (`mix-blend-mode` / subtle CSS filter or directional glow) so characters match the background's lighting temperature instead of looking sticker-pasted.
-  3. Full steady-state opacity (`1.0` when held; never `0.05–0.95` semi-transparent ghosting).
+- **Solo Character Center Lock:** Every solo `CHAR` cutout (waist-up, chest-up, or close-up) MUST use zero-transform horizontal centering (`left: 0; right: 0; margin: 0 auto;` with `object-position: 50% 100%` — never `left: 50%; transform: translateX(-50%)`, which conflicts with GSAP transforms).
+- **Mandatory Satsuei Composite & Grounding Pass (`applySatsueiComposite`):** Whenever a `CHAR` cutout is placed over a `BG`:
+  1. Call `LivingMotionKit.applySatsueiComposite(tl, containerEl, duration, opts)` **ABOVE** both `BG` and `CHAR` together (palette-tinted `soft-light` ambient wash, gently breathing directional key-light gradient, and soft bottom contact-shadow falloff).
+  2. Use nested wrappers (`#char-plane` for `applyParallaxCamera`, `#char-breath` for `applyBreathing`, `#camera` for `TransitionsKit` / `applyAnimeHitStop`).
+  3. Maintain full steady-state opacity (`1.0` when held; never `0.05–0.95` semi-transparent ghosting).
 
 ---
 
@@ -63,19 +64,17 @@ For characters and isolated props destined for `scripts/cutout.py`, append:
   padding-block: 10px;
   ```
   so upper/lower matras (`ि`, `ी`, `ु`, `ू`, `े`, `ै`, `ो`, `ौ`, `ं`, `ँ`) and shirorekha strokes never clip.
-- **Weight & Size:** `font-weight: 800`, `font-size: 50px` (auto-scaling gently down to `44px` via `.cap-compact` only if a cue exceeds 26 chars), `line-height: 1.38`, `padding-block: 12px`, `letter-spacing: 0.01em`, `white-space: nowrap;` (**single line at a time**, 2–4 words per caption pop — never split Hindi conjunct characters or matras across `<span>` boundaries).
-- **Cinema Fill, Stroke & Scrim (Auto-Generated via `scripts/build_captions.py`):**
-  - Never hand-code `captions.html`: always run `python scripts/build_captions.py episodes/<ep>` right after `parse_script.py --align`.
+- **Weight & Size:** `font-weight: 800`, uniform `font-size: 42px` across the entire video, `line-height: 1.38`, `padding-block: 12px`, `letter-spacing: 0.01em`, `white-space: normal; text-wrap: balance;` (clean punctuation-free `>= 4` words/cue Hindi speech phrases — never split Hindi conjunct characters or matras across `<span>` boundaries).
+- **Cinema Fill, Stroke & Scrim (Auto-Generated via `scripts/build_captions.py --mode karaoke`):**
+  - Never hand-code `captions.html`: always run `python scripts/build_captions.py episodes/<ep> --mode karaoke` right after `parse_script.py --align`.
   - Base text: warm cinema ivory `#fffdf5` (never harsh pure `#ffffff`)
-  - Stroke: `-webkit-text-stroke: 2.5px #09080c; paint-order: stroke fill;`
+  - Stroke: `-webkit-text-stroke: 3px #09080c; paint-order: stroke fill;`
   - Shadow: `text-shadow: 0 4px 12px rgba(0, 0, 0, 0.85), 0 0 24px rgba(0, 0, 0, 0.55);`
-  - Soft edgeless radial ink scrim (`#cap-scrim`) behind the lower-third band fading smoothly with active speech.
-  - 3-state spoken-flow karaoke (`.cap-word` strictly on whitespace boundaries, seek-safe GSAP `set` + `fromTo` with zero `tl.call()`): upcoming (`opacity: 0.58`, `#fffdf5`) -> active (episode palette `rim_light` + subtle warm glow, `opacity: 1.0`, zero vertical/scale bounce) -> spoken (`#fffdf5`, `opacity: 0.94`).
+  - Soft edgeless radial ink scrim + backdrop blur (`#cap-scrim`) behind the lower-third band fading smoothly with active speech.
+  - 3-state spoken-flow karaoke (`.cap-word` strictly on whitespace boundaries, seek-safe GSAP `set` + `fromTo` with zero `tl.call()`): upcoming (`opacity: 0.58`, `#fffdf5`) -> active (episode palette `rim_light` + subtle warm glow, `opacity: 1.0`, zero `y`/`scale` bounce) -> spoken (`#fffdf5`, `opacity: 0.94`).
 - **Safe-Zone Placement (Zero Collision):**
   - **Lower-Third VO Subtitles:** `position: absolute; left: 60px; width: 960px; bottom: 430px–510px; text-align: center;` (default `bottom: 495px;`). Attributes: `data-layout-allow-caption-zone data-layout-allow-safe-zone`. Mounted **only** in root `compositions/captions.html` (never inside `beat*.html`).
-  - **Upper-Mid Impact Stamps (`(On-screen text:)`):** `position: absolute; left: 70px; width: 940px; top: 240px–360px; text-align: center;` — MUST NEVER enter the lower-third subtitle zone (`bottom: 430px–510px`).
-  - **Split-Panel / High-Face Close-Up Stamp Safe-Zone:** When a split-panel layout or high-face close-up is active, automatically place the `(On-screen text:)` stamp inside the upper dark letterbox margin (`top: 110px–170px`) so text never crosses eyes, faces, or chests.
-  - **Immediate Hook Stamp Timing:** Always trigger the opening Hook `(On-screen text:)` stamp at `0.15s` (strictly `<= 0.30s`) so viewers see it before they can swipe away.
+  - **Upper-Mid Impact Stamps (`(On-screen text:)`):** Omitted by default unless explicitly requested by the user. When requested: `position: absolute; left: 70px; width: 940px; top: 240px–360px; text-align: center;` (or `top: 110px–170px` for split-panel/high-face close-ups), triggered at `0.15s` (`<= 0.30s`), and MUST NEVER enter the lower-third subtitle zone (`bottom: 430px–510px`).
 - **Cue Animation (Word-Locked via `scripts/parse_script.py --align` + `scripts/build_captions.py`):**
   - Phrase entrance/exit: `0.11s` upward float-in (`y: 10 -> 0`, `opacity: 0 -> 1`, `power2.out`) and `0.08s` clean fade-out (`y: 0 -> -4`, `opacity: 1 -> 0`, `power2.in`) with `immediateRender: false` and `tl.to({}, { duration: totalDuration }, 0)`.
 

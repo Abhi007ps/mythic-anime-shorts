@@ -10,7 +10,7 @@
 - **LOCKED (Brand Only — `golden-style-lock.md`):**
   1. Option 1 cel-shaded anime art prefix + bold ink outlines + 2-tone cel shading.
   2. Local Devanagari font safety (`shared/fonts/` copied to `assets/fonts/`, `line-height: 1.35`, `padding-block: 10px` on all Devanagari containers).
-  3. Safe zones: Lower-third `VO` subtitles (`bottom: 430px–510px`, root `captions.html` only), Upper-mid `(On-screen text:)` impact stamps (`top: 240px–360px` standard; `top: 110px–170px` upper letterbox margin during split-panels or high-face close-ups) — zero collision, Hook stamp at `0.15s` (`<= 0.30s`).
+  3. Safe zones: Lower-third `VO` subtitles (`bottom: 430px–510px`, root `captions.html` only); top `(On-screen text:)` impact stamps are **omitted by default unless explicitly requested by the user** (when requested: `top: 240px–360px` standard, `top: 110px–170px` upper letterbox margin during split-panels or high-face close-ups, Hook stamp at `0.15s` `<= 0.30s`).
   4. `-14 LUFS` mastering (`scripts/master_video.py`), root-only `<audio>`, `#root { background: transparent; }` on beats, `120%+` overscale.
 - **UNLOCKED (Bespoke Per Film — `episodes/<ep>/film_bible.json`):**
   - Before building any scene in `episodes/<ep>/`, invent a unique **`episodes/<ep>/film_bible.json`** defining:
@@ -27,7 +27,7 @@
 - **AUTONOMOUS SUB-CUTTING:**
   - Treat every `[start–end sec | Section Role]` script block in `parsed_script.json` as a **creative directive**, NOT a single static shot.
   - Automatically break any block longer than **`3.5s`** into **2–4 dynamic sub-shots (`1.8s–3.2s` each)** while honoring and elevating the `(Visual:)` director notes.
-  - Place every `(On-screen text:)` callout as a bold anime stamp (`top: 240px–360px` standard, or `top: 110px–170px` for split-panel / high-face close-ups; `line-height: 1.35`, `padding-block: 10px`) synced to its exact spoken `trigger_time` from `captions_locked.json` (with the opening Hook stamp triggered at `0.15s`, strictly `<= 0.30s`).
+  - Top `(On-screen text:)` stamps are **omitted by default unless explicitly requested by the user**; when requested, place them as bold anime stamps (`top: 240px–360px` standard, or `top: 110px–170px` for split-panel / high-face close-ups; `line-height: 1.35`, `padding-block: 10px`) synced to `trigger_time` from `captions_locked.json` (opening Hook stamp at `0.15s`, strictly `<= 0.30s`).
 
 ---
 
@@ -72,7 +72,7 @@ Copy `shared/vfx/transitions-kit.js` into every episode's `assets/vfx/` and call
 Cycle across these 6 distinct shot framings so the Short feels like a directed anime film rather than a slideshow of centered portraits:
 
 1. **`Extreme Close-Up` (ECU):** Tight crop on eyes, clenched fist, mudra/hands, trembling diya, or key prop (`scale` / detail focus, strong rim light).
-2. **`Medium Character` (MCU/MS):** Waist-up or chest-up character. If using a **solo `CHAR` cutout**, it MUST be center-locked horizontally (`left: 50%; transform: translateX(-50%)` or `left: 0; right: 0; margin: 0 auto;`); reserve off-center rule-of-thirds placement strictly for **integrated full-bleed `BG` illustrations** or **dual-character scenes**.
+2. **`Medium Character` (MCU/MS):** Waist-up or chest-up character. If using a **solo `CHAR` cutout**, it MUST use zero-transform horizontal centering (`left: 0; right: 0; margin: 0 auto;`); reserve off-center rule-of-thirds placement strictly for **integrated full-bleed `BG` illustrations** or **dual-character scenes**.
 3. **`Low-Angle Hero` (LA):** Camera looking up (`y` offset lower, towering silhouette/hero against dramatic sky, temple, or storm clouds).
 4. **`High-Angle Wide / Map` (HA):** Elevated wide vista, battlefield overview, temple courtyard, or **animated historical map / scroll** with route/marker reveals.
 5. **`Backlit Silhouette` (SIL):** Strong rim-lit dark silhouette against glowing sun, fire, lightning, or divine aura — high contrast, minimal interior detail.
@@ -80,7 +80,7 @@ Cycle across these 6 distinct shot framings so the Short feels like a directed a
 
 ### Cutout Center Lock, Satsuei Grounding & Repetition Cap
 - **Strict Full-Body Rule:** **BAN** full-body standing or kneeling `CHAR` cutouts pasted over complex ground, rooftop, altar, or battlefield `BG` images. Any beat showing a full-body character interacting with ground or architecture MUST be generated as **ONE integrated 9:16 `BG` frame** in Nano Banana 3 (animated with camera push/tilt, dust, embers, rack focus, and lighting overlays). Restrict `CHAR` cutouts strictly to **waist-up, chest-up, or close-up portraits** anchored cleanly to the bottom edge.
-- **Solo Character Center Lock (MANDATORY):** Every solo `CHAR` cutout (waist-up, chest-up, or close-up) MUST be horizontally centered on the `1080×1920` canvas (`left: 50%; transform: translateX(-50%)` or `left: 0; right: 0; margin: 0 auto;` with `object-position: 50% 100%`). **Ban** off-center `Rule-of-Thirds Left / Right` placement for solo `CHAR` cutouts (reserve off-center framing strictly for integrated full-bleed `BG` illustrations or dual-character scenes).
+- **Solo Character Center Lock & Nested Wrapper Contract (MANDATORY):** Every solo `CHAR` cutout (waist-up, chest-up, or close-up) MUST use zero-transform CSS horizontal centering (`left: 0; right: 0; margin: 0 auto;` with `object-position: 50% 100%` — never `left: 50%; transform: translateX(-50%)`, which conflicts with GSAP transforms). **Ban** off-center `Rule-of-Thirds Left / Right` placement for solo `CHAR` cutouts (reserve off-center framing strictly for integrated full-bleed `BG` illustrations or dual-character scenes). Use a nested wrapper contract so GSAP never overwrites `y` or `scale` on the same node: apply `applyParallaxCamera` to outer `#char-plane`, `applyBreathing` to inner `#char-breath`, and `TransitionsKit` / `applyAnimeHitStop` to `#camera`.
 - **Mandatory Satsuei Composite & Grounding Pass (`applySatsueiComposite`):** On every `CHAR+BG` beat, ALWAYS call `LivingMotionKit.applySatsueiComposite(tl, containerEl, duration, opts)` to render a unified studio photography pass **ABOVE** both `BG` and `CHAR` together (palette-tinted `soft-light` ambient wash, gently breathing directional key-light gradient, and soft bottom contact-shadow falloff), paired with full steady-state cutout opacity (`1.0` when held).
 - **Max 2 Uses Rule:** No identical `CHAR` cutout asset may be used more than **2 times** in a single Short (excluding exact Frame 0 ↔ Final Frame loop bookends).
 - **Recurring Character Variation:** If a narrator or anchor character returns `3+` times (e.g., 3 lessons), either generate at least **2 distinct angles/expressions** in `image_prompts.md` OR vary framing dramatically (e.g., tight eye-level macro vs. shadowed side crop) — never repeat the same centered medium cutout.
@@ -129,7 +129,7 @@ Runs immediately after `scripts/self_audit.py`, `npx hyperframes validate`, `npx
 | Critic | Focus | What They Score |
 | :--- | :--- | :--- |
 | **1. The Impatient Scroller** | Retention & Pacing | Frame 0 cold-open immediacy, autonomous sub-cut rhythm (`1.8s–3.2s` target; flags sluggish holds), `15s` re-hook impact, and Frame 0 ↔ Final Frame loop continuity. |
-| **2. The Anime Art Director** | Visual Craft & Typography | Inspects `qc_sheet.png` and `qc_transitions.png` for: floating feet or mismatched ground perspective on cutouts; character ghosting / background bleed-through; repeated static cutout poses (`> 2` uses); garbled AI text baked into maps/scrolls; stamps overlapping faces/eyes (`top: 110px–170px` for split-panel/high-face close-ups, `top: 240px–360px` standard) or missing Hook stamp at `0.15s–0.4s`; cutout alpha edge halos, prop/eye-glow alignment, transition overlap smoothness, `palettes.json` lock, and Devanagari caption (`bottom: 430px–510px`) matra clearance. |
+| **2. The Anime Art Director** | Visual Craft & Typography | Inspects `qc_sheet.png` and `qc_transitions.png` for: floating feet or mismatched ground perspective on cutouts; off-center solo `CHAR` cutouts; missing `applySatsueiComposite` lighting integration; character ghosting / background bleed-through; repeated static cutout poses (`> 2` uses); garbled AI text baked into maps/scrolls; stamps overlapping faces/eyes (top `(On-screen text:)` stamps are omitted by default unless explicitly requested by the user); cutout alpha edge halos, prop/eye-glow alignment, transition overlap smoothness, `palettes.json` lock, and Devanagari caption (`bottom: 430px–510px`) matra clearance. |
 | **3. The Mythic Story Purist** | Emotion & Cultural Accuracy | Visual mood mode, camera energy, and `(On-screen text:)` stamps matching the emotional intent and cultural/mythological accuracy of `script.txt`. |
 
 ### Strict Scorecard Output Format

@@ -160,6 +160,21 @@
         "shared/vfx/vfx-kit.js",
         "scripts/self_audit.py"
       ]
+    },
+    {
+      "id": "zero-transform-centering-and-doc-parity",
+      "category": "audit",
+      "symptom": "CSS translateX(-50%) conflicts with GSAP transforms, parallax+breathing on one node overwrite each other, centering audit missed *_cutout.png and mixed img width with wrapper left, and golden-style-lock contradicted SKILL.md",
+      "root_cause": "Non-zero-transform centering advice, shared transform target, narrow CHAR_FILE_RE/regex scope, and un-synced template markdown",
+      "prevention_rule": "Center solo cutouts via left:0;right:0;margin:0 auto, separate #char-plane (parallax) from #char-breath (breathing), audit style_text and true wrapper width for both char_* and *_cutout.*, and keep golden-style-lock/director-playbook synced with SKILL.md",
+      "episode": "ep12",
+      "engine_files": [
+        "scripts/self_audit.py",
+        "scripts/build_captions.py",
+        "shared/templates/golden-style-lock.md",
+        "shared/templates/director-playbook.md",
+        ".agents/skills/mythic-anime-director/SKILL.md"
+      ]
     }
   ]
 }

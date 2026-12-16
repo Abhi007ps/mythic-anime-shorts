@@ -480,7 +480,10 @@ def check_loop_seam_audio(episode_dir: Path, issues: list[dict]) -> dict:
 
 
 CHAR_IMG_RE = re.compile(r"""<img\b([^>]*?)>""", re.IGNORECASE | re.DOTALL)
-CHAR_FILE_RE = re.compile(r"(?:^|[\\/])(char[_-][^\\/\"'?#]+\.(?:png|webp|jpg|jpeg))", re.IGNORECASE)
+CHAR_FILE_RE = re.compile(
+    r"(?:^|[\\/])((?:char[_-][^\\/\"'?#]+|[^\\/\"'?#]+[_-]cutout)\.(?:png|webp|jpg|jpeg))",
+    re.IGNORECASE,
+)
 STYLE_BLOCK_RE = re.compile(r"<style\b[^>]*>(.*?)</style>", re.IGNORECASE | re.DOTALL)
 GSAP_CALL_RE = re.compile(
     r"""(?:tl|gsap)\s*\.\s*(set|to|fromTo)\s*\(\s*([^,]+?)\s*,\s*\{([^}]*)\}(?:\s*,\s*\{([^}]*)\})?(?:\s*,\s*([0-9]+(?:\.[0-9]+)?))?""",
@@ -858,7 +861,7 @@ def _parse_css_len_pct(val: str | None) -> tuple[float, str] | None:
     return float(m.group(1)), m.group(2).lower()
 
 
-def _extract_css_props_for_el(text: str, style_text: str, el_id: str | None, el_cls: str | None, inline_style: str) -> dict[str, str]:
+def _extract_css_props_for_el(style_text: str, el_id: str | None, el_cls: str | None, inline_style: str) -> dict[str, str]:
     props: dict[str, str] = {}
     selectors: list[str] = []
     if el_id:
@@ -867,13 +870,27 @@ def _extract_css_props_for_el(text: str, style_text: str, el_id: str | None, el_
         for c in el_cls.split():
             selectors.append(rf"\.{re.escape(c)}\b")
     for sel in selectors:
-        for rm in re.finditer(rf"(?:^|[}},;\s]){sel}[^{{]*\{{([^}}]*)\}}", text, re.DOTALL):
+        for rm in re.finditer(rf"(?:^|[}},;\s]){sel}[^{{]*\{{([^}}]*)\}}", style_text, re.DOTALL):
             for pm in re.finditer(r"([a-zA-Z-]+)\s*:\s*([^;]+)", rm.group(1)):
                 props[pm.group(1).strip().lower()] = pm.group(2).strip()
     if inline_style:
         for pm in re.finditer(r"([a-zA-Z-]+)\s*:\s*([^;]+)", inline_style):
             props[pm.group(1).strip().lower()] = pm.group(2).strip()
     return props
+
+
+def _find_enclosing_div_attrs(prefix_html: str) -> str | None:
+    """Walk <div ...> and </div> tags in prefix_html to return the true enclosing parent <div> attrs."""
+    stack: list[str] = []
+    for dm in re.finditer(r"<(/?)div\b([^>]*)>", prefix_html, re.IGNORECASE | re.DOTALL):
+        is_close = dm.group(1) == "/"
+        attrs = dm.group(2)
+        if is_close:
+            if stack:
+                stack.pop()
+        elif not attrs.rstrip().endswith("/"):
+            stack.append(attrs)
+    return stack[-1] if stack else None
 
 
 def check_character_cutout_centering(episode_dir: Path, issues: list[dict]) -> dict:
@@ -902,27 +919,24 @@ def check_character_cutout_centering(episode_dir: Path, issues: list[dict]) -> d
         el_id = _extract_attr(attrs, "id")
         el_cls = _extract_attr(attrs, "class")
         inline_style = _extract_attr(attrs, "style") or ""
-        props = _extract_css_props_for_el(text, style_text, el_id, el_cls, inline_style)
+        img_props = _extract_css_props_for_el(style_text, el_id, el_cls, inline_style)
 
-        # Also inspect immediate enclosing <div ...> wrapper if present
-        prefix = text[: m.start()]
-        div_matches = list(re.finditer(r"<div\b([^>]*)>", prefix, re.IGNORECASE | re.DOTALL))
-        if div_matches:
-            wrap_attrs = div_matches[-1].group(1)
+        wrap_props: dict[str, str] = {}
+        wrap_attrs = _find_enclosing_div_attrs(text[: m.start()])
+        if wrap_attrs is not None:
             wrap_props = _extract_css_props_for_el(
-                text,
                 style_text,
                 _extract_attr(wrap_attrs, "id"),
                 _extract_attr(wrap_attrs, "class"),
                 _extract_attr(wrap_attrs, "style") or "",
             )
-            for k, v in wrap_props.items():
-                props.setdefault(k, v)
 
-        left_val = props.get("left")
-        right_val = props.get("right")
-        width_val = props.get("width")
-        transform_val = props.get("transform", "")
+        # Evaluate wrapper geometry independently from inner <img> width: 100%
+        geom_props = wrap_props if ("left" in wrap_props or "right" in wrap_props) else img_props
+        left_val = geom_props.get("left")
+        right_val = geom_props.get("right")
+        width_val = geom_props.get("width")
+        transform_val = geom_props.get("transform", "")
         has_center_tx = bool(re.search(r"translateX\s*\(\s*-50%\s*\)|translate\s*\(\s*-50%", transform_val, re.IGNORECASE))
 
         # left: 0 + right: 0 (with margin: 0 auto) is centered
@@ -964,7 +978,7 @@ def check_character_cutout_centering(episode_dir: Path, issues: list[dict]) -> d
                 episode_dir,
                 1,
                 f"Solo CHAR cutout '{Path(src).name}' is off-center (estimated center {est_center_pct:.1f}%, must be 42%..58% of 1080px).",
-                "Center-lock solo CHAR cutouts using left: 50%; transform: translateX(-50%); (or left: 0; right: 0; margin: 0 auto;) with object-position: 50% 100%.",
+                "Center-lock solo CHAR cutouts using zero-transform CSS: left: 0; right: 0; margin: 0 auto; with object-position: 50% 100% (never translateX(-50%)).",
             )
 
     has_err = any(x["check"] == "character_cutout_centering" and x["severity"] == "error" for x in issues)
@@ -1099,8 +1113,31 @@ def check_vfx_api_integrity(episode_dir: Path, issues: list[dict]) -> dict:
                     episode_dir,
                     line_no,
                     f"Root/camera zoom uses scale {sc} (< 1.0), which exposes rectangular frame edges.",
-                    "Use TransitionsKit.ZOOM_THROUGH_IN (1.22 -> 1.0) or keep root scale >= 1.0.",
+                    "Use TransitionsKit.ZOOM_THROUGH_IN (1.26 -> 1.0) or keep root scale >= 1.0.",
                 )
+
+        # 5. Flag if applyParallaxCamera and applyBreathing target the exact same JS variable/element
+        parallax_targets: set[str] = set()
+        for pm in re.finditer(r"applyParallaxCamera\s*\([^)]*?\{([^}]*)\}", text, re.DOTALL):
+            for kv in re.finditer(r"\b(?:bgEl|midEl|charEl|fgEl)\s*:\s*([^,\n\}]+)", pm.group(1)):
+                tok = kv.group(1).strip().strip("\"'")
+                if tok and tok != "null":
+                    parallax_targets.add(tok)
+        if parallax_targets:
+            for bm in re.finditer(r"applyBreathing\s*\(\s*(?:tl\s*,\s*)?([^,\s\)]+)", text):
+                btok = bm.group(1).strip().strip("\"'")
+                if btok in parallax_targets:
+                    line_no = text[: bm.start()].count("\n") + 1
+                    add_issue(
+                        issues,
+                        "vfx_api_integrity",
+                        "error",
+                        html_file,
+                        episode_dir,
+                        line_no,
+                        f"Both applyParallaxCamera and applyBreathing target the same element '{btok}', overwriting y/scale.",
+                        "Nest wrappers: apply applyParallaxCamera to outer #char-plane and applyBreathing to inner #char-breath.",
+                    )
 
     has_err = any(x["check"] == "vfx_api_integrity" and x["severity"] == "error" for x in issues)
     return {"passed": not has_err, "files_scanned": len(files)}
