@@ -1156,6 +1156,54 @@ def check_spoken_flow_karaoke(episode_dir: Path, issues: list[dict]) -> dict:
     return {"passed": not has_err, "checked": True, "has_cap_words": has_cap_words, "has_tl_call": has_tl_call}
 
 
+def check_caption_audio_sync(episode_dir: Path, issues: list[dict]) -> dict:
+    """Verify captions_locked.json and captions.html against voiceover_clean.wav."""
+    locked_path = episode_dir / "captions_locked.json"
+    if not locked_path.exists():
+        return {"passed": True, "checked": False, "reason": "No captions_locked.json"}
+
+    scripts_dir = str(Path(__file__).resolve().parent)
+    if scripts_dir not in sys.path:
+        sys.path.insert(0, scripts_dir)
+    from verify_caption_sync import verify_episode_sync
+
+    rep = verify_episode_sync(episode_dir, write_artifacts=False)
+    if rep.get("error"):
+        add_issue(
+            issues,
+            "caption_audio_sync",
+            "error",
+            locked_path,
+            episode_dir,
+            1,
+            f"Caption sync check could not run: {rep['error']}",
+            "Ensure voiceover_clean.wav and captions_locked.json exist, then run verify_caption_sync.py.",
+        )
+        return {"passed": False, "checked": False, "error": rep["error"]}
+
+    checks = rep.get("checks", {})
+    for cname, cdata in checks.items():
+        if not cdata.get("passed", True):
+            add_issue(
+                issues,
+                "caption_audio_sync",
+                "error",
+                locked_path,
+                episode_dir,
+                1,
+                f"Caption-to-audio sync check '{cname}' failed ({cdata}).",
+                "Re-run parse_script.py --align --audio, build_captions.py --mode reveal, and verify_caption_sync.py.",
+            )
+
+    lat = checks.get("post_pause_onset_latency", {})
+    return {
+        "passed": bool(rep.get("passed")),
+        "checked": True,
+        "median_ms": lat.get("median_ms"),
+        "max_ms": lat.get("max_ms"),
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Run fast deterministic pre-render self-audit on an episode.")
     parser.add_argument("episode", help="Path to episode directory (e.g. episodes/ep07)")
@@ -1182,8 +1230,9 @@ def main() -> int:
     c12 = check_creative_novelty(episode_dir, issues)
     c13 = check_devanagari_span_integrity(episode_dir, issues)
     c14 = check_spoken_flow_karaoke(episode_dir, issues)
+    c15 = check_caption_audio_sync(episode_dir, issues)
 
-    passed = all(c["passed"] for c in (c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12, c13, c14))
+    passed = all(c["passed"] for c in (c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12, c13, c14, c15))
     report = {
         "episode": episode_dir.name,
         "passed": passed,
@@ -1203,6 +1252,7 @@ def main() -> int:
             "creative_novelty": c12,
             "devanagari_span_integrity": c13,
             "spoken_flow_karaoke": c14,
+            "caption_audio_sync": c15,
         },
         "issues": issues,
     }

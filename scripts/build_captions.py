@@ -61,16 +61,21 @@ def compute_speech_bands(cues: list[dict]) -> list[tuple[float, float]]:
     return [(round(b[0], 3), round(b[1], 3)) for b in bands]
 
 
-def build_captions_html(episode_dir: Path) -> Path:
+def build_captions_html(episode_dir: Path, mode: str = "reveal") -> Path:
     locked_path = episode_dir / "captions_locked.json"
     if not locked_path.exists():
         raise FileNotFoundError(f"captions_locked.json not found in {episode_dir}")
+
+    mode = mode.lower().strip()
+    if mode not in ("reveal", "karaoke"):
+        mode = "reveal"
 
     data = json.loads(locked_path.read_text(encoding="utf-8"))
     cues: list[dict] = data.get("cues") or []
     total_duration = float(data.get("total_duration") or (cues[-1]["end"] if cues else 1.0))
     rim_color = resolve_palette_rim(episode_dir)
     rim_glow = hex_to_rgba(rim_color, 0.45)
+    rim_glow_strong = hex_to_rgba(rim_color, 0.72)
 
     cue_divs: list[str] = []
     cue_js_entries: list[dict] = []
@@ -95,11 +100,13 @@ def build_captions_html(episode_dir: Path) -> Path:
             span_parts.append(f'<span id="{w_id}" class="cap-word">{w_text}</span>')
             ws = float(w.get("start", c_start))
             we = float(w.get("end", max(ws + 0.06, c_end)))
+            energy = float(w.get("energy", 0.5))
             word_timings.append(
                 {
                     "id": f"#{w_id}",
                     "start": round(ws, 3),
                     "end": round(max(ws + 0.05, we), 3),
+                    "energy": round(min(1.0, max(0.0, energy)), 2),
                 }
             )
 
@@ -175,7 +182,7 @@ def build_captions_html(episode_dir: Path) -> Path:
     .cap-word {{
       display: inline-block;
       color: #fffdf5;
-      opacity: 0.58;
+      opacity: {0 if mode == "reveal" else 0.58};
       transform-origin: 50% 80%;
       will-change: transform, opacity;
     }}
@@ -186,8 +193,10 @@ def build_captions_html(episode_dir: Path) -> Path:
   </div>
   <script>
     (function () {{
+      const MODE = {json.dumps(mode)};
       const RIM_COLOR = {json.dumps(rim_color)};
       const RIM_SHADOW = "0 0 18px {rim_glow}, 0 4px 12px rgba(0, 0, 0, 0.85), 0 0 24px rgba(0, 0, 0, 0.55)";
+      const RIM_SHADOW_STRONG = "0 0 26px {rim_glow_strong}, 0 4px 12px rgba(0, 0, 0, 0.85), 0 0 28px rgba(0, 0, 0, 0.65)";
       const BASE_SHADOW = "0 4px 12px rgba(0, 0, 0, 0.85), 0 0 24px rgba(0, 0, 0, 0.55)";
       const TOTAL_DURATION = {round(total_duration, 3)};
       const tl = gsap.timeline({{ paused: true }});
@@ -243,39 +252,103 @@ def build_captions_html(episode_dir: Path) -> Path:
             .set(el, {{ opacity: 0, visibility: "hidden" }}, c.end);
         }}
 
-        // 3-State Spoken-Flow Karaoke (upcoming -> active -> spoken, zero bounce)
-        c.words.forEach((w) => {{
-          gsap.set(w.id, {{ opacity: 0.58, color: "#fffdf5", textShadow: BASE_SHADOW }});
-          tl.set(w.id, {{ opacity: 0.58, color: "#fffdf5", textShadow: BASE_SHADOW }}, 0);
-
+        // Word-level seek-safe GSAP animation ("reveal" = word-appears-as-spoken, "karaoke" = 3-state)
+        c.words.forEach((w, wIdx) => {{
+          const highEnergy = (w.energy || 0.5) >= 0.78;
+          const popScale = highEnergy ? 1.07 : 1.02;
+          const activeShadow = highEnergy ? RIM_SHADOW_STRONG : RIM_SHADOW;
+          const nextWord = c.words[wIdx + 1];
           const wordDur = Math.max(0.08, w.end - w.start);
-          const liftDur = Math.min(0.11, wordDur * 0.65);
-          const settleAt = Math.max(w.start + liftDur, w.end - 0.04);
+          const popDur = MODE === "reveal" ? Math.min(0.09, wordDur * 0.7) : Math.min(0.11, wordDur * 0.65);
+          const settleAt = nextWord
+            ? Math.max(w.start + popDur, nextWord.start)
+            : Math.max(w.start + popDur, w.end - 0.04);
 
-          tl.fromTo(
-            w.id,
-            {{ opacity: 0.58, color: "#fffdf5", textShadow: BASE_SHADOW }},
-            {{
-              opacity: 1,
-              color: RIM_COLOR,
-              textShadow: RIM_SHADOW,
-              duration: liftDur,
-              ease: "power2.out",
-              immediateRender: false
-            }},
-            w.start
-          ).to(
-            w.id,
-            {{
-              opacity: 0.94,
-              color: "#fffdf5",
-              textShadow: BASE_SHADOW,
-              duration: 0.10,
-              ease: "power2.inOut",
-              immediateRender: false
-            }},
-            settleAt
-          );
+          if (MODE === "reveal") {{
+            const isFrame0Word = coldOpen && wIdx === 0;
+            if (isFrame0Word) {{
+              gsap.set(w.id, {{ opacity: 1, color: RIM_COLOR, y: 0, scale: popScale, textShadow: activeShadow }});
+              tl.set(w.id, {{ opacity: 1, color: RIM_COLOR, y: 0, scale: popScale, textShadow: activeShadow }}, 0)
+                .to(
+                  w.id,
+                  {{
+                    opacity: 0.96,
+                    color: "#fffdf5",
+                    y: 0,
+                    scale: 1,
+                    textShadow: BASE_SHADOW,
+                    duration: 0.09,
+                    ease: "power2.inOut",
+                    immediateRender: false
+                  }},
+                  settleAt
+                );
+            }} else {{
+              gsap.set(w.id, {{ opacity: 0, color: "#fffdf5", y: 8, scale: 0.92, textShadow: BASE_SHADOW }});
+              tl.set(w.id, {{ opacity: 0, color: "#fffdf5", y: 8, scale: 0.92, textShadow: BASE_SHADOW }}, 0);
+
+              tl.fromTo(
+                w.id,
+                {{ opacity: 0, color: "#fffdf5", y: 8, scale: 0.92, textShadow: BASE_SHADOW }},
+                {{
+                  opacity: 1,
+                  color: RIM_COLOR,
+                  y: 0,
+                  scale: popScale,
+                  textShadow: activeShadow,
+                  duration: popDur,
+                  ease: "power2.out",
+                  immediateRender: false
+                }},
+                w.start
+              ).to(
+                w.id,
+                {{
+                  opacity: 0.96,
+                  color: "#fffdf5",
+                  y: 0,
+                  scale: 1,
+                  textShadow: BASE_SHADOW,
+                  duration: 0.09,
+                  ease: "power2.inOut",
+                  immediateRender: false
+                }},
+                settleAt
+              );
+            }}
+          }} else {{
+            gsap.set(w.id, {{ opacity: 0.58, color: "#fffdf5", y: 0, scale: 1, textShadow: BASE_SHADOW }});
+            tl.set(w.id, {{ opacity: 0.58, color: "#fffdf5", y: 0, scale: 1, textShadow: BASE_SHADOW }}, 0);
+
+            tl.fromTo(
+              w.id,
+              {{ opacity: 0.58, color: "#fffdf5", y: 0, scale: 1, textShadow: BASE_SHADOW }},
+              {{
+                opacity: 1,
+                color: RIM_COLOR,
+                y: -3,
+                scale: popScale,
+                textShadow: activeShadow,
+                duration: popDur,
+                ease: "power2.out",
+                immediateRender: false
+              }},
+              w.start
+            ).to(
+              w.id,
+              {{
+                opacity: 0.94,
+                color: "#fffdf5",
+                y: 0,
+                scale: 1,
+                textShadow: BASE_SHADOW,
+                duration: 0.10,
+                ease: "power2.inOut",
+                immediateRender: false
+              }},
+              settleAt
+            );
+          }}
         }});
       }});
 
@@ -295,6 +368,12 @@ def build_captions_html(episode_dir: Path) -> Path:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Build cinema-grade seek-safe captions.html from captions_locked.json.")
     parser.add_argument("episode", help="Path to episode directory (e.g. episodes/ep11)")
+    parser.add_argument(
+        "--mode",
+        choices=("reveal", "karaoke"),
+        default="reveal",
+        help="Word animation mode: reveal (default, word-appears-as-spoken) or karaoke (3-state).",
+    )
     args = parser.parse_args()
 
     episode_dir = Path(args.episode).resolve()
@@ -302,8 +381,8 @@ def main() -> int:
         print(f"Error: Episode directory not found: {episode_dir}", file=sys.stderr)
         return 1
 
-    out_path = build_captions_html(episode_dir)
-    print(f"Generated cinema captions: {out_path}")
+    out_path = build_captions_html(episode_dir, mode=args.mode)
+    print(f"Generated cinema captions ({args.mode}): {out_path}")
     return 0
 
 

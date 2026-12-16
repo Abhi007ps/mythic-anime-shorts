@@ -15,6 +15,21 @@
       ]
     },
     {
+      "id": "audio-interconnected-word-captions",
+      "category": "captions",
+      "symptom": "Whisper skips spoken spans and captions drift from vocal onsets",
+      "root_cause": "Exact-string difflib alignment lacked audio envelope awareness and verification",
+      "prevention_rule": "Use phonetic DP + waveform gap rescue + RMS onset snapping in parse_script.py, --mode reveal in build_captions.py, and verify_caption_sync.py",
+      "episode": "ep11",
+      "engine_files": [
+        "scripts/parse_script.py",
+        "scripts/build_captions.py",
+        "scripts/verify_caption_sync.py",
+        "scripts/self_audit.py",
+        ".agents/skills/mythic-anime-director/SKILL.md"
+      ]
+    },
+    {
       "id": "caption-highlight-no-bounce",
       "category": "captions",
       "symptom": "Active spoken-flow karaoke caption words bounced vertically (y: -3px, scale: 1.04).",

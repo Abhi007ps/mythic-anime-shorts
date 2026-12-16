@@ -15,9 +15,13 @@ from __future__ import annotations
 import argparse
 import difflib
 import json
+import math
 import re
+import struct
+import subprocess
 import sys
 import unicodedata
+import wave
 from pathlib import Path
 
 SECTION_RE = re.compile(
@@ -239,57 +243,413 @@ def extract_transcript_words(transcript_data: dict) -> tuple[list[dict], float]:
     return words, duration
 
 
+STOP_WORDS = {
+    "के", "की", "का", "में", "पर", "ने", "से", "को", "है", "हैं",
+    "था", "थे", "थी", "थीं", "और", "तो", "वो", "ये", "इस", "उस",
+    "एक", "भी", "ही", "कि", "जो", "जब", "तब", "अब", "पर", "या",
+}
+
+
+def phonetic_skeleton(word: str) -> str:
+    """Fold near-homophone Devanagari consonants and vowel lengths for robust DP matching."""
+    w = normalize_for_match(word)
+    # Multi-char ligatures / common Whisper confusions
+    w = w.replace("क्ष", "कश").replace("ज्ञ", "गय").replace("श्र", "सर").replace("ऋ", "रि")
+    fold = {
+        "श": "स",
+        "ष": "स",
+        "व": "ब",
+        "ण": "न",
+        "ङ": "न",
+        "ञ": "न",
+        "ख": "क",
+        "घ": "ग",
+        "छ": "च",
+        "झ": "ज",
+        "ठ": "ट",
+        "ढ": "ड",
+        "थ": "त",
+        "ध": "द",
+        "फ": "प",
+        "भ": "ब",
+        "ा": "अ",
+        "ि": "इ",
+        "ी": "इ",
+        "ु": "उ",
+        "ू": "उ",
+        "े": "ए",
+        "ै": "ए",
+        "ो": "ओ",
+        "ौ": "ओ",
+        "ः": "ह",
+    }
+    return "".join(fold.get(ch, ch) for ch in w)
+
+
+def count_aksharas(word: str) -> int:
+    """Estimate Devanagari syllable (akshara) count for waveform-guided duration weighting."""
+    clean = _strip_token_punct(word)
+    if not clean:
+        return 1
+    # Count Devanagari consonants/independent vowels not immediately preceded by halant (\u094d)
+    # or Latin vowel clusters
+    dev_syllables = 0
+    chars = list(clean)
+    for idx, ch in enumerate(chars):
+        code = ord(ch)
+        is_indep_vowel = 0x0904 <= code <= 0x0914
+        is_cons = 0x0915 <= code <= 0x0939 or 0x0958 <= code <= 0x095F
+        if is_indep_vowel:
+            dev_syllables += 1
+        elif is_cons:
+            if idx > 0 and chars[idx - 1] == "\u094d":
+                continue
+            dev_syllables += 1
+    if dev_syllables > 0:
+        return dev_syllables
+    latin_groups = re.findall(r"[aeiouy]+", clean.lower())
+    return max(1, len(latin_groups))
+
+
+def load_rms_envelope(audio_path: Path | None, frame_ms: int = 10) -> tuple[list[float], float]:
+    """
+    Read 10ms RMS amplitude frames (0.0..1.0) from WAV via wave+struct,
+    falling back to FFmpeg s16le stdout if needed.
+    """
+    if audio_path is None or not audio_path.exists():
+        return [], 0.0
+
+    pcm_bytes = b""
+    sample_rate = 16000
+    n_channels = 1
+
+    try:
+        with wave.open(str(audio_path), "rb") as wf:
+            sampwidth = wf.getsampwidth()
+            sample_rate = wf.getframerate()
+            n_channels = wf.getnchannels()
+            if sampwidth == 2 and sample_rate > 0:
+                pcm_bytes = wf.readframes(wf.getnframes())
+    except Exception:
+        pcm_bytes = b""
+
+    if not pcm_bytes:
+        try:
+            res = subprocess.run(
+                [
+                    "ffmpeg", "-hide_banner", "-loglevel", "error",
+                    "-i", str(audio_path), "-ac", "1", "-ar", "16000", "-f", "s16le", "-",
+                ],
+                capture_output=True,
+                check=True,
+            )
+            pcm_bytes = res.stdout
+            sample_rate = 16000
+            n_channels = 1
+        except Exception:
+            return [], 0.0
+
+    total_samples = len(pcm_bytes) // (2 * max(1, n_channels))
+    if total_samples <= 0:
+        return [], 0.0
+
+    samples_per_frame = max(1, int(round(sample_rate * (frame_ms / 1000.0))))
+    rms_frames: list[float] = []
+    step_bytes = samples_per_frame * n_channels * 2
+
+    for offset in range(0, len(pcm_bytes) - (2 * n_channels) + 1, step_bytes):
+        chunk = pcm_bytes[offset : offset + step_bytes]
+        n_vals = len(chunk) // 2
+        if n_vals <= 0:
+            continue
+        vals = struct.unpack(f"<{n_vals}h", chunk)
+        if n_channels == 1:
+            sq_sum = sum(v * v for v in vals)
+            rms = math.sqrt(sq_sum / n_vals) / 32768.0
+        else:
+            mono_count = n_vals // n_channels
+            sq_sum = 0.0
+            for i in range(mono_count):
+                s = sum(vals[i * n_channels : (i + 1) * n_channels]) / n_channels
+                sq_sum += s * s
+            rms = math.sqrt(sq_sum / max(1, mono_count)) / 32768.0
+        rms_frames.append(rms)
+
+    duration = total_samples / float(sample_rate)
+    return rms_frames, duration
+
+
+def detect_speech_islands(rms_frames: list[float], frame_sec: float = 0.01) -> tuple[list[tuple[float, float]], float]:
+    """Detect active speech islands [(start, end), ...] and adaptive RMS threshold."""
+    if not rms_frames:
+        return [], 0.02
+
+    sorted_rms = sorted(rms_frames)
+    p15 = sorted_rms[min(len(sorted_rms) - 1, int(len(sorted_rms) * 0.15))]
+    p95 = sorted_rms[min(len(sorted_rms) - 1, int(len(sorted_rms) * 0.95))]
+    thresh = max(0.012, min(0.06, max(p15 * 2.6, p95 * 0.08)))
+
+    raw_active = [r >= thresh for r in rms_frames]
+    # Bridge tiny internal dips <= 0.10s (10 frames)
+    bridge_frames = max(1, int(round(0.10 / frame_sec)))
+    active = list(raw_active)
+    i = 0
+    n = len(active)
+    while i < n:
+        if not active[i]:
+            j = i
+            while j < n and not active[j]:
+                j += 1
+            if i > 0 and j < n and (j - i) <= bridge_frames:
+                for k in range(i, j):
+                    active[k] = True
+            i = j
+        else:
+            i += 1
+
+    islands: list[tuple[float, float]] = []
+    i = 0
+    while i < n:
+        if active[i]:
+            j = i
+            while j < n and active[j]:
+                j += 1
+            s_t = round(i * frame_sec, 3)
+            e_t = round(j * frame_sec, 3)
+            if e_t - s_t >= 0.08:
+                islands.append((s_t, e_t))
+            i = j
+        else:
+            i += 1
+
+    return islands, thresh
+
+
+def _snap_to_nearest_onset(
+    target_t: float,
+    islands: list[tuple[float, float]],
+    min_t: float,
+    max_t: float,
+    window: float = 0.12,
+) -> float:
+    if not islands:
+        return target_t
+    best_t = target_t
+    best_dist = window + 1e-6
+    for s_t, _e_t in islands:
+        d = abs(s_t - target_t)
+        if d <= window and d < best_dist and min_t <= s_t <= max_t:
+            best_dist = d
+            best_t = s_t
+    return round(best_t, 3)
+
+
+def _compute_word_energy(
+    start_t: float, end_t: float, rms_frames: list[float], ref_rms: float, frame_sec: float = 0.01
+) -> float:
+    if not rms_frames or ref_rms <= 0:
+        return 0.5
+    i0 = max(0, int(math.floor(start_t / frame_sec)))
+    i1 = min(len(rms_frames), max(i0 + 1, int(math.ceil(end_t / frame_sec))))
+    seg = rms_frames[i0:i1]
+    if not seg:
+        return 0.5
+    peak = max(seg)
+    mean_rms = math.sqrt(sum(v * v for v in seg) / len(seg))
+    blended = 0.65 * mean_rms + 0.35 * peak
+    return round(min(1.0, max(0.0, blended / ref_rms)), 2)
+
+
+def _distribute_words_weighted(
+    words: list[dict],
+    span_start: float,
+    span_end: float,
+    islands: list[tuple[float, float]],
+) -> tuple[list[tuple[float, float]], str]:
+    """
+    Distribute words over active speech islands inside [span_start, span_end]
+    weighted by Devanagari akshara count. Returns ([(start, end), ...], source).
+    """
+    count = len(words)
+    if count == 0:
+        return [], "interpolated"
+
+    weights = [max(1, count_aksharas(w["word"])) for w in words]
+    total_w = float(sum(weights))
+
+    # Find overlapping active speech islands in [span_start - 0.04, span_end + 0.04]
+    clipped: list[tuple[float, float]] = []
+    for s_t, e_t in islands:
+        cs = max(span_start, s_t)
+        ce = min(span_end, e_t)
+        if ce - cs >= 0.08:
+            clipped.append((cs, ce))
+
+    total_speech = sum(e - s for s, e in clipped)
+    if clipped and total_speech >= max(0.18, count * 0.08):
+        # Map cumulative akshara fraction onto concatenated speech island time
+        cum_speech: list[tuple[float, float, float, float]] = []
+        acc = 0.0
+        for cs, ce in clipped:
+            dur = ce - cs
+            cum_speech.append((acc, acc + dur, cs, ce))
+            acc += dur
+
+        def map_speech_t(u: float) -> float:
+            target = max(0.0, min(total_speech, u * total_speech))
+            for a0, a1, cs, ce in cum_speech:
+                if target <= a1 + 1e-6:
+                    frac = (target - a0) / max(1e-6, a1 - a0)
+                    return cs + frac * (ce - cs)
+            return cum_speech[-1][3]
+
+        out: list[tuple[float, float]] = []
+        cur_w = 0.0
+        for wt in weights:
+            ws = map_speech_t(cur_w / total_w)
+            cur_w += wt
+            we = map_speech_t(cur_w / total_w)
+            out.append((round(ws, 3), round(max(ws + 0.06, we), 3)))
+        return out, "waveform_rescue"
+
+    # Fallback: proportional akshara interpolation across [span_start, span_end]
+    avail = max(0.08 * count, span_end - span_start)
+    out = []
+    cur_t = span_start
+    for wt in weights:
+        dur = avail * (wt / total_w)
+        ws = cur_t
+        we = cur_t + dur
+        out.append((round(ws, 3), round(max(ws + 0.05, we), 3)))
+        cur_t = we
+    return out, "interpolated"
+
+
 def align_script_words(
-    script_words: list[dict], transcript_words: list[dict], total_duration: float
+    script_words: list[dict],
+    transcript_words: list[dict],
+    total_duration: float,
+    audio_path: Path | None = None,
 ) -> list[dict]:
     """
     Align exact Devanagari script words onto Whisper transcript word timestamps
-    using SequenceMatcher anchors + proportional interpolation for mismatched spans.
+    using a phonetic-skeleton monotonic Needleman-Wunsch DP aligner,
+    waveform-guided gap rescue, post-pause RMS onset snapping, and vocal energy scoring.
     """
+    rms_frames, wav_dur = load_rms_envelope(audio_path)
+    if wav_dur > 0:
+        total_duration = max(total_duration, wav_dur)
+    islands, _thresh = detect_speech_islands(rms_frames)
+    ref_rms = 0.0
+    if rms_frames:
+        s_rms = sorted(rms_frames)
+        ref_rms = max(0.02, s_rms[min(len(s_rms) - 1, int(len(s_rms) * 0.92))])
+
     if not script_words:
         return []
-    if not transcript_words:
-        step = max(0.15, total_duration / len(script_words)) if total_duration > 0 else 0.25
-        return [
-            {
-                **sw,
-                "start": round(i * step, 3),
-                "end": round((i + 1) * step, 3),
-            }
-            for i, sw in enumerate(script_words)
-        ]
 
+    if not transcript_words:
+        spans, src = _distribute_words_weighted(script_words, 0.0, total_duration or len(script_words) * 0.25, islands)
+        out = []
+        for sw, (ws, we) in zip(script_words, spans):
+            out.append({
+                **sw,
+                "start": ws,
+                "end": we,
+                "energy": _compute_word_energy(ws, we, rms_frames, ref_rms),
+                "alignment_source": src,
+            })
+        return out
+
+    n = len(script_words)
+    m = len(transcript_words)
     s_norm = [normalize_for_match(w["word"]) for w in script_words]
     t_norm = [normalize_for_match(w["word"]) for w in transcript_words]
+    s_skel = [phonetic_skeleton(w["word"]) for w in script_words]
+    t_skel = [phonetic_skeleton(w["word"]) for w in transcript_words]
 
-    matcher = difflib.SequenceMatcher(None, s_norm, t_norm, autojunk=False)
-    aligned: list[dict | None] = [None] * len(script_words)
+    # Monotonic Needleman-Wunsch DP
+    gap_pen = -0.35
+    dp = [[0.0] * (m + 1) for _ in range(n + 1)]
+    bt = [[0] * (m + 1) for _ in range(n + 1)]  # 1: diag, 2: up (skip script), 3: left (skip transcript)
+    for i in range(1, n + 1):
+        dp[i][0] = dp[i - 1][0] + gap_pen
+        bt[i][0] = 2
+    for j in range(1, m + 1):
+        dp[0][j] = dp[0][j - 1] + gap_pen
+        bt[0][j] = 3
 
-    for tag, i1, i2, j1, j2 in matcher.get_opcodes():
-        if tag == "equal":
-            for offset in range(i2 - i1):
-                tw = transcript_words[j1 + offset]
-                aligned[i1 + offset] = {
-                    **script_words[i1 + offset],
-                    "start": round(tw["start"], 3),
-                    "end": round(tw["end"], 3),
-                }
-        elif tag == "replace" and (i2 - i1) > 0 and (j2 - j1) > 0:
-            span_start = transcript_words[j1]["start"]
-            span_end = transcript_words[j2 - 1]["end"]
-            count = i2 - i1
-            step = max(0.04, (span_end - span_start) / count)
-            for offset in range(count):
-                ws = span_start + offset * step
-                we = span_start + (offset + 1) * step if offset + 1 < count else span_end
-                aligned[i1 + offset] = {
-                    **script_words[i1 + offset],
-                    "start": round(ws, 3),
-                    "end": round(max(ws + 0.03, we), 3),
-                }
+    for i in range(1, n + 1):
+        sw_n = s_norm[i - 1]
+        sw_k = s_skel[i - 1]
+        is_stop = sw_n in STOP_WORDS
+        for j in range(1, m + 1):
+            tw_n = t_norm[j - 1]
+            tw_k = t_skel[j - 1]
+            if sw_n and sw_n == tw_n:
+                match_score = 1.35
+            else:
+                sim = difflib.SequenceMatcher(None, sw_k, tw_k).ratio() if (sw_k or tw_k) else 0.0
+                if is_stop and sim < 0.72:
+                    match_score = -0.60
+                else:
+                    match_score = (sim * 2.0) - 0.85  # >= +0.35 when sim >= 0.60
 
-    # Fill any remaining unmapped (inserted in script / deleted in transcript) spans
-    n = len(aligned)
+            v_diag = dp[i - 1][j - 1] + match_score
+            v_up = dp[i - 1][j] + gap_pen
+            v_left = dp[i][j - 1] + gap_pen
+            if v_diag >= v_up and v_diag >= v_left:
+                dp[i][j] = v_diag
+                bt[i][j] = 1
+            elif v_up >= v_left:
+                dp[i][j] = v_up
+                bt[i][j] = 2
+            else:
+                dp[i][j] = v_left
+                bt[i][j] = 3
+
+    # Backtrack candidate anchors
+    raw_anchors: list[tuple[int, int]] = []
+    i, j = n, m
+    while i > 0 and j > 0:
+        move = bt[i][j]
+        if move == 1:
+            sim = difflib.SequenceMatcher(None, s_skel[i - 1], t_skel[j - 1]).ratio()
+            if s_norm[i - 1] == t_norm[j - 1] or sim >= 0.55:
+                raw_anchors.append((i - 1, j - 1))
+            i -= 1
+            j -= 1
+        elif move == 2:
+            i -= 1
+        else:
+            j -= 1
+    raw_anchors.reverse()
+
+    # Speaking-rate jump filter: block isolated weak stop-word anchors creating >8.5 w/s or <0.5 w/s jumps
+    aligned: list[dict | None] = [None] * n
+    kept_anchors: list[tuple[int, int]] = []
+    for si, tj in raw_anchors:
+        if kept_anchors:
+            prev_si, prev_tj = kept_anchors[-1]
+            dw = si - prev_si
+            dt = transcript_words[tj]["start"] - transcript_words[prev_tj]["end"]
+            if dw > 1 and dt > 0.35:
+                wps = dw / dt
+                is_weak_stop = (s_norm[si] in STOP_WORDS) and (s_norm[si] != t_norm[tj])
+                if is_weak_stop and (wps > 8.5 or wps < 0.5):
+                    continue
+        kept_anchors.append((si, tj))
+
+    for si, tj in kept_anchors:
+        tw = transcript_words[tj]
+        aligned[si] = {
+            **script_words[si],
+            "start": round(tw["start"], 3),
+            "end": round(tw["end"], 3),
+            "alignment_source": "anchor",
+        }
+
+    # Fill unmapped spans via Waveform Gap Rescue (weighted by akshara count)
     idx = 0
     while idx < n:
         if aligned[idx] is not None:
@@ -306,18 +666,31 @@ def align_script_words(
             if gap_end_idx < n
             else max(prev_end + 0.25 * (gap_end_idx - gap_start_idx), total_duration)
         )
-        count = gap_end_idx - gap_start_idx
-        step = max(0.04, (next_start - prev_end) / count)
-        for offset in range(count):
-            ws = prev_end + offset * step
-            we = ws + step
+        span_words = script_words[gap_start_idx:gap_end_idx]
+        spans, src = _distribute_words_weighted(span_words, prev_end, next_start, islands)
+        for offset, (ws, we) in enumerate(spans):
             aligned[gap_start_idx + offset] = {
                 **script_words[gap_start_idx + offset],
-                "start": round(ws, 3),
-                "end": round(max(ws + 0.03, we), 3),
+                "start": ws,
+                "end": we,
+                "alignment_source": src,
             }
 
-    return [item for item in aligned if item is not None]
+    result = [item for item in aligned if item is not None]
+
+    # Snap post-pause word starts (gap >= 0.14s) and first word to nearest local RMS speech onset (+-0.12s)
+    for k, w in enumerate(result):
+        prev_end = result[k - 1]["end"] if k > 0 else 0.0
+        gap = w["start"] - prev_end
+        if k == 0 or gap >= 0.14:
+            max_t = min(w["end"] - 0.06, (result[k + 1]["start"] - 0.06) if k + 1 < len(result) else w["end"] - 0.06)
+            snapped = _snap_to_nearest_onset(w["start"], islands, prev_end, max(prev_end, max_t), window=0.12)
+            w["start"] = snapped
+            if w["end"] < w["start"] + 0.08:
+                w["end"] = round(w["start"] + 0.08, 3)
+        w["energy"] = _compute_word_energy(w["start"], w["end"], rms_frames, ref_rms)
+
+    return result
 
 
 CLAUSE_END_RE = re.compile(r"[।,?\.!;:\—–]+[\"'”’]*$")
@@ -494,7 +867,16 @@ def group_captions(aligned_words: list[dict], min_words: int = 2, max_words: int
                 "end": end,
                 "text": " ".join(w["word"] for w in buf),
                 "section_index": buf[0]["section_index"],
-                "words": [{"word": w["word"], "start": w["start"], "end": w["end"]} for w in buf],
+                "words": [
+                    {
+                        "word": w["word"],
+                        "start": w["start"],
+                        "end": w["end"],
+                        "energy": w.get("energy", 0.5),
+                        "alignment_source": w.get("alignment_source", "anchor"),
+                    }
+                    for w in buf
+                ],
             }
         )
 
@@ -564,6 +946,11 @@ def main() -> int:
         help="Path to Whisper transcript.json (from npx hyperframes transcribe) for Caption Truth Alignment.",
     )
     parser.add_argument(
+        "--audio",
+        default=None,
+        help="Path to voiceover_clean.wav for audio-envelope onset snapping and gap rescue (auto-detected if omitted).",
+    )
+    parser.add_argument(
         "--captions-out",
         default=None,
         help="Output path for captions_locked.json when --align is used.",
@@ -601,7 +988,21 @@ def main() -> int:
             for tok in sec["vo_text"].split():
                 script_words.append({"word": tok, "section_index": sec["index"]})
 
-        aligned = align_script_words(script_words, t_words, audio_dur or parsed["total_duration"])
+        audio_path: Path | None = None
+        if args.audio:
+            audio_path = Path(args.audio).resolve()
+        else:
+            for cand in (episode_dir / "voiceover_clean.wav", episode_dir / "assets" / "voiceover_clean.wav"):
+                if cand.exists():
+                    audio_path = cand
+                    break
+
+        aligned = align_script_words(
+            script_words,
+            t_words,
+            audio_dur or parsed["total_duration"],
+            audio_path=audio_path,
+        )
         cues = group_captions(aligned)
         triggers = match_on_screen_triggers(parsed, aligned)
 
