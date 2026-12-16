@@ -1,0 +1,153 @@
+{
+  "title": "रेवती और पुराणों का टाइम ट्रैवल (~40 Seconds)",
+  "total_duration": 40.0,
+  "section_count": 6,
+  "has_loop_check": true,
+  "loop_check": "Flows straight into second 0: \"...पुराणों ने 'टाइम डाइलेशन' दिखा दिया था—जहाँ— सिर्फ़ कुछ मिनटों के इंतज़ार में... धरती पर करोड़ों साल बीत गए!\" Keep the audio splice under 0.15s so viewers replay the opening while absorbing the Interstellar connection.",
+  "sections": [
+    {
+      "index": 1,
+      "start": 0.0,
+      "end": 3.0,
+      "duration": 3.0,
+      "role": "Hook",
+      "needs_subcut": false,
+      "visuals": [
+        "Fast cosmic zoom from a glowing golden lotus realm down through swirling starfields toward a spinning Earth accelerating rapidly from lush ancient forests to shifting empires. Clock-tick accelerating SFX."
+      ],
+      "on_screen_texts": [
+        "कुछ मिनट = करोड़ों साल!"
+      ],
+      "vo_lines": [
+        "सिर्फ़ कुछ मिनटों के इंतज़ार में... धरती पर करोड़ों साल बीत गए!"
+      ],
+      "vo_text": "सिर्फ़ कुछ मिनटों के इंतज़ार में... धरती पर करोड़ों साल बीत गए!"
+    },
+    {
+      "index": 2,
+      "start": 3.0,
+      "end": 9.0,
+      "duration": 6.0,
+      "role": "Fast Setup",
+      "needs_subcut": true,
+      "visuals": [
+        "Silhouetted King Kakudmi and tall, radiant Princess Revati stepping through a blinding portal of light into Brahmalok."
+      ],
+      "on_screen_texts": [],
+      "vo_lines": [
+        "राजा ककुद्मी अपनी बेटी रेवती का वर ढूँढते हुए सीधे ब्रह्मलोक पहुँच गए।"
+      ],
+      "vo_text": "राजा ककुद्मी अपनी बेटी रेवती का वर ढूँढते हुए सीधे ब्रह्मलोक पहुँच गए।"
+    },
+    {
+      "index": 3,
+      "start": 9.0,
+      "end": 16.0,
+      "duration": 7.0,
+      "role": "15s Re-Hook / Tension Spike",
+      "needs_subcut": true,
+      "visuals": [
+        "Golden celestial harps glowing softly in Brahmalok; quick split-screen flash showing Earth below spinning wildly through day and night cycles. Deep bass drop."
+      ],
+      "on_screen_texts": [
+        "उनकी पूरी दुनिया मिट गई!"
+      ],
+      "vo_lines": [
+        "वहाँ संगीत चल रहा था, तो वो बस कुछ पल रुके। पर उन कुछ पलों ने उनकी पूरी दुनिया मिटा दी!"
+      ],
+      "vo_text": "वहाँ संगीत चल रहा था, तो वो बस कुछ पल रुके। पर उन कुछ पलों ने उनकी पूरी दुनिया मिटा दी!"
+    },
+    {
+      "index": 4,
+      "start": 16.0,
+      "end": 25.0,
+      "duration": 9.0,
+      "role": "The Cosmic Shock",
+      "needs_subcut": true,
+      "visuals": [
+        "King Kakudmi reading from a scroll; cut to Lord Brahma smiling gently with cosmic galaxies subtly shimmering behind him."
+      ],
+      "on_screen_texts": [
+        "27 महायुग बीत चुके हैं!"
+      ],
+      "vo_lines": [
+        "राजा ने वर के नाम गिनाए, तो ब्रह्मा जी हँस पड़े—'उनके वंश तक ख़त्म हो चुके हैं! धरती पर सत्ताईस महायुग बीत गए!'"
+      ],
+      "vo_text": "राजा ने वर के नाम गिनाए, तो ब्रह्मा जी हँस पड़े—'उनके वंश तक ख़त्म हो चुके हैं! धरती पर सत्ताईस महायुग बीत गए!'"
+    },
+    {
+      "index": 5,
+      "start": 25.0,
+      "end": 35.0,
+      "duration": 10.0,
+      "role": "The Climax — Balarama & The Height Twist",
+      "needs_subcut": true,
+      "visuals": [
+        "Camera returns to Dwapara Yuga Earth—towering Revati standing gracefully beside Balarama, who gently touches her shoulder with his glowing golden plow; shimmering amber dust reduces her height smoothly to match his."
+      ],
+      "on_screen_texts": [
+        "बलराम का हल + कद का रहस्य"
+      ],
+      "vo_lines": [
+        "ब्रह्मा जी बोले—अब द्वापर युग है, श्रीकृष्ण के भाई बलराम सही वर हैं। पर पुराने युग की रेवती इतनी लंबी थीं कि बलराम जी ने अपने हल से उनका कद छोटा किया!"
+      ],
+      "vo_text": "ब्रह्मा जी बोले—अब द्वापर युग है, श्रीकृष्ण के भाई बलराम सही वर हैं। पर पुराने युग की रेवती इतनी लंबी थीं कि बलराम जी ने अपने हल से उनका कद छोटा किया!"
+    },
+    {
+      "index": 6,
+      "start": 35.0,
+      "end": 40.0,
+      "duration": 5.0,
+      "role": "Seamless Loop Ending",
+      "needs_subcut": true,
+      "visuals": [
+        "Fast cosmic pull-back from Earth straight into swirling galaxies, snapping cleanly into Frame 1's starfield zoom. Hard cut—zero fade-out."
+      ],
+      "on_screen_texts": [
+        "पुराणों का Time Dilation!"
+      ],
+      "vo_lines": [
+        "'इंटरस्टेलर' से हज़ारों साल पहले, पुराणों ने 'टाइम डाइलेशन' दिखा दिया था—जहाँ..."
+      ],
+      "vo_text": "'इंटरस्टेलर' से हज़ारों साल पहले, पुराणों ने 'टाइम डाइलेशन' दिखा दिया था—जहाँ..."
+    }
+  ],
+  "on_screen_beats": [
+    {
+      "section_index": 1,
+      "section_role": "Hook",
+      "section_start": 0.0,
+      "section_end": 3.0,
+      "text": "कुछ मिनट = करोड़ों साल!"
+    },
+    {
+      "section_index": 3,
+      "section_role": "15s Re-Hook / Tension Spike",
+      "section_start": 9.0,
+      "section_end": 16.0,
+      "text": "उनकी पूरी दुनिया मिट गई!"
+    },
+    {
+      "section_index": 4,
+      "section_role": "The Cosmic Shock",
+      "section_start": 16.0,
+      "section_end": 25.0,
+      "text": "27 महायुग बीत चुके हैं!"
+    },
+    {
+      "section_index": 5,
+      "section_role": "The Climax — Balarama & The Height Twist",
+      "section_start": 25.0,
+      "section_end": 35.0,
+      "text": "बलराम का हल + कद का रहस्य"
+    },
+    {
+      "section_index": 6,
+      "section_role": "Seamless Loop Ending",
+      "section_start": 35.0,
+      "section_end": 40.0,
+      "text": "पुराणों का Time Dilation!"
+    }
+  ],
+  "full_vo_text": "सिर्फ़ कुछ मिनटों के इंतज़ार में... धरती पर करोड़ों साल बीत गए! राजा ककुद्मी अपनी बेटी रेवती का वर ढूँढते हुए सीधे ब्रह्मलोक पहुँच गए। वहाँ संगीत चल रहा था, तो वो बस कुछ पल रुके। पर उन कुछ पलों ने उनकी पूरी दुनिया मिटा दी! राजा ने वर के नाम गिनाए, तो ब्रह्मा जी हँस पड़े—'उनके वंश तक ख़त्म हो चुके हैं! धरती पर सत्ताईस महायुग बीत गए!' ब्रह्मा जी बोले—अब द्वापर युग है, श्रीकृष्ण के भाई बलराम सही वर हैं। पर पुराने युग की रेवती इतनी लंबी थीं कि बलराम जी ने अपने हल से उनका कद छोटा किया! 'इंटरस्टेलर' से हज़ारों साल पहले, पुराणों ने 'टाइम डाइलेशन' दिखा दिया था—जहाँ..."
+}

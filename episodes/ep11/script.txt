@@ -1,0 +1,25 @@
+रेवती और पुराणों का टाइम ट्रैवल (~40 Seconds)
+[0–3 sec | Hook]
+(Visual: Fast cosmic zoom from a glowing golden lotus realm down through swirling starfields toward a spinning Earth accelerating rapidly from lush ancient forests to shifting empires. Clock-tick accelerating SFX.)
+(On-screen text: कुछ मिनट = करोड़ों साल!)
+VO: "सिर्फ़ कुछ मिनटों के इंतज़ार में... धरती पर करोड़ों साल बीत गए!"
+[3–9 sec | Fast Setup]
+(Visual: Silhouetted King Kakudmi and tall, radiant Princess Revati stepping through a blinding portal of light into Brahmalok.)
+VO: "राजा ककुद्मी अपनी बेटी रेवती का वर ढूँढते हुए सीधे ब्रह्मलोक पहुँच गए।"
+[9–16 sec | 15s Re-Hook / Tension Spike]
+(Visual: Golden celestial harps glowing softly in Brahmalok; quick split-screen flash showing Earth below spinning wildly through day and night cycles. Deep bass drop.)
+(On-screen text: उनकी पूरी दुनिया मिट गई!)
+VO: "वहाँ संगीत चल रहा था, तो वो बस कुछ पल रुके। पर उन कुछ पलों ने उनकी पूरी दुनिया मिटा दी!"
+[16–25 sec | The Cosmic Shock]
+(Visual: King Kakudmi reading from a scroll; cut to Lord Brahma smiling gently with cosmic galaxies subtly shimmering behind him.)
+(On-screen text: 27 महायुग बीत चुके हैं!)
+VO: "राजा ने वर के नाम गिनाए, तो ब्रह्मा जी हँस पड़े—'उनके वंश तक ख़त्म हो चुके हैं! धरती पर सत्ताईस महायुग बीत गए!'"
+[25–35 sec | The Climax — Balarama & The Height Twist]
+(Visual: Camera returns to Dwapara Yuga Earth—towering Revati standing gracefully beside Balarama, who gently touches her shoulder with his glowing golden plow; shimmering amber dust reduces her height smoothly to match his.)
+(On-screen text: बलराम का हल + कद का रहस्य)
+VO: "ब्रह्मा जी बोले—अब द्वापर युग है, श्रीकृष्ण के भाई बलराम सही वर हैं। पर पुराने युग की रेवती इतनी लंबी थीं कि बलराम जी ने अपने हल से उनका कद छोटा किया!"
+[35–40 sec | Seamless Loop Ending]
+(Visual: Fast cosmic pull-back from Earth straight into swirling galaxies, snapping cleanly into Frame 1's starfield zoom. Hard cut—zero fade-out.)
+(On-screen text: पुराणों का Time Dilation!)
+VO: "'इंटरस्टेलर' से हज़ारों साल पहले, पुराणों ने 'टाइम डाइलेशन' दिखा दिया था—जहाँ..."
+Loop Check: Flows straight into second 0: "...पुराणों ने 'टाइम डाइलेशन' दिखा दिया था—जहाँ— सिर्फ़ कुछ मिनटों के इंतज़ार में... धरती पर करोड़ों साल बीत गए!" Keep the audio splice under 0.15s so viewers replay the opening while absorbing the Interstellar connection.

@@ -1,0 +1,48 @@
+<template>
+  <style>
+    #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: transparent; }
+    #scene-grade { position: absolute; inset: 0; overflow: hidden; filter: contrast(1.08) saturate(1.12); }
+    #camera { position: absolute; inset: 0; transform-origin: 50% 45%; }
+    .bg-layer { position: absolute; width: 126%; height: 126%; left: -13%; top: -13%; object-fit: cover; }
+    #aura-bloom {
+      position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen;
+      background: radial-gradient(circle at 50% 35%, rgba(255, 210, 74, 0.95) 0%, rgba(56, 214, 255, 0.4) 45%, transparent 72%);
+      opacity: 0; z-index: 25;
+    }
+    #light-layer, #dust-front { position: absolute; inset: 0; pointer-events: none; }
+  </style>
+  <div id="root" data-composition-id="beat10" data-width="1080" data-height="1920">
+    <div id="scene-grade">
+      <div id="camera">
+        <img id="bg" class="bg-layer" src="assets/beat10_dwapara_earth_return.png" alt="Dwapara Yuga Earth palace terrace" />
+        <div id="light-layer"></div>
+        <div id="dust-front"></div>
+      </div>
+    </div>
+    <div id="aura-bloom"></div>
+  </div>
+  <script src="assets/vfx/vfx-kit.js"></script>
+  <script src="assets/vfx/living-motion-kit.js"></script>
+  <script>
+    (function () {
+      const dur = 3.1;
+      const tl = gsap.timeline({ paused: true });
+      const grade = document.getElementById("scene-grade");
+      const bloom = document.getElementById("aura-bloom");
+      const camera = document.getElementById("camera");
+      const bg = document.getElementById("bg");
+
+      // LIGHT_AURA_BLOOM (0.34s) + Tilt Down camera
+      tl.fromTo(grade, { opacity: 0 }, { opacity: 1, duration: 0.26, ease: "power2.out", immediateRender: false }, 0.06)
+        .set(bloom, { opacity: 0 }, 0)
+        .fromTo(bloom, { opacity: 0.95, scale: 0.8 }, { opacity: 0, scale: 1.5, duration: 0.34, ease: "power2.out", immediateRender: false }, 0.02)
+        .fromTo(camera, { y: -32, scale: 1.05 }, { y: 26, scale: 1.12, duration: dur, ease: "power1.inOut" }, 0);
+
+      LivingMotionKit.applyClothFlameRipple(tl, bg, dur, 0.35, { seed: 2001 });
+      LivingMotionKit.applyDynamicLight(tl, document.getElementById("light-layer"), dur, "divine", { seed: 2002 });
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["beat10"] = tl;
+    })();
+  </script>
+</template>

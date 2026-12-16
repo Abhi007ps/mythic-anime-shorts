@@ -1,0 +1,53 @@
+<template>
+  <style>
+    #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: transparent; }
+    #scene-grade { position: absolute; inset: 0; overflow: hidden; filter: contrast(1.08) saturate(1.12); }
+    #camera { position: absolute; inset: 0; transform-origin: 50% 50%; }
+    .bg-layer { position: absolute; width: 126%; height: 126%; left: -13%; top: -13%; object-fit: cover; }
+    #kala-orbit {
+      position: absolute; left: 50%; top: 48%; width: 880px; height: 880px;
+      margin-left: -440px; margin-top: -440px; pointer-events: none; mix-blend-mode: screen; opacity: 0.78;
+    }
+    #dust-back, #dust-front, #light-layer { position: absolute; inset: 0; pointer-events: none; }
+  </style>
+  <div id="root" data-composition-id="beat02" data-width="1080" data-height="1920">
+    <div id="scene-grade">
+      <div id="camera">
+        <img id="bg" class="bg-layer" src="assets/beat02_earth_eras_spin.png" alt="Earth spinning rapidly through ancient eras" />
+        <div id="dust-back"></div>
+        <svg id="kala-orbit" viewBox="0 0 400 400" aria-hidden="true">
+          <g id="orbit-spin" style="transform-origin: 200px 200px;">
+            <circle cx="200" cy="200" r="176" fill="none" stroke="#ffd24a" stroke-width="2.5" stroke-dasharray="28 12" />
+            <circle cx="200" cy="200" r="146" fill="none" stroke="#38d6ff" stroke-width="2" stroke-dasharray="10 14" />
+          </g>
+        </svg>
+        <div id="light-layer"></div>
+        <div id="dust-front"></div>
+      </div>
+    </div>
+  </div>
+  <script src="assets/vfx/vfx-kit.js"></script>
+  <script src="assets/vfx/living-motion-kit.js"></script>
+  <script>
+    (function () {
+      const dur = 2.62;
+      const tl = gsap.timeline({ paused: true });
+      const root = document.getElementById("root");
+      const camera = document.getElementById("camera");
+      const bg = document.getElementById("bg");
+      const orbitSpin = document.getElementById("orbit-spin");
+
+      // ZOOM_THROUGH entry (0.30s)
+      tl.fromTo(root, { scale: 0.85, opacity: 0.15 }, { scale: 1, opacity: 1, duration: 0.30, ease: "power3.out", immediateRender: false }, 0)
+        // Diagonal Drift camera
+        .fromTo(camera, { x: -22, y: 14, scale: 1.04 }, { x: 24, y: -16, scale: 1.14, duration: dur, ease: "power1.inOut" }, 0)
+        .fromTo(orbitSpin, { rotation: 0 }, { rotation: 340, duration: dur, ease: "power1.in" }, 0);
+
+      LivingMotionKit.applyRackFocus(tl, bg, orbitSpin, 0.35, 1.4, { bgFromBlur: 3, bgToBlur: 0, fgFromBlur: 0, fgToBlur: 2 });
+      LivingMotionKit.applyDynamicLight(tl, document.getElementById("light-layer"), dur, "divine", { seed: 1201 });
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["beat02"] = tl;
+    })();
+  </script>
+</template>

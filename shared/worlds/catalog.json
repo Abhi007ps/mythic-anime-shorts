@@ -185,6 +185,362 @@
       ],
       "palette": "ROYAL_SANDSTONE",
       "source_episode": "ep07"
+    },
+    {
+      "filename": "bgs/bg-dark-forest-embers.png",
+      "layer": "bg",
+      "tags": [
+        "forest",
+        "night",
+        "embers",
+        "kurukshetra-crimson"
+      ],
+      "palette": "KURUKSHETRA_CRIMSON",
+      "source_episode": "ep09"
+    },
+    {
+      "filename": "bgs/bg-ashram-drona-arjuna.png",
+      "layer": "bg",
+      "tags": [
+        "ashram",
+        "archery",
+        "dusk",
+        "silhouette"
+      ],
+      "palette": "KURUKSHETRA_CRIMSON",
+      "source_episode": "ep09"
+    },
+    {
+      "filename": "bgs/bg-forest-clay-idol.png",
+      "layer": "bg",
+      "tags": [
+        "forest",
+        "idol",
+        "diya",
+        "night"
+      ],
+      "palette": "KURUKSHETRA_CRIMSON",
+      "source_episode": "ep09"
+    },
+    {
+      "filename": "bgs/bg-nishada-banners.png",
+      "layer": "bg",
+      "tags": [
+        "kingdom",
+        "banners",
+        "fortress",
+        "dusk"
+      ],
+      "palette": "KURUKSHETRA_CRIMSON",
+      "source_episode": "ep09"
+    },
+    {
+      "filename": "bgs/bg-bharatvarsha-map.png",
+      "layer": "bg",
+      "tags": [
+        "map",
+        "bharatvarsha",
+        "parchment",
+        "geopolitics"
+      ],
+      "palette": "KURUKSHETRA_CRIMSON",
+      "source_episode": "ep09"
+    },
+    {
+      "filename": "bgs/bg-hastinapur-throne.png",
+      "layer": "bg",
+      "tags": [
+        "palace",
+        "throne",
+        "hastinapur",
+        "pillars"
+      ],
+      "palette": "KURUKSHETRA_CRIMSON",
+      "source_episode": "ep09"
+    },
+    {
+      "filename": "bgs/bg-battlefield-inferno.png",
+      "layer": "bg",
+      "tags": [
+        "battlefield",
+        "fire",
+        "lightning",
+        "kurukshetra"
+      ],
+      "palette": "KURUKSHETRA_CRIMSON",
+      "source_episode": "ep09"
+    },
+    {
+      "filename": "bgs/bg-lanka-battlefield-dusk.png",
+      "layer": "bg",
+      "tags": [
+        "lanka",
+        "battlefield",
+        "dusk",
+        "embers"
+      ],
+      "palette": "MONSOON_GOLD",
+      "source_episode": "ep09"
+    },
+    {
+      "filename": "bgs/bg-lanka-golden-temple.png",
+      "layer": "bg",
+      "tags": [
+        "lanka",
+        "temple",
+        "golden",
+        "dawn"
+      ],
+      "palette": "MONSOON_GOLD",
+      "source_episode": "ep09"
+    },
+    {
+      "filename": "bgs/bg-burning-lanka-towers.png",
+      "layer": "bg",
+      "tags": [
+        "lanka",
+        "fire",
+        "towers",
+        "destruction"
+      ],
+      "palette": "MONSOON_GOLD",
+      "source_episode": "ep09"
+    },
+    {
+      "filename": "bgs/bg-moonlit-ash-camp.png",
+      "layer": "bg",
+      "tags": [
+        "camp",
+        "moonlight",
+        "ash",
+        "night"
+      ],
+      "palette": "MONSOON_GOLD",
+      "source_episode": "ep09"
+    },
+    {
+      "filename": "props/prop-ram-golden-arrow.png",
+      "layer": "prop",
+      "tags": [
+        "arrow",
+        "brahmastra",
+        "golden",
+        "transparent-cutout"
+      ],
+      "palette": "MONSOON_GOLD",
+      "source_episode": "ep09"
+    },
+    {
+      "filename": "bgs/bg_cave_entrance_mist.png",
+      "layer": "bg",
+      "tags": [
+        "cave",
+        "himalayas",
+        "mist",
+        "torchlight",
+        "loop"
+      ],
+      "palette": "HIMALAYAN_SAFFRON",
+      "source_episode": "ep09"
+    },
+    {
+      "filename": "bgs/bg_cave_torch_interior.png",
+      "layer": "bg",
+      "tags": [
+        "cave",
+        "torch",
+        "limestone",
+        "interior"
+      ],
+      "palette": "HIMALAYAN_SAFFRON",
+      "source_episode": "ep09"
+    },
+    {
+      "filename": "bgs/bg_himalayan_mist_aura.png",
+      "layer": "bg",
+      "tags": [
+        "himalayas",
+        "peaks",
+        "mist",
+        "divine-aura"
+      ],
+      "palette": "HIMALAYAN_SAFFRON",
+      "source_episode": "ep09"
+    },
+    {
+      "filename": "bgs/bg_uttarakhand_scroll_map.png",
+      "layer": "bg",
+      "tags": [
+        "map",
+        "uttarakhand",
+        "pithoragarh",
+        "scroll"
+      ],
+      "palette": "HIMALAYAN_SAFFRON",
+      "source_episode": "ep09"
+    },
+    {
+      "filename": "bgs/bg_limestone_tunnel_descent.png",
+      "layer": "bg",
+      "tags": [
+        "tunnel",
+        "limestone",
+        "stairs",
+        "underground"
+      ],
+      "palette": "HIMALAYAN_SAFFRON",
+      "source_episode": "ep09"
+    },
+    {
+      "filename": "bgs/bg_patal_bhuvaneshwar_cavern.png",
+      "layer": "bg",
+      "tags": [
+        "cavern",
+        "patal-bhuvaneshwar",
+        "diyas",
+        "temple"
+      ],
+      "palette": "HIMALAYAN_SAFFRON",
+      "source_episode": "ep09"
+    },
+    {
+      "filename": "bgs/bg_brahmakamal_ceiling.png",
+      "layer": "bg",
+      "tags": [
+        "brahmakamal",
+        "lotus",
+        "stone",
+        "ceiling"
+      ],
+      "palette": "HIMALAYAN_SAFFRON",
+      "source_episode": "ep09"
+    },
+    {
+      "filename": "props/prop_amrit_droplet.png",
+      "layer": "prop",
+      "tags": [
+        "droplet",
+        "amrit",
+        "water",
+        "transparent-cutout"
+      ],
+      "palette": "HIMALAYAN_SAFFRON",
+      "source_episode": "ep09"
+    },
+    {
+      "filename": "bgs/puri-temple-twilight.png",
+      "layer": "bg",
+      "tags": [
+        "puri",
+        "jagannath",
+        "temple",
+        "twilight",
+        "loop"
+      ],
+      "palette": "MONSOON_GOLD",
+      "source_episode": "ep11"
+    },
+    {
+      "filename": "bgs/temple-corridor-night.png",
+      "layer": "bg",
+      "tags": [
+        "temple",
+        "corridor",
+        "night",
+        "diya",
+        "sanctum"
+      ],
+      "palette": "MONSOON_GOLD",
+      "source_episode": "ep11"
+    },
+    {
+      "filename": "bgs/dwarka-ocean-pyre.png",
+      "layer": "bg",
+      "tags": [
+        "dwarka",
+        "ocean",
+        "pyre",
+        "embers",
+        "night"
+      ],
+      "palette": "MONSOON_GOLD",
+      "source_episode": "ep11"
+    },
+    {
+      "filename": "bgs/india-coastal-map-blank.png",
+      "layer": "bg",
+      "tags": [
+        "map",
+        "india",
+        "coast",
+        "dwarka",
+        "puri",
+        "text-free"
+      ],
+      "palette": "MONSOON_GOLD",
+      "source_episode": "ep11"
+    },
+    {
+      "filename": "bgs/cosmic-lotus-starfield.png",
+      "layer": "bg",
+      "tags": [
+        "cosmic",
+        "lotus",
+        "brahmalok",
+        "starfield",
+        "loop"
+      ],
+      "palette": "MONSOON_GOLD",
+      "source_episode": "ep11"
+    },
+    {
+      "filename": "bgs/earth-eras-spinning.png",
+      "layer": "bg",
+      "tags": [
+        "earth",
+        "cosmos",
+        "time-dilation",
+        "space"
+      ],
+      "palette": "MONSOON_GOLD",
+      "source_episode": "ep11"
+    },
+    {
+      "filename": "bgs/brahmalok-golden-court.png",
+      "layer": "bg",
+      "tags": [
+        "brahmalok",
+        "palace",
+        "pillars",
+        "celestial"
+      ],
+      "palette": "MONSOON_GOLD",
+      "source_episode": "ep11"
+    },
+    {
+      "filename": "bgs/dwapara-palace-terrace.png",
+      "layer": "bg",
+      "tags": [
+        "dwapara",
+        "palace",
+        "terrace",
+        "sunbeams"
+      ],
+      "palette": "MONSOON_GOLD",
+      "source_episode": "ep11"
+    },
+    {
+      "filename": "bgs/purana-scroll-cosmos.png",
+      "layer": "bg",
+      "tags": [
+        "scroll",
+        "purana",
+        "parchment",
+        "text-free",
+        "cosmos"
+      ],
+      "palette": "MONSOON_GOLD",
+      "source_episode": "ep11"
     }
   ]
 }

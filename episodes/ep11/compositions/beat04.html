@@ -1,0 +1,48 @@
+<template>
+  <style>
+    #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: transparent; }
+    #scene-grade { position: absolute; inset: 0; overflow: hidden; filter: contrast(1.08) saturate(1.12); clip-path: inset(0 0 0 100%); }
+    #camera { position: absolute; inset: 0; transform-origin: 65% 50%; }
+    .bg-layer { position: absolute; width: 126%; height: 126%; left: -13%; top: -13%; object-fit: cover; }
+    #pillar-wiper {
+      position: absolute; top: -60px; height: 2040px; width: 340px; left: 1080px;
+      object-fit: cover; pointer-events: none; z-index: 30;
+      filter: drop-shadow(-18px 0 28px rgba(0, 0, 0, 0.75));
+    }
+    #light-layer, #dust-front { position: absolute; inset: 0; pointer-events: none; }
+  </style>
+  <div id="root" data-composition-id="beat04" data-width="1080" data-height="1920">
+    <div id="scene-grade">
+      <div id="camera">
+        <img id="bg" class="bg-layer" src="assets/beat04_brahmalok_palace_walk.png" alt="King Kakudmi and Revati walking in golden Brahmalok court" />
+        <div id="light-layer"></div>
+        <div id="dust-front"></div>
+      </div>
+    </div>
+    <img id="pillar-wiper" src="assets/royal-stone-pillar.png" alt="" />
+  </div>
+  <script src="assets/vfx/vfx-kit.js"></script>
+  <script src="assets/vfx/living-motion-kit.js"></script>
+  <script>
+    (function () {
+      const dur = 2.1;
+      const tl = gsap.timeline({ paused: true });
+      const grade = document.getElementById("scene-grade");
+      const wiper = document.getElementById("pillar-wiper");
+      const camera = document.getElementById("camera");
+      const bg = document.getElementById("bg");
+
+      // OBJECT_PASS_WIPE (identical 0.34s power4.inOut timing on clipPath + pillar wiper)
+      tl.fromTo(grade, { clipPath: "inset(0 0 0 100%)" }, { clipPath: "inset(0 0 0 0%)", duration: 0.34, ease: "power4.inOut", immediateRender: false }, 0)
+        .fromTo(wiper, { x: 0 }, { x: -1460, duration: 0.34, ease: "power4.inOut", immediateRender: false }, 0)
+        // Pan Right camera
+        .fromTo(camera, { x: -34, scale: 1.04 }, { x: 24, scale: 1.09, duration: dur, ease: "power1.inOut" }, 0);
+
+      LivingMotionKit.applyClothFlameRipple(tl, document.getElementById("light-layer"), dur, 0.35, { seed: 1401 });
+      LivingMotionKit.applyDynamicLight(tl, document.getElementById("light-layer"), dur, "divine", { seed: 1402 });
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["beat04"] = tl;
+    })();
+  </script>
+</template>

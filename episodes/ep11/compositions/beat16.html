@@ -1,0 +1,60 @@
+<template>
+  <style>
+    #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: transparent; }
+    #scene-grade { position: absolute; inset: 0; overflow: hidden; filter: contrast(1.08) saturate(1.12); }
+    #camera { position: absolute; inset: 0; transform-origin: 50% 48%; }
+    .bg-layer { position: absolute; width: 126%; height: 126%; left: -13%; top: -13%; object-fit: cover; }
+    #kalachakra-svg {
+      position: absolute; left: 50%; top: 50%; width: 920px; height: 920px;
+      margin-left: -460px; margin-top: -460px; pointer-events: none; opacity: 0.72;
+      mix-blend-mode: screen;
+    }
+    #dust-back, #dust-front, #light-layer { position: absolute; inset: 0; pointer-events: none; }
+  </style>
+  <div id="root" data-composition-id="beat16" data-width="1080" data-height="1920">
+    <div id="scene-grade">
+      <div id="camera">
+        <img id="bg" class="bg-layer" src="assets/beat01_lotus_cosmic_zoom.png" alt="Cosmic pull-back into golden lotus starfield loop" />
+        <div id="dust-back"></div>
+        <svg id="kalachakra-svg" viewBox="0 0 400 400" aria-hidden="true">
+          <g id="kala-outer" style="transform-origin: 200px 200px;">
+            <circle cx="200" cy="200" r="184" fill="none" stroke="#38d6ff" stroke-width="2.2" stroke-dasharray="18 10 6 10" opacity="0.75" />
+            <circle cx="200" cy="200" r="162" fill="none" stroke="#ffd24a" stroke-width="1.6" stroke-dasharray="4 12" opacity="0.85" />
+          </g>
+          <g id="kala-inner" style="transform-origin: 200px 200px;">
+            <circle cx="200" cy="200" r="118" fill="none" stroke="#ffd24a" stroke-width="2.5" opacity="0.7" />
+            <polygon points="200,88 214,186 312,200 214,214 200,312 186,214 88,200 186,186" fill="none" stroke="#38d6ff" stroke-width="1.8" opacity="0.65" />
+          </g>
+        </svg>
+        <div id="light-layer"></div>
+        <div id="dust-front"></div>
+      </div>
+    </div>
+  </div>
+  <script src="assets/vfx/vfx-kit.js"></script>
+  <script src="assets/vfx/living-motion-kit.js"></script>
+  <script>
+    (function () {
+      const dur = 2.834;
+      const tl = gsap.timeline({ paused: true });
+      const root = document.getElementById("root");
+      const camera = document.getElementById("camera");
+      const bg = document.getElementById("bg");
+      const kalaOuter = document.getElementById("kala-outer");
+      const kalaInner = document.getElementById("kala-inner");
+
+      // WHIP_TRANSITION entry (0.28s) + Pull-Back + 0.35s LOOP_BRIDGE into Frame 0 (scale: 1.04, y: 18)
+      tl.fromTo(root, { x: -1080, scaleX: 1.18 }, { x: 0, scaleX: 1, duration: 0.28, ease: "power4.out", immediateRender: false }, 0)
+        .fromTo(camera, { scale: 1.24, y: -24 }, { scale: 1.08, y: 8, duration: dur - 0.35, ease: "power1.inOut" }, 0)
+        .to(camera, { scale: 1.04, y: 18, duration: 0.35, ease: "power2.inOut" }, dur - 0.35)
+        .fromTo(bg, { scale: 1.08 }, { scale: 1.0, duration: dur, ease: "none" }, 0)
+        .fromTo(kalaOuter, { rotation: -210 }, { rotation: 0, duration: dur, ease: "none" }, 0)
+        .fromTo(kalaInner, { rotation: 28 }, { rotation: 0, duration: dur, ease: "none" }, 0);
+
+      LivingMotionKit.applyDynamicLight(tl, document.getElementById("light-layer"), dur, "divine", { seed: 2601 });
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["beat16"] = tl;
+    })();
+  </script>
+</template>

@@ -1,0 +1,903 @@
+{
+  "episode": "ep11",
+  "title": "रेवती और पुराणों का टाइम ट्रैवल (~40 Seconds)",
+  "total_duration": 36.834,
+  "cue_count": 32,
+  "cues": [
+    {
+      "id": "cap-1",
+      "start": 0.0,
+      "end": 1.16,
+      "text": "सिर्फ़ कुछ मिनटों के",
+      "section_index": 1,
+      "words": [
+        {
+          "word": "सिर्फ़",
+          "start": 0.0,
+          "end": 0.29
+        },
+        {
+          "word": "कुछ",
+          "start": 0.29,
+          "end": 0.58
+        },
+        {
+          "word": "मिनटों",
+          "start": 0.58,
+          "end": 0.87
+        },
+        {
+          "word": "के",
+          "start": 0.87,
+          "end": 1.16
+        }
+      ]
+    },
+    {
+      "id": "cap-2",
+      "start": 1.16,
+      "end": 2.66,
+      "text": "इंतज़ार में... धरती पर",
+      "section_index": 1,
+      "words": [
+        {
+          "word": "इंतज़ार",
+          "start": 1.16,
+          "end": 1.535
+        },
+        {
+          "word": "में...",
+          "start": 1.535,
+          "end": 1.91
+        },
+        {
+          "word": "धरती",
+          "start": 1.91,
+          "end": 2.285
+        },
+        {
+          "word": "पर",
+          "start": 2.285,
+          "end": 2.66
+        }
+      ]
+    },
+    {
+      "id": "cap-3",
+      "start": 2.66,
+      "end": 3.94,
+      "text": "करोड़ों साल बीत गए!",
+      "section_index": 1,
+      "words": [
+        {
+          "word": "करोड़ों",
+          "start": 2.66,
+          "end": 2.98
+        },
+        {
+          "word": "साल",
+          "start": 2.98,
+          "end": 3.3
+        },
+        {
+          "word": "बीत",
+          "start": 3.3,
+          "end": 3.62
+        },
+        {
+          "word": "गए!",
+          "start": 3.62,
+          "end": 3.94
+        }
+      ]
+    },
+    {
+      "id": "cap-4",
+      "start": 4.32,
+      "end": 5.7,
+      "text": "राजा ककुद्मी अपनी बेटी",
+      "section_index": 2,
+      "words": [
+        {
+          "word": "राजा",
+          "start": 4.32,
+          "end": 4.665
+        },
+        {
+          "word": "ककुद्मी",
+          "start": 4.665,
+          "end": 5.01
+        },
+        {
+          "word": "अपनी",
+          "start": 5.01,
+          "end": 5.355
+        },
+        {
+          "word": "बेटी",
+          "start": 5.355,
+          "end": 5.7
+        }
+      ]
+    },
+    {
+      "id": "cap-5",
+      "start": 5.7,
+      "end": 6.76,
+      "text": "रेवती का वर ढूँढते",
+      "section_index": 2,
+      "words": [
+        {
+          "word": "रेवती",
+          "start": 5.7,
+          "end": 5.965
+        },
+        {
+          "word": "का",
+          "start": 5.965,
+          "end": 6.23
+        },
+        {
+          "word": "वर",
+          "start": 6.23,
+          "end": 6.495
+        },
+        {
+          "word": "ढूँढते",
+          "start": 6.495,
+          "end": 6.76
+        }
+      ]
+    },
+    {
+      "id": "cap-6",
+      "start": 6.76,
+      "end": 8.13,
+      "text": "हुए सीधे ब्रह्मलोक पहुँच",
+      "section_index": 2,
+      "words": [
+        {
+          "word": "हुए",
+          "start": 6.76,
+          "end": 7.103
+        },
+        {
+          "word": "सीधे",
+          "start": 7.103,
+          "end": 7.445
+        },
+        {
+          "word": "ब्रह्मलोक",
+          "start": 7.445,
+          "end": 7.788
+        },
+        {
+          "word": "पहुँच",
+          "start": 7.788,
+          "end": 8.13
+        }
+      ]
+    },
+    {
+      "id": "cap-7",
+      "start": 8.13,
+      "end": 8.56,
+      "text": "गए।",
+      "section_index": 2,
+      "words": [
+        {
+          "word": "गए।",
+          "start": 8.13,
+          "end": 8.56
+        }
+      ]
+    },
+    {
+      "id": "cap-8",
+      "start": 8.56,
+      "end": 9.7,
+      "text": "वहाँ संगीत चल रहा",
+      "section_index": 3,
+      "words": [
+        {
+          "word": "वहाँ",
+          "start": 8.56,
+          "end": 8.845
+        },
+        {
+          "word": "संगीत",
+          "start": 8.845,
+          "end": 9.13
+        },
+        {
+          "word": "चल",
+          "start": 9.13,
+          "end": 9.415
+        },
+        {
+          "word": "रहा",
+          "start": 9.415,
+          "end": 9.7
+        }
+      ]
+    },
+    {
+      "id": "cap-9",
+      "start": 9.7,
+      "end": 10.56,
+      "text": "था, तो वो बस",
+      "section_index": 3,
+      "words": [
+        {
+          "word": "था,",
+          "start": 9.7,
+          "end": 9.915
+        },
+        {
+          "word": "तो",
+          "start": 9.915,
+          "end": 10.13
+        },
+        {
+          "word": "वो",
+          "start": 10.13,
+          "end": 10.345
+        },
+        {
+          "word": "बस",
+          "start": 10.345,
+          "end": 10.56
+        }
+      ]
+    },
+    {
+      "id": "cap-10",
+      "start": 10.56,
+      "end": 11.33,
+      "text": "कुछ पल रुके।",
+      "section_index": 3,
+      "words": [
+        {
+          "word": "कुछ",
+          "start": 10.56,
+          "end": 10.817
+        },
+        {
+          "word": "पल",
+          "start": 10.817,
+          "end": 11.073
+        },
+        {
+          "word": "रुके।",
+          "start": 11.073,
+          "end": 11.33
+        }
+      ]
+    },
+    {
+      "id": "cap-11",
+      "start": 11.33,
+      "end": 12.38,
+      "text": "पर उन कुछ पलों",
+      "section_index": 3,
+      "words": [
+        {
+          "word": "पर",
+          "start": 11.33,
+          "end": 11.593
+        },
+        {
+          "word": "उन",
+          "start": 11.593,
+          "end": 11.855
+        },
+        {
+          "word": "कुछ",
+          "start": 11.855,
+          "end": 12.117
+        },
+        {
+          "word": "पलों",
+          "start": 12.117,
+          "end": 12.38
+        }
+      ]
+    },
+    {
+      "id": "cap-12",
+      "start": 12.38,
+      "end": 13.71,
+      "text": "ने उनकी पूरी दुनिया",
+      "section_index": 3,
+      "words": [
+        {
+          "word": "ने",
+          "start": 12.38,
+          "end": 12.713
+        },
+        {
+          "word": "उनकी",
+          "start": 12.713,
+          "end": 13.045
+        },
+        {
+          "word": "पूरी",
+          "start": 13.045,
+          "end": 13.378
+        },
+        {
+          "word": "दुनिया",
+          "start": 13.378,
+          "end": 13.71
+        }
+      ]
+    },
+    {
+      "id": "cap-13",
+      "start": 13.71,
+      "end": 14.38,
+      "text": "मिटा दी!",
+      "section_index": 3,
+      "words": [
+        {
+          "word": "मिटा",
+          "start": 13.71,
+          "end": 14.045
+        },
+        {
+          "word": "दी!",
+          "start": 14.045,
+          "end": 14.38
+        }
+      ]
+    },
+    {
+      "id": "cap-14",
+      "start": 14.38,
+      "end": 15.31,
+      "text": "राजा ने वर के",
+      "section_index": 4,
+      "words": [
+        {
+          "word": "राजा",
+          "start": 14.38,
+          "end": 14.613
+        },
+        {
+          "word": "ने",
+          "start": 14.613,
+          "end": 14.845
+        },
+        {
+          "word": "वर",
+          "start": 14.845,
+          "end": 15.078
+        },
+        {
+          "word": "के",
+          "start": 15.078,
+          "end": 15.31
+        }
+      ]
+    },
+    {
+      "id": "cap-15",
+      "start": 15.31,
+      "end": 16.06,
+      "text": "नाम गिनाए,",
+      "section_index": 4,
+      "words": [
+        {
+          "word": "नाम",
+          "start": 15.31,
+          "end": 15.685
+        },
+        {
+          "word": "गिनाए,",
+          "start": 15.685,
+          "end": 16.06
+        }
+      ]
+    },
+    {
+      "id": "cap-16",
+      "start": 16.06,
+      "end": 17.05,
+      "text": "तो ब्रह्मा जी हँस",
+      "section_index": 4,
+      "words": [
+        {
+          "word": "तो",
+          "start": 16.06,
+          "end": 16.307
+        },
+        {
+          "word": "ब्रह्मा",
+          "start": 16.307,
+          "end": 16.555
+        },
+        {
+          "word": "जी",
+          "start": 16.555,
+          "end": 16.803
+        },
+        {
+          "word": "हँस",
+          "start": 16.803,
+          "end": 17.05
+        }
+      ]
+    },
+    {
+      "id": "cap-17",
+      "start": 17.05,
+      "end": 18.39,
+      "text": "पड़े—'उनके वंश तक ख़त्म",
+      "section_index": 4,
+      "words": [
+        {
+          "word": "पड़े—'उनके",
+          "start": 17.05,
+          "end": 17.385
+        },
+        {
+          "word": "वंश",
+          "start": 17.385,
+          "end": 17.72
+        },
+        {
+          "word": "तक",
+          "start": 17.72,
+          "end": 18.055
+        },
+        {
+          "word": "ख़त्म",
+          "start": 18.055,
+          "end": 18.39
+        }
+      ]
+    },
+    {
+      "id": "cap-18",
+      "start": 18.39,
+      "end": 18.86,
+      "text": "हो चुके हैं!",
+      "section_index": 4,
+      "words": [
+        {
+          "word": "हो",
+          "start": 18.39,
+          "end": 18.547
+        },
+        {
+          "word": "चुके",
+          "start": 18.547,
+          "end": 18.703
+        },
+        {
+          "word": "हैं!",
+          "start": 18.703,
+          "end": 18.86
+        }
+      ]
+    },
+    {
+      "id": "cap-19",
+      "start": 18.86,
+      "end": 20.75,
+      "text": "धरती पर सत्ताईस महायुग",
+      "section_index": 4,
+      "words": [
+        {
+          "word": "धरती",
+          "start": 18.86,
+          "end": 19.332
+        },
+        {
+          "word": "पर",
+          "start": 19.332,
+          "end": 19.805
+        },
+        {
+          "word": "सत्ताईस",
+          "start": 19.805,
+          "end": 20.277
+        },
+        {
+          "word": "महायुग",
+          "start": 20.277,
+          "end": 20.75
+        }
+      ]
+    },
+    {
+      "id": "cap-20",
+      "start": 20.75,
+      "end": 21.25,
+      "text": "बीत गए!'",
+      "section_index": 4,
+      "words": [
+        {
+          "word": "बीत",
+          "start": 20.75,
+          "end": 21.0
+        },
+        {
+          "word": "गए!'",
+          "start": 21.0,
+          "end": 21.25
+        }
+      ]
+    },
+    {
+      "id": "cap-21",
+      "start": 21.25,
+      "end": 22.85,
+      "text": "ब्रह्मा जी बोले—अब द्वापर",
+      "section_index": 5,
+      "words": [
+        {
+          "word": "ब्रह्मा",
+          "start": 21.25,
+          "end": 21.65
+        },
+        {
+          "word": "जी",
+          "start": 21.65,
+          "end": 22.05
+        },
+        {
+          "word": "बोले—अब",
+          "start": 22.05,
+          "end": 22.45
+        },
+        {
+          "word": "द्वापर",
+          "start": 22.45,
+          "end": 22.85
+        }
+      ]
+    },
+    {
+      "id": "cap-22",
+      "start": 22.85,
+      "end": 23.35,
+      "text": "युग है,",
+      "section_index": 5,
+      "words": [
+        {
+          "word": "युग",
+          "start": 22.85,
+          "end": 23.1
+        },
+        {
+          "word": "है,",
+          "start": 23.1,
+          "end": 23.35
+        }
+      ]
+    },
+    {
+      "id": "cap-23",
+      "start": 23.35,
+      "end": 25.32,
+      "text": "श्रीकृष्ण के भाई बलराम",
+      "section_index": 5,
+      "words": [
+        {
+          "word": "श्रीकृष्ण",
+          "start": 23.35,
+          "end": 23.843
+        },
+        {
+          "word": "के",
+          "start": 23.843,
+          "end": 24.335
+        },
+        {
+          "word": "भाई",
+          "start": 24.335,
+          "end": 24.828
+        },
+        {
+          "word": "बलराम",
+          "start": 24.828,
+          "end": 25.32
+        }
+      ]
+    },
+    {
+      "id": "cap-24",
+      "start": 25.32,
+      "end": 26.0,
+      "text": "सही वर हैं।",
+      "section_index": 5,
+      "words": [
+        {
+          "word": "सही",
+          "start": 25.32,
+          "end": 25.547
+        },
+        {
+          "word": "वर",
+          "start": 25.547,
+          "end": 25.773
+        },
+        {
+          "word": "हैं।",
+          "start": 25.773,
+          "end": 26.0
+        }
+      ]
+    },
+    {
+      "id": "cap-25",
+      "start": 26.0,
+      "end": 27.26,
+      "text": "पर पुराने युग की",
+      "section_index": 5,
+      "words": [
+        {
+          "word": "पर",
+          "start": 26.0,
+          "end": 26.315
+        },
+        {
+          "word": "पुराने",
+          "start": 26.315,
+          "end": 26.63
+        },
+        {
+          "word": "युग",
+          "start": 26.63,
+          "end": 26.945
+        },
+        {
+          "word": "की",
+          "start": 26.945,
+          "end": 27.26
+        }
+      ]
+    },
+    {
+      "id": "cap-26",
+      "start": 27.26,
+      "end": 28.8,
+      "text": "रेवती इतनी लंबी थीं",
+      "section_index": 5,
+      "words": [
+        {
+          "word": "रेवती",
+          "start": 27.26,
+          "end": 27.645
+        },
+        {
+          "word": "इतनी",
+          "start": 27.645,
+          "end": 28.03
+        },
+        {
+          "word": "लंबी",
+          "start": 28.03,
+          "end": 28.415
+        },
+        {
+          "word": "थीं",
+          "start": 28.415,
+          "end": 28.8
+        }
+      ]
+    },
+    {
+      "id": "cap-27",
+      "start": 28.8,
+      "end": 29.83,
+      "text": "कि बलराम जी ने",
+      "section_index": 5,
+      "words": [
+        {
+          "word": "कि",
+          "start": 28.8,
+          "end": 29.058
+        },
+        {
+          "word": "बलराम",
+          "start": 29.058,
+          "end": 29.315
+        },
+        {
+          "word": "जी",
+          "start": 29.315,
+          "end": 29.572
+        },
+        {
+          "word": "ने",
+          "start": 29.572,
+          "end": 29.83
+        }
+      ]
+    },
+    {
+      "id": "cap-28",
+      "start": 29.83,
+      "end": 30.89,
+      "text": "अपने हल से उनका",
+      "section_index": 5,
+      "words": [
+        {
+          "word": "अपने",
+          "start": 29.83,
+          "end": 30.095
+        },
+        {
+          "word": "हल",
+          "start": 30.095,
+          "end": 30.36
+        },
+        {
+          "word": "से",
+          "start": 30.36,
+          "end": 30.625
+        },
+        {
+          "word": "उनका",
+          "start": 30.625,
+          "end": 30.89
+        }
+      ]
+    },
+    {
+      "id": "cap-29",
+      "start": 30.89,
+      "end": 31.86,
+      "text": "कद छोटा किया!",
+      "section_index": 5,
+      "words": [
+        {
+          "word": "कद",
+          "start": 30.89,
+          "end": 31.213
+        },
+        {
+          "word": "छोटा",
+          "start": 31.213,
+          "end": 31.537
+        },
+        {
+          "word": "किया!",
+          "start": 31.537,
+          "end": 31.86
+        }
+      ]
+    },
+    {
+      "id": "cap-30",
+      "start": 31.86,
+      "end": 33.63,
+      "text": "'इंटरस्टेलर' से हज़ारों साल",
+      "section_index": 6,
+      "words": [
+        {
+          "word": "'इंटरस्टेलर'",
+          "start": 31.86,
+          "end": 32.303
+        },
+        {
+          "word": "से",
+          "start": 32.303,
+          "end": 32.745
+        },
+        {
+          "word": "हज़ारों",
+          "start": 32.745,
+          "end": 33.188
+        },
+        {
+          "word": "साल",
+          "start": 33.188,
+          "end": 33.63
+        }
+      ]
+    },
+    {
+      "id": "cap-31",
+      "start": 33.63,
+      "end": 35.14,
+      "text": "पहले, पुराणों ने 'टाइम",
+      "section_index": 6,
+      "words": [
+        {
+          "word": "पहले,",
+          "start": 33.63,
+          "end": 34.008
+        },
+        {
+          "word": "पुराणों",
+          "start": 34.008,
+          "end": 34.385
+        },
+        {
+          "word": "ने",
+          "start": 34.385,
+          "end": 34.763
+        },
+        {
+          "word": "'टाइम",
+          "start": 34.763,
+          "end": 35.14
+        }
+      ]
+    },
+    {
+      "id": "cap-32",
+      "start": 35.14,
+      "end": 36.83,
+      "text": "डाइलेशन' दिखा दिया था—जहाँ...",
+      "section_index": 6,
+      "words": [
+        {
+          "word": "डाइलेशन'",
+          "start": 35.14,
+          "end": 35.562
+        },
+        {
+          "word": "दिखा",
+          "start": 35.562,
+          "end": 35.985
+        },
+        {
+          "word": "दिया",
+          "start": 35.985,
+          "end": 36.407
+        },
+        {
+          "word": "था—जहाँ...",
+          "start": 36.407,
+          "end": 36.83
+        }
+      ]
+    }
+  ],
+  "on_screen_triggers": [
+    {
+      "section_index": 1,
+      "section_role": "Hook",
+      "text": "कुछ मिनट = करोड़ों साल!",
+      "section_start": 0.0,
+      "section_end": 3.94,
+      "trigger_time": 0.15
+    },
+    {
+      "section_index": 3,
+      "section_role": "15s Re-Hook / Tension Spike",
+      "text": "उनकी पूरी दुनिया मिट गई!",
+      "section_start": 8.56,
+      "section_end": 14.38,
+      "trigger_time": 12.75
+    },
+    {
+      "section_index": 4,
+      "section_role": "The Cosmic Shock",
+      "text": "27 महायुग बीत चुके हैं!",
+      "section_start": 14.38,
+      "section_end": 21.25,
+      "trigger_time": 19.5
+    },
+    {
+      "section_index": 5,
+      "section_role": "The Climax — Balarama & The Height Twist",
+      "text": "बलराम का हल + कद का रहस्य",
+      "section_start": 21.25,
+      "section_end": 31.86,
+      "trigger_time": 24.8
+    },
+    {
+      "section_index": 6,
+      "section_role": "Seamless Loop Ending",
+      "text": "पुराणों का Time Dilation!",
+      "section_start": 31.86,
+      "section_end": 36.834,
+      "trigger_time": 34.4
+    }
+  ]
+}

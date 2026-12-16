@@ -473,6 +473,156 @@
         "swoosh"
       ],
       "license": "CC0"
+    },
+    {
+      "id": "bow-draw",
+      "file": "bow-draw.mp3",
+      "path": "shared/sfx/bow-draw.mp3",
+      "category": "impacts",
+      "durationSeconds": 2.592,
+      "recommendedVolume": 0.35,
+      "whenToUse": "CC0 Freesound SFX for 'archery bow' (Bow Drawn).",
+      "freesoundId": 490556,
+      "tags": [
+        "archery",
+        "bow",
+        "draw",
+        "hunting",
+        "shooting",
+        "tension",
+        "weapons"
+      ],
+      "license": "CC0"
+    },
+    {
+      "id": "heartbeat-deep",
+      "file": "heartbeat-deep.mp3",
+      "path": "shared/sfx/heartbeat-deep.mp3",
+      "category": "impacts",
+      "durationSeconds": 1.8,
+      "recommendedVolume": 0.35,
+      "whenToUse": "CC0 Freesound SFX for 'deep slow heartbeat pulse' (Slow Heartbeat - Deep Steady Pulse).",
+      "freesoundId": 877805,
+      "tags": [
+        "cinematic",
+        "foley",
+        "heart",
+        "heartbeat",
+        "horror",
+        "medical",
+        "sfxfree",
+        "slow",
+        "suspense"
+      ],
+      "license": "CC0"
+    },
+    {
+      "id": "water-drop",
+      "file": "water-drop.mp3",
+      "path": "shared/sfx/water-drop.mp3",
+      "category": "ambience",
+      "durationSeconds": 37.912,
+      "recommendedVolume": 0.3,
+      "whenToUse": "CC0 Freesound SFX for 'water droplet echo' (Water_dripping_echoing.wav).",
+      "freesoundId": 166326,
+      "tags": [
+        "drip",
+        "dripping",
+        "drop",
+        "droplet",
+        "dropping",
+        "echo",
+        "reverb",
+        "water"
+      ],
+      "license": "CC0"
+    },
+    {
+      "id": "wood-door-slam",
+      "file": "wood-door-slam.mp3",
+      "path": "shared/sfx/wood-door-slam.mp3",
+      "category": "impacts",
+      "durationSeconds": 1.12,
+      "recommendedVolume": 0.35,
+      "whenToUse": "CC0 Freesound SFX for 'heavy wooden door slam' (door-open.wav).",
+      "freesoundId": 107640,
+      "tags": [
+        "close",
+        "closing",
+        "door",
+        "gate",
+        "heavy",
+        "open",
+        "opening",
+        "portal",
+        "quick",
+        "slide"
+      ],
+      "license": "CC0"
+    },
+    {
+      "id": "power-down",
+      "file": "power-down.mp3",
+      "path": "shared/sfx/power-down.mp3",
+      "category": "impacts",
+      "durationSeconds": 4.39,
+      "recommendedVolume": 0.35,
+      "whenToUse": "CC0 Freesound SFX for 'power down' (Power Down).",
+      "freesoundId": 169994,
+      "tags": [
+        "Power",
+        "down",
+        "fi",
+        "off",
+        "power",
+        "sci",
+        "turn"
+      ],
+      "license": "CC0"
+    },
+    {
+      "id": "harp-gliss",
+      "file": "harp-gliss.mp3",
+      "path": "shared/sfx/harp-gliss.mp3",
+      "category": "ambience",
+      "durationSeconds": 18.065,
+      "recommendedVolume": 0.3,
+      "whenToUse": "CC0 Freesound SFX for 'harp strings' (Scene Change Music (Sad).mp3).",
+      "freesoundId": 362281,
+      "tags": [
+        "Dramatic",
+        "Harp",
+        "Music",
+        "Orchestral",
+        "Sad",
+        "Scene-Change",
+        "Strings",
+        "Synthesized"
+      ],
+      "license": "CC0"
+    },
+    {
+      "id": "cosmic-whoosh",
+      "file": "cosmic-whoosh.mp3",
+      "path": "shared/sfx/cosmic-whoosh.mp3",
+      "category": "transitions",
+      "durationSeconds": 3.75,
+      "recommendedVolume": 0.55,
+      "whenToUse": "CC0 Freesound SFX for 'space whoosh' (Woosh_Low_02.wav).",
+      "freesoundId": 425700,
+      "tags": [
+        "effect",
+        "fly",
+        "future",
+        "fx",
+        "noise",
+        "scifi",
+        "sfx",
+        "soundeffect",
+        "space",
+        "swash"
+      ],
+      "license": "CC0"
     }
   ],
   "bgm": [

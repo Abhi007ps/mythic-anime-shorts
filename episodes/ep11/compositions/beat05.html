@@ -1,0 +1,71 @@
+<template>
+  <style>
+    #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: transparent; }
+    #scene-grade { position: absolute; inset: 0; overflow: hidden; filter: contrast(1.08) saturate(1.12); clip-path: circle(0% at 50% 45%); }
+    #camera { position: absolute; inset: 0; transform-origin: 42% 48%; }
+    .bg-layer { position: absolute; width: 126%; height: 126%; left: -13%; top: -13%; object-fit: cover; }
+    #char-wrap {
+      position: absolute; left: -60px; bottom: 0; width: 960px; height: 1520px;
+      pointer-events: none;
+    }
+    #char-harp {
+      width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%;
+      filter: drop-shadow(0 0 28px rgba(56, 214, 255, 0.35)) drop-shadow(0 0 14px rgba(255, 210, 74, 0.4));
+      opacity: 1;
+    }
+    #char-mist {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 480px;
+      background: linear-gradient(to top, rgba(9, 8, 20, 0.94) 0%, rgba(19, 34, 66, 0.55) 45%, transparent 100%);
+      pointer-events: none; z-index: 12;
+    }
+    #mandala-ring {
+      position: absolute; left: 50%; top: 45%; width: 980px; height: 980px;
+      margin-left: -490px; margin-top: -490px; pointer-events: none; z-index: 25; opacity: 0;
+    }
+    #dust-back, #dust-front, #light-layer { position: absolute; inset: 0; pointer-events: none; }
+  </style>
+  <div id="root" data-composition-id="beat05" data-width="1080" data-height="1920">
+    <div id="scene-grade">
+      <div id="camera">
+        <img id="bg" class="bg-layer" src="assets/divine-aura-sky.png" alt="Celestial Brahmalok golden aura sky" />
+        <div id="dust-back"></div>
+        <div id="char-wrap">
+          <img id="char-harp" src="assets/beat05_celestial_harp_cutout.png" alt="Celestial Gandharva musician playing golden harp" />
+          <div id="char-mist"></div>
+        </div>
+        <div id="light-layer"></div>
+        <div id="dust-front"></div>
+      </div>
+    </div>
+    <svg id="mandala-ring" viewBox="0 0 400 400" aria-hidden="true">
+      <circle cx="200" cy="200" r="185" fill="none" stroke="#ffd24a" stroke-width="4" stroke-dasharray="16 8" />
+    </svg>
+  </div>
+  <script src="assets/vfx/vfx-kit.js"></script>
+  <script src="assets/vfx/living-motion-kit.js"></script>
+  <script>
+    (function () {
+      const dur = 3.07;
+      const tl = gsap.timeline({ paused: true });
+      const grade = document.getElementById("scene-grade");
+      const ring = document.getElementById("mandala-ring");
+      const camera = document.getElementById("camera");
+      const bg = document.getElementById("bg");
+      const charWrap = document.getElementById("char-wrap");
+
+      // MANDALA_IRIS_REVEAL (0.36s)
+      tl.fromTo(grade, { clipPath: "circle(0% at 50% 45%)" }, { clipPath: "circle(95% at 50% 45%)", duration: 0.36, ease: "power3.out", immediateRender: false }, 0)
+        .set(ring, { opacity: 0 }, 0)
+        .fromTo(ring, { opacity: 0.9, scale: 0.25, rotation: 0 }, { opacity: 0, scale: 1.5, rotation: 90, duration: 0.38, ease: "power3.out", immediateRender: false }, 0)
+        // Push-In camera
+        .fromTo(camera, { scale: 1.0, x: 0 }, { scale: 1.12, x: 18, duration: dur, ease: "power1.inOut" }, 0);
+
+      LivingMotionKit.applyBreathing(tl, charWrap, dur, "spiritual");
+      LivingMotionKit.applyRackFocus(tl, bg, charWrap, 0.4, 1.8, { bgFromBlur: 0, bgToBlur: 3.5, fgFromBlur: 1.5, fgToBlur: 0 });
+      LivingMotionKit.applyDynamicLight(tl, document.getElementById("light-layer"), dur, "divine", { seed: 1501 });
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["beat05"] = tl;
+    })();
+  </script>
+</template>

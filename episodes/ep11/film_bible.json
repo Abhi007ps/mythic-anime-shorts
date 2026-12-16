@@ -1,0 +1,50 @@
+{
+  "episode": "ep11",
+  "title": "रेवती और पुराणों का टाइम ट्रैवल (~37 Seconds)",
+  "duration_seconds": 36.834,
+  "palette": "MONSOON_GOLD",
+  "bgm": {
+    "track": "shared/bgm/bgm-mystical.mp3",
+    "drop_at": [14.86, 24.80]
+  },
+  "signature_motif": {
+    "name": "Cosmic Kalachakra & Time-Dilation Orbit Vector",
+    "description": "An animated golden-cyan concentric Kalachakra (Wheel of Time) SVG dial whose outer Yuga rings spin at hyper-speed while the inner Brahmalok lotus-clock ticks slowly—contrasting minutes in Brahmalok against 27 Mahayugas on Earth, culminating in an animated Golden Hal (Plow) & Cosmic Shrink-Dust Vector in Act 3."
+  },
+  "act_costume_lock": {
+    "act_1": "Frame 0 cosmic lotus-to-Earth zoom (no characters spoiled). Then King Kakudmi (Satya Yuga monarch: golden mukut crown, saffron-crimson silk angavastram over white-gold dhoti, holding blank aged-parchment scroll) and towering Princess Revati (deep teal-and-gold silk saree, ornate golden crescent hair-crown, luminous amber rim light).",
+    "act_2": "Same Act 1 King Kakudmi and Princess Revati inside golden Brahmalok; Lord Brahma (four-headed creator in serene lotus posture, white beard, golden crown, saffron-gold robes, cosmic galaxies shimmering behind him).",
+    "act_3": "Dwapara Yuga Balarama (broad-shouldered warrior-prince, dark indigo topknot, blue silk dhoti and golden armor accents, holding his glowing golden Hal/plow) standing beside towering Revati (same teal-and-gold attire) as amber dust reduces her height smoothly, before pulling back into Frame 0's cosmic starfield."
+  },
+  "frame0_loop_lock": {
+    "frame_0": "Fast cosmic zoom diving from a glowing golden lotus realm through swirling starfields toward a spinning ancient Earth in deep indigo-obsidian space; zero fade-in, immediate clock-ticking + impact-deep accent, and Hook stamp at 0.15s.",
+    "final_frame": "Fast cosmic pull-back from Dwapara Yuga Earth straight into swirling galaxies and the exact golden-cyan starfield vortex of Frame 0 (36.48s-36.834s), bridging seamlessly via LOOP_BRIDGE."
+  },
+  "bespoke_transitions": [
+    "ZOOM_THROUGH",
+    "LIGHT_AURA_BLOOM",
+    "OBJECT_PASS_WIPE",
+    "MANGA_SPLIT_PANELS",
+    "WHIP_TRANSITION",
+    "INK_SLASH_WIPE",
+    "MATCH_CUT",
+    "MANDALA_IRIS_REVEAL"
+  ],
+  "avoid_from_previous": "Avoid ep08's Nabakalebara blackout pulse, bgm-mystery.mp3, temple-corridor opening, and coastal sea-chart motif.",
+  "reused_assets": [
+    "shared/worlds/bgs/divine-aura-sky.png",
+    "shared/worlds/props/royal-stone-pillar.png"
+  ],
+  "missing_sfx_to_fetch": [
+    {
+      "query": "celestial harp glissando",
+      "filename": "harp-gliss.mp3",
+      "category": "ambience"
+    },
+    {
+      "query": "cosmic space whoosh",
+      "filename": "cosmic-whoosh.mp3",
+      "category": "transitions"
+    }
+  ]
+}

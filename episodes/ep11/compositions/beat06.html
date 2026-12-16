@@ -1,0 +1,116 @@
+<template>
+  <style>
+    #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: transparent; }
+    #scene-grade { position: absolute; inset: 0; overflow: hidden; filter: contrast(1.08) saturate(1.12); background: #090814; }
+    #cosmos-bg {
+      position: absolute; width: 126%; height: 126%; left: -13%; top: -13%; object-fit: cover;
+      filter: blur(5px) brightness(0.45) saturate(1.2);
+    }
+    #cosmos-vignette {
+      position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(circle at 50% 48%, rgba(56, 214, 255, 0.14) 0%, rgba(9, 8, 20, 0.65) 65%, rgba(7, 6, 11, 0.92) 100%);
+    }
+    #bg-kala {
+      position: absolute; left: 50%; top: 48%; width: 1060px; height: 1060px;
+      margin-left: -530px; margin-top: -530px; pointer-events: none; opacity: 0.38; mix-blend-mode: screen;
+    }
+    .panel-shell {
+      position: absolute; left: 46px; width: 988px;
+      filter: drop-shadow(0 0 18px rgba(56, 214, 255, 0.32)) drop-shadow(0 18px 34px rgba(0, 0, 0, 0.9));
+    }
+    #shell-top { top: 145px; height: 670px; }
+    #shell-bot { top: 775px; height: 660px; }
+    .panel-clip { position: absolute; inset: 0; overflow: hidden; background: #090814; }
+    #clip-top { clip-path: polygon(28px 0, 100% 0, 100% calc(100% - 58px), calc(100% - 28px) calc(100% - 34px), 0 100%, 0 28px); }
+    #clip-bot { clip-path: polygon(0 46px, 28px 22px, 100% 0, 100% calc(100% - 28px), calc(100% - 28px) 100%, 0 100%); }
+    .panel-frame-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 20; }
+    .panel-bg { position: absolute; width: 120%; height: 120%; left: -10%; top: -10%; object-fit: cover; }
+    #kakudmi-wrap { position: absolute; inset: 0; pointer-events: none; }
+    #kakudmi-img {
+      position: absolute; left: 50%; transform: translateX(-50%); top: 14px; width: 760px; height: 656px;
+      object-fit: cover; object-position: 50% 18%;
+      filter: drop-shadow(0 0 22px rgba(255, 210, 74, 0.35)); opacity: 1;
+    }
+    #kakudmi-mist {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 220px;
+      background: linear-gradient(to top, rgba(9, 8, 20, 0.92) 0%, transparent 100%);
+    }
+    #eye-glow {
+      position: absolute; left: 50%; top: 226px; width: 160px; height: 48px; margin-left: -80px;
+      pointer-events: none; opacity: 0;
+    }
+    #light-layer { position: absolute; inset: 0; pointer-events: none; z-index: 25; }
+  </style>
+  <div id="root" data-composition-id="beat06" data-width="1080" data-height="1920">
+    <div id="scene-grade">
+      <img id="cosmos-bg" src="assets/beat01_lotus_cosmic_zoom.png" alt="" />
+      <div id="cosmos-vignette"></div>
+      <svg id="bg-kala" viewBox="0 0 400 400" aria-hidden="true">
+        <g id="bg-kala-spin" style="transform-origin: 200px 200px;">
+          <circle cx="200" cy="200" r="186" fill="none" stroke="#ffd24a" stroke-width="2" stroke-dasharray="16 10" />
+          <circle cx="200" cy="200" r="148" fill="none" stroke="#38d6ff" stroke-width="1.6" stroke-dasharray="6 10" />
+        </g>
+      </svg>
+
+      <div id="shell-top" class="panel-shell">
+        <div id="clip-top" class="panel-clip">
+          <img class="panel-bg" src="assets/divine-aura-sky.png" alt="Brahmalok golden aura backdrop" />
+          <div id="kakudmi-wrap">
+            <img id="kakudmi-img" src="assets/beat06_kakudmi_waiting_ecu.png" alt="King Kakudmi listening calmly in Brahmalok" />
+            <div id="kakudmi-mist"></div>
+            <div id="eye-glow"></div>
+          </div>
+        </div>
+        <svg class="panel-frame-svg" viewBox="0 0 988 670" preserveAspectRatio="none" aria-hidden="true">
+          <polygon points="28,3 985,3 985,612 960,636 3,667 3,28" fill="none" stroke="#000000" stroke-width="10" stroke-linejoin="miter" />
+          <polygon points="28,3 985,3 985,612 960,636 3,667 3,28" fill="none" stroke="#ffd24a" stroke-width="4" stroke-linejoin="miter" />
+          <polygon points="36,11 977,11 977,606 954,628 11,659 11,34" fill="none" stroke="#38d6ff" stroke-width="1.8" opacity="0.75" />
+          <polygon points="28,3 44,3 3,44 3,28" fill="#ffd24a" />
+          <polygon points="985,592 985,612 960,636 942,636" fill="#ffd24a" />
+        </svg>
+      </div>
+
+      <div id="shell-bot" class="panel-shell">
+        <div id="clip-bot" class="panel-clip">
+          <img id="earth-spin" class="panel-bg" src="assets/beat02_earth_eras_spin.png" alt="Earth spinning rapidly below" />
+        </div>
+        <svg class="panel-frame-svg" viewBox="0 0 988 660" preserveAspectRatio="none" aria-hidden="true">
+          <polygon points="3,46 28,22 985,3 985,632 960,657 3,657" fill="none" stroke="#000000" stroke-width="10" stroke-linejoin="miter" />
+          <polygon points="3,46 28,22 985,3 985,632 960,657 3,657" fill="none" stroke="#38d6ff" stroke-width="4" stroke-linejoin="miter" />
+          <polygon points="11,50 34,29 977,11 977,626 954,649 11,649" fill="none" stroke="#ffd24a" stroke-width="1.8" opacity="0.75" />
+          <polygon points="985,614 985,632 960,657 942,657" fill="#38d6ff" />
+        </svg>
+      </div>
+
+      <div id="light-layer"></div>
+    </div>
+  </div>
+  <script src="assets/vfx/vfx-kit.js"></script>
+  <script src="assets/vfx/living-motion-kit.js"></script>
+  <script>
+    (function () {
+      const dur = 1.97;
+      const tl = gsap.timeline({ paused: true });
+      const topPanel = document.getElementById("shell-top");
+      const botPanel = document.getElementById("shell-bot");
+      const cosmosBg = document.getElementById("cosmos-bg");
+      const bgKala = document.getElementById("bg-kala-spin");
+      const earthSpin = document.getElementById("earth-spin");
+      const kakudmiWrap = document.getElementById("kakudmi-wrap");
+
+      // MANGA_SPLIT_PANELS staggered snap (0.30s) + living cosmos backdrop
+      tl.fromTo(topPanel, { x: -1080, opacity: 0 }, { x: 0, opacity: 1, duration: 0.22, ease: "power4.out", immediateRender: false }, 0)
+        .fromTo(botPanel, { x: 1080, opacity: 0 }, { x: 0, opacity: 1, duration: 0.22, ease: "power4.out", immediateRender: false }, 0.08)
+        .fromTo(cosmosBg, { scale: 1.02, y: -12 }, { scale: 1.12, y: 12, duration: dur, ease: "none" }, 0)
+        .fromTo(bgKala, { rotation: 0 }, { rotation: 90, duration: dur, ease: "none" }, 0)
+        .fromTo(earthSpin, { scale: 1.05, rotation: -3 }, { scale: 1.24, rotation: 6, duration: dur, ease: "power1.in" }, 0);
+
+      LivingMotionKit.applyBreathing(tl, kakudmiWrap, dur, "drama");
+      LivingMotionKit.applyEyeGlowOrBlink(tl, document.getElementById("eye-glow"), 0.85, "blink", { color: "#ffd24a" });
+      LivingMotionKit.applyDynamicLight(tl, document.getElementById("light-layer"), dur, "divine", { seed: 1601 });
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["beat06"] = tl;
+    })();
+  </script>
+</template>

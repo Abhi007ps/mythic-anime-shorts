@@ -1,0 +1,88 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "NotoDevanagari";
+      src: url("assets/fonts/NotoSansDevanagari-Variable.ttf") format("truetype");
+      font-weight: 700 900;
+      font-style: normal;
+    }
+    #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: transparent; }
+    #scene-grade { position: absolute; inset: 0; overflow: hidden; filter: contrast(1.08) saturate(1.12); clip-path: polygon(0 0, 0 0, 0 100%, 0 100%); }
+    #camera { position: absolute; inset: 0; transform-origin: 50% 48%; }
+    .bg-layer { position: absolute; width: 126%; height: 126%; left: -13%; top: -13%; object-fit: cover; }
+    #hal-hero-svg {
+      position: absolute; left: 50%; top: 44%; width: 720px; height: 720px;
+      margin-left: -360px; margin-top: -360px; pointer-events: none; mix-blend-mode: screen; z-index: 15;
+    }
+    #slash-svg {
+      position: absolute; inset: -100px; width: 1280px; height: 2120px;
+      pointer-events: none; z-index: 30;
+    }
+    #dust-back, #dust-front, #light-layer { position: absolute; inset: 0; pointer-events: none; }
+    #stamp-12 {
+      position: absolute; left: 70px; width: 940px; top: 260px; text-align: center;
+      font-family: "NotoDevanagari", sans-serif; font-weight: 900; font-size: 52px;
+      line-height: 1.35; padding-block: 10px; color: #ffd24a;
+      -webkit-text-stroke: 4px #000000; paint-order: stroke fill;
+      text-shadow: 0 8px 20px rgba(0, 0, 0, 0.92); opacity: 0; pointer-events: none; z-index: 35;
+    }
+  </style>
+  <div id="root" data-composition-id="beat12" data-width="1080" data-height="1920">
+    <div id="scene-grade">
+      <div id="camera">
+        <img id="bg" class="bg-layer" src="assets/beat12_revati_towering_side.png" alt="Towering Revati beside Balarama touching her shoulder with golden plow" />
+        <div id="dust-back"></div>
+        <!-- Animated Climax Hero Prop: Glowing Golden Hal & Cosmic Shrink-Dust Vector -->
+        <svg id="hal-hero-svg" viewBox="0 0 400 400" aria-hidden="true">
+          <g id="hal-aura-ring" style="transform-origin: 200px 180px;">
+            <circle cx="200" cy="180" r="110" fill="none" stroke="#ffd24a" stroke-width="3" stroke-dasharray="14 8" opacity="0.85" />
+            <circle cx="200" cy="180" r="145" fill="none" stroke="#38d6ff" stroke-width="2" stroke-dasharray="6 10" opacity="0.7" />
+          </g>
+          <path id="hal-beam" d="M 90,150 Q 200,115 310,165" fill="none" stroke="#ffd24a" stroke-width="6" stroke-linecap="round" stroke-dasharray="280" stroke-dashoffset="280" />
+          <path id="shrink-arc" d="M 250,90 C 290,160 285,240 245,320" fill="none" stroke="#38d6ff" stroke-width="4" stroke-linecap="round" stroke-dasharray="260" stroke-dashoffset="260" />
+        </svg>
+        <div id="light-layer"></div>
+        <div id="dust-front"></div>
+      </div>
+    </div>
+    <svg id="slash-svg" viewBox="0 0 1080 1920" aria-hidden="true">
+      <line id="slash-line" x1="-120" y1="1820" x2="1200" y2="120" stroke="#ffd24a" stroke-width="24" stroke-linecap="round" opacity="0" />
+    </svg>
+    <div id="stamp-12">बलराम का हल + कद का रहस्य</div>
+  </div>
+  <script src="assets/vfx/vfx-kit.js"></script>
+  <script src="assets/vfx/living-motion-kit.js"></script>
+  <script>
+    (function () {
+      const dur = 3.1;
+      const tl = gsap.timeline({ paused: true });
+      const grade = document.getElementById("scene-grade");
+      const slashLine = document.getElementById("slash-line");
+      const camera = document.getElementById("camera");
+      const halRing = document.getElementById("hal-aura-ring");
+      const halBeam = document.getElementById("hal-beam");
+      const shrinkArc = document.getElementById("shrink-arc");
+      const stamp = document.getElementById("stamp-12");
+
+      // INK_SLASH_WIPE (0.30s) + Push-In + Climax Hero Prop animation
+      tl.fromTo(grade, { clipPath: "polygon(0 0, 0 0, 0 100%, 0 100%)" }, { clipPath: "polygon(0 0, 130% 0, 100% 100%, 0 100%)", duration: 0.30, ease: "power4.inOut", immediateRender: false }, 0)
+        .set(slashLine, { opacity: 0 }, 0)
+        .fromTo(slashLine, { opacity: 0.95, x: -540 }, { opacity: 0, x: 540, duration: 0.30, ease: "power4.inOut", immediateRender: false }, 0)
+        .fromTo(camera, { scale: 1.0, y: 12 }, { scale: 1.14, y: -14, duration: dur, ease: "power1.inOut" }, 0)
+        .fromTo(halRing, { rotation: 0, scale: 0.85 }, { rotation: 180, scale: 1.15, duration: dur, ease: "none" }, 0)
+        .to(halBeam, { strokeDashoffset: 0, duration: 0.85, ease: "power2.out" }, 0.35)
+        .to(shrinkArc, { strokeDashoffset: 0, duration: 1.10, ease: "power2.inOut" }, 0.60)
+        .set(stamp, { opacity: 0 }, 0)
+        .fromTo(stamp, { opacity: 0, scale: 1.24, y: -14 }, { opacity: 1, scale: 1, y: 0, duration: 0.14, ease: "power4.out", immediateRender: false }, 1.10)
+        .to(stamp, { opacity: 0, duration: 0.12, ease: "power2.in" }, dur - 0.34);
+
+      if (window.VFXKit && VFXKit.IMPACT_FLASH) {
+        VFXKit.IMPACT_FLASH(tl, grade, 1.20, { duration: 0.16, color: "#ffd24a" });
+      }
+      LivingMotionKit.applyDynamicLight(tl, document.getElementById("light-layer"), dur, "divine", { seed: 2201 });
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["beat12"] = tl;
+    })();
+  </script>
+</template>

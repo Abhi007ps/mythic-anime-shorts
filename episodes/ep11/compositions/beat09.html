@@ -1,0 +1,95 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "NotoDevanagari";
+      src: url("assets/fonts/NotoSansDevanagari-Variable.ttf") format("truetype");
+      font-weight: 700 900;
+      font-style: normal;
+    }
+    #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: transparent; }
+    #scene-grade { position: absolute; inset: 0; overflow: hidden; filter: contrast(1.08) saturate(1.12); }
+    #camera { position: absolute; inset: 0; transform-origin: 50% 42%; }
+    .bg-layer { position: absolute; width: 126%; height: 126%; left: -13%; top: -13%; object-fit: cover; }
+    #char-wrap {
+      position: absolute; left: 50%; transform: translateX(-50%); bottom: 0; width: 980px; height: 1480px;
+      pointer-events: none;
+    }
+    #char-brahma {
+      width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%;
+      filter: drop-shadow(0 0 32px rgba(255, 210, 74, 0.42)) drop-shadow(0 0 18px rgba(56, 214, 255, 0.35));
+      opacity: 1;
+    }
+    #char-mist {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 480px;
+      background: linear-gradient(to top, rgba(9, 8, 20, 0.94) 0%, rgba(19, 34, 66, 0.5) 45%, transparent 100%);
+      pointer-events: none; z-index: 12;
+    }
+    #eye-glow {
+      position: absolute; left: 50%; top: 360px; width: 220px; height: 60px; margin-left: -110px;
+      pointer-events: none; opacity: 0; z-index: 15;
+    }
+    #match-orb {
+      position: absolute; left: 50%; top: 44%; width: 260px; height: 260px;
+      margin-left: -130px; margin-top: -130px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 210, 74, 0.95) 0%, rgba(56, 214, 255, 0.45) 50%, transparent 75%);
+      mix-blend-mode: screen; pointer-events: none; opacity: 0; z-index: 25;
+    }
+    #dust-back, #dust-front, #light-layer { position: absolute; inset: 0; pointer-events: none; }
+    #stamp-09 {
+      position: absolute; left: 70px; width: 940px; top: 130px; text-align: center;
+      font-family: "NotoDevanagari", sans-serif; font-weight: 900; font-size: 54px;
+      line-height: 1.35; padding-block: 10px; color: #ffd24a;
+      -webkit-text-stroke: 4px #000000; paint-order: stroke fill;
+      text-shadow: 0 8px 20px rgba(0, 0, 0, 0.92); opacity: 0; pointer-events: none; z-index: 30;
+    }
+  </style>
+  <div id="root" data-composition-id="beat09" data-width="1080" data-height="1920">
+    <div id="scene-grade">
+      <div id="camera">
+        <img id="bg" class="bg-layer" src="assets/divine-aura-sky.png" alt="Cosmic galaxy aura behind Lord Brahma" />
+        <div id="dust-back"></div>
+        <div id="char-wrap">
+          <img id="char-brahma" src="assets/beat09_brahma_smiling_cutout.png" alt="Lord Brahma smiling gently" />
+          <div id="char-mist"></div>
+          <div id="eye-glow"></div>
+        </div>
+        <div id="light-layer"></div>
+        <div id="dust-front"></div>
+      </div>
+    </div>
+    <div id="match-orb"></div>
+    <div id="stamp-09">27 महायुग बीत चुके हैं!</div>
+  </div>
+  <script src="assets/vfx/vfx-kit.js"></script>
+  <script src="assets/vfx/living-motion-kit.js"></script>
+  <script>
+    (function () {
+      const dur = 3.2;
+      const tl = gsap.timeline({ paused: true });
+      const grade = document.getElementById("scene-grade");
+      const matchOrb = document.getElementById("match-orb");
+      const camera = document.getElementById("camera");
+      const bg = document.getElementById("bg");
+      const charWrap = document.getElementById("char-wrap");
+      const stamp = document.getElementById("stamp-09");
+
+      // MATCH_CUT (0.32s aura match) + Push-In camera
+      tl.fromTo(grade, { opacity: 0.15 }, { opacity: 1, duration: 0.28, ease: "power2.out", immediateRender: false }, 0)
+        .set(matchOrb, { opacity: 0 }, 0)
+        .fromTo(matchOrb, { opacity: 0.95, scale: 0.6 }, { opacity: 0, scale: 2.2, duration: 0.34, ease: "power2.out", immediateRender: false }, 0)
+        .fromTo(camera, { scale: 1.0, y: 10 }, { scale: 1.12, y: -16, duration: dur, ease: "power1.inOut" }, 0)
+        // Stamp at 1.30s (17.30 + 1.30 = 18.60s) in upper letterbox margin (top: 130px)
+        .set(stamp, { opacity: 0 }, 0)
+        .fromTo(stamp, { opacity: 0, scale: 1.24, y: -12 }, { opacity: 1, scale: 1, y: 0, duration: 0.14, ease: "power4.out", immediateRender: false }, 2.35)
+        .to(stamp, { opacity: 0, duration: 0.12, ease: "power2.in" }, dur - 0.34);
+
+      LivingMotionKit.applyBreathing(tl, charWrap, dur, "spiritual");
+      LivingMotionKit.applyEyeGlowOrBlink(tl, document.getElementById("eye-glow"), 0.95, "flare", { color: "#38d6ff" });
+      LivingMotionKit.applyRackFocus(tl, bg, charWrap, 0.4, 1.8, { bgFromBlur: 0, bgToBlur: 3.5, fgFromBlur: 1.2, fgToBlur: 0 });
+      LivingMotionKit.applyDynamicLight(tl, document.getElementById("light-layer"), dur, "divine", { seed: 1901 });
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["beat09"] = tl;
+    })();
+  </script>
+</template>

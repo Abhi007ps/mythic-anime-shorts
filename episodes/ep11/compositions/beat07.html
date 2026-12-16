@@ -1,0 +1,60 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "NotoDevanagari";
+      src: url("assets/fonts/NotoSansDevanagari-Variable.ttf") format("truetype");
+      font-weight: 700 900;
+      font-style: normal;
+    }
+    #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: transparent; }
+    #scene-grade { position: absolute; inset: 0; overflow: hidden; filter: contrast(1.08) saturate(1.12); }
+    #camera { position: absolute; inset: 0; transform-origin: 50% 50%; }
+    .bg-layer { position: absolute; width: 126%; height: 126%; left: -13%; top: -13%; object-fit: cover; }
+    #dust-back, #dust-front, #light-layer { position: absolute; inset: 0; pointer-events: none; }
+    #stamp-07 {
+      position: absolute; left: 70px; width: 940px; top: 260px; text-align: center;
+      font-family: "NotoDevanagari", sans-serif; font-weight: 900; font-size: 54px;
+      line-height: 1.35; padding-block: 10px; color: #ffd24a;
+      -webkit-text-stroke: 4px #000000; paint-order: stroke fill;
+      text-shadow: 0 8px 20px rgba(0, 0, 0, 0.92); opacity: 0; pointer-events: none; z-index: 30;
+    }
+  </style>
+  <div id="root" data-composition-id="beat07" data-width="1080" data-height="1920">
+    <div id="scene-grade">
+      <div id="camera">
+        <img id="bg" class="bg-layer" src="assets/beat07_earth_civilizations_dust.png" alt="Ancient Earth kingdoms dissolving into cosmic dust" />
+        <div id="dust-back"></div>
+        <div id="light-layer"></div>
+        <div id="dust-front"></div>
+      </div>
+    </div>
+    <div id="stamp-07">उनकी पूरी दुनिया मिट गई!</div>
+  </div>
+  <script src="assets/vfx/vfx-kit.js"></script>
+  <script src="assets/vfx/living-motion-kit.js"></script>
+  <script>
+    (function () {
+      const dur = 1.88;
+      const tl = gsap.timeline({ paused: true });
+      const root = document.getElementById("root");
+      const camera = document.getElementById("camera");
+      const stamp = document.getElementById("stamp-07");
+
+      // WHIP_TRANSITION entry (0.28s) + Pull-Back camera
+      tl.fromTo(root, { x: 1080, scaleX: 1.18 }, { x: 0, scaleX: 1, duration: 0.28, ease: "power4.out", immediateRender: false }, 0)
+        .fromTo(camera, { scale: 1.18, y: -16 }, { scale: 1.02, y: 12, duration: dur, ease: "power2.out" }, 0)
+        // Re-Hook Bass Drop Impact at 0.10s (13.10 + 0.10 = 14.86s)
+        .set(stamp, { opacity: 0 }, 0)
+        .fromTo(stamp, { opacity: 0, scale: 1.28, y: -16 }, { opacity: 1, scale: 1, y: 0, duration: 0.14, ease: "power4.out", immediateRender: false }, 0.08)
+        .to(stamp, { opacity: 0, duration: 0.12, ease: "power2.in" }, dur - 0.14);
+
+      if (window.VFXKit && VFXKit.IMPACT_FLASH) {
+        VFXKit.IMPACT_FLASH(tl, document.getElementById("scene-grade"), 0.10, { duration: 0.18, color: "#ffd24a" });
+      }
+      LivingMotionKit.applyDynamicLight(tl, document.getElementById("light-layer"), dur, "storm", { seed: 1701 });
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["beat07"] = tl;
+    })();
+  </script>
+</template>

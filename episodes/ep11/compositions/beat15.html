@@ -1,0 +1,129 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "NotoDevanagari";
+      src: url("assets/fonts/NotoSansDevanagari-Variable.ttf") format("truetype");
+      font-weight: 700 900;
+      font-style: normal;
+    }
+    #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: transparent; }
+    #scene-grade { position: absolute; inset: 0; overflow: hidden; filter: contrast(1.08) saturate(1.12); background: #090814; }
+    #cosmos-bg {
+      position: absolute; width: 126%; height: 126%; left: -13%; top: -13%; object-fit: cover;
+      filter: blur(5px) brightness(0.45) saturate(1.2);
+    }
+    #cosmos-vignette {
+      position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(circle at 50% 48%, rgba(255, 210, 74, 0.14) 0%, rgba(9, 8, 20, 0.65) 65%, rgba(7, 6, 11, 0.92) 100%);
+    }
+    #bg-kala {
+      position: absolute; left: 50%; top: 48%; width: 1060px; height: 1060px;
+      margin-left: -530px; margin-top: -530px; pointer-events: none; opacity: 0.42; mix-blend-mode: screen;
+    }
+    .panel-shell {
+      position: absolute; left: 46px; width: 988px;
+      filter: drop-shadow(0 0 18px rgba(255, 210, 74, 0.3)) drop-shadow(0 18px 34px rgba(0, 0, 0, 0.9));
+    }
+    #shell-top { top: 205px; height: 615px; }
+    #shell-bot { top: 785px; height: 645px; }
+    .panel-clip { position: absolute; inset: 0; overflow: hidden; background: #090814; }
+    #clip-top { clip-path: polygon(28px 0, 100% 0, 100% calc(100% - 56px), calc(100% - 28px) calc(100% - 32px), 0 100%, 0 28px); }
+    #clip-bot { clip-path: polygon(0 46px, 28px 22px, 100% 0, 100% calc(100% - 28px), calc(100% - 28px) 100%, 0 100%); }
+    .panel-frame-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 20; }
+    .panel-bg { position: absolute; width: 122%; height: 122%; left: -11%; top: -11%; object-fit: cover; }
+    #kala-mini {
+      position: absolute; left: 50%; top: 50%; width: 520px; height: 520px;
+      margin-left: -260px; margin-top: -260px; pointer-events: none; mix-blend-mode: screen; opacity: 0.85;
+    }
+    #light-layer { position: absolute; inset: 0; pointer-events: none; z-index: 25; }
+    #stamp-15 {
+      position: absolute; left: 70px; width: 940px; top: 105px; text-align: center;
+      font-family: "NotoDevanagari", sans-serif; font-weight: 900; font-size: 52px;
+      line-height: 1.35; padding-block: 10px; color: #ffd24a;
+      -webkit-text-stroke: 4px #000000; paint-order: stroke fill;
+      text-shadow: 0 8px 20px rgba(0, 0, 0, 0.92); opacity: 0; pointer-events: none; z-index: 35;
+    }
+  </style>
+  <div id="root" data-composition-id="beat15" data-width="1080" data-height="1920">
+    <div id="scene-grade">
+      <img id="cosmos-bg" src="assets/beat01_lotus_cosmic_zoom.png" alt="" />
+      <div id="cosmos-vignette"></div>
+      <svg id="bg-kala" viewBox="0 0 400 400" aria-hidden="true">
+        <g id="bg-kala-spin" style="transform-origin: 200px 200px;">
+          <circle cx="200" cy="200" r="186" fill="none" stroke="#38d6ff" stroke-width="2" stroke-dasharray="18 10" />
+          <circle cx="200" cy="200" r="148" fill="none" stroke="#ffd24a" stroke-width="1.6" stroke-dasharray="6 10" />
+        </g>
+      </svg>
+
+      <div id="shell-top" class="panel-shell">
+        <div id="clip-top" class="panel-clip">
+          <img id="scroll-img" class="panel-bg" src="assets/beat15_purana_scroll_bg.png" alt="Ancient blank Purana manuscript floating in space" />
+        </div>
+        <svg class="panel-frame-svg" viewBox="0 0 988 615" preserveAspectRatio="none" aria-hidden="true">
+          <polygon points="28,3 985,3 985,559 960,583 3,612 3,28" fill="none" stroke="#000000" stroke-width="10" stroke-linejoin="miter" />
+          <polygon points="28,3 985,3 985,559 960,583 3,612 3,28" fill="none" stroke="#ffd24a" stroke-width="4" stroke-linejoin="miter" />
+          <polygon points="36,11 977,11 977,553 954,575 11,604 11,34" fill="none" stroke="#38d6ff" stroke-width="1.8" opacity="0.75" />
+          <polygon points="28,3 44,3 3,44 3,28" fill="#ffd24a" />
+          <polygon points="985,539 985,559 960,583 942,583" fill="#ffd24a" />
+        </svg>
+      </div>
+
+      <div id="shell-bot" class="panel-shell">
+        <div id="clip-bot" class="panel-clip">
+          <img id="galaxy-img" class="panel-bg" src="assets/beat02_earth_eras_spin.png" alt="Cosmic time dilation around spinning Earth" />
+          <svg id="kala-mini" viewBox="0 0 400 400" aria-hidden="true">
+            <g id="kala-spin" style="transform-origin: 200px 200px;">
+              <circle cx="200" cy="200" r="170" fill="none" stroke="#ffd24a" stroke-width="3" stroke-dasharray="22 10" />
+              <circle cx="200" cy="200" r="130" fill="none" stroke="#38d6ff" stroke-width="2" stroke-dasharray="8 12" />
+            </g>
+          </svg>
+        </div>
+        <svg class="panel-frame-svg" viewBox="0 0 988 645" preserveAspectRatio="none" aria-hidden="true">
+          <polygon points="3,46 28,22 985,3 985,617 960,642 3,642" fill="none" stroke="#000000" stroke-width="10" stroke-linejoin="miter" />
+          <polygon points="3,46 28,22 985,3 985,617 960,642 3,642" fill="none" stroke="#38d6ff" stroke-width="4" stroke-linejoin="miter" />
+          <polygon points="11,50 34,29 977,11 977,611 954,634 11,634" fill="none" stroke="#ffd24a" stroke-width="1.8" opacity="0.75" />
+          <polygon points="985,599 985,617 960,642 942,642" fill="#38d6ff" />
+        </svg>
+      </div>
+
+      <div id="light-layer"></div>
+    </div>
+    <div id="stamp-15">पुराणों का Time Dilation!</div>
+  </div>
+  <script src="assets/vfx/vfx-kit.js"></script>
+  <script src="assets/vfx/living-motion-kit.js"></script>
+  <script>
+    (function () {
+      const dur = 2.44;
+      const tl = gsap.timeline({ paused: true });
+      const root = document.getElementById("root");
+      const topPanel = document.getElementById("shell-top");
+      const botPanel = document.getElementById("shell-bot");
+      const cosmosBg = document.getElementById("cosmos-bg");
+      const bgKala = document.getElementById("bg-kala-spin");
+      const scrollImg = document.getElementById("scroll-img");
+      const galaxyImg = document.getElementById("galaxy-img");
+      const kalaSpin = document.getElementById("kala-spin");
+      const stamp = document.getElementById("stamp-15");
+
+      // ZOOM_THROUGH entry (0.30s) + Panel Snap + living cosmos backdrop
+      tl.fromTo(root, { scale: 0.85, opacity: 0.15 }, { scale: 1, opacity: 1, duration: 0.30, ease: "power3.out", immediateRender: false }, 0)
+        .fromTo(topPanel, { y: -60 }, { y: 0, duration: 0.28, ease: "power3.out", immediateRender: false }, 0)
+        .fromTo(botPanel, { y: 60 }, { y: 0, duration: 0.28, ease: "power3.out", immediateRender: false }, 0.06)
+        .fromTo(cosmosBg, { scale: 1.02, y: 12 }, { scale: 1.12, y: -12, duration: dur, ease: "none" }, 0)
+        .fromTo(bgKala, { rotation: 0 }, { rotation: -120, duration: dur, ease: "none" }, 0)
+        .fromTo(scrollImg, { scale: 1.0 }, { scale: 1.08, duration: dur, ease: "none" }, 0)
+        .fromTo(galaxyImg, { scale: 1.08 }, { scale: 1.0, duration: dur, ease: "none" }, 0)
+        .fromTo(kalaSpin, { rotation: 0 }, { rotation: 240, duration: dur, ease: "none" }, 0)
+        // Stamp at 0.38s in upper dark margin (top: 105px)
+        .set(stamp, { opacity: 0 }, 0)
+        .fromTo(stamp, { opacity: 0, scale: 1.22, y: -10 }, { opacity: 1, scale: 1, y: 0, duration: 0.14, ease: "power4.out", immediateRender: false }, 0.38)
+        .to(stamp, { opacity: 0, duration: 0.12, ease: "power2.in" }, dur - 0.34);
+
+      LivingMotionKit.applyDynamicLight(tl, document.getElementById("light-layer"), dur, "divine", { seed: 2501 });
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["beat15"] = tl;
+    })();
+  </script>
+</template>

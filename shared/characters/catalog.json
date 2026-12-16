@@ -115,6 +115,274 @@
           "notes": "Vandi defeated recoil pose B"
         }
       ]
+    },
+    "eklavya": {
+      "name": "Eklavya",
+      "bible_section": "ep09 Eklavya",
+      "assets": [
+        {
+          "filename": "prop-eklavya-bow-hand.png",
+          "type": "cutout",
+          "angle": "close-up",
+          "expression": "hook",
+          "transparent": true,
+          "notes": "Eklavya bow-drawing close-up"
+        },
+        {
+          "filename": "char-eklavya-aiming.png",
+          "type": "cutout",
+          "angle": "three-quarter",
+          "expression": "focused",
+          "transparent": true,
+          "notes": "Eklavya aiming wooden bow"
+        },
+        {
+          "filename": "char-eklavya-kneeling.png",
+          "type": "cutout",
+          "angle": "three-quarter",
+          "expression": "devoted",
+          "transparent": true,
+          "notes": "Eklavya kneeling in reverence"
+        },
+        {
+          "filename": "char-eklavya-battle-pose-a.png",
+          "type": "cutout",
+          "angle": "low-angle",
+          "expression": "fierce",
+          "transparent": true,
+          "notes": "Eklavya battle draw Pose A"
+        },
+        {
+          "filename": "char-eklavya-battle-pose-b.png",
+          "type": "cutout",
+          "angle": "low-angle",
+          "expression": "action",
+          "transparent": true,
+          "notes": "Eklavya arrow volley release Pose B"
+        }
+      ]
+    },
+    "dronacharya": {
+      "name": "Guru Dronacharya",
+      "bible_section": "ep09 Dronacharya",
+      "assets": [
+        {
+          "filename": "char-dronacharya-stern.png",
+          "type": "cutout",
+          "angle": "front",
+          "expression": "stern",
+          "transparent": true,
+          "notes": "Stern Guru Dronacharya holding bow"
+        }
+      ]
+    },
+    "jarasandha": {
+      "name": "Emperor Jarasandha",
+      "bible_section": "ep09 Jarasandha",
+      "assets": [
+        {
+          "filename": "char-jarasandha-warlord.png",
+          "type": "cutout",
+          "angle": "front",
+          "expression": "fierce",
+          "transparent": true,
+          "notes": "Jarasandha with iron mace"
+        }
+      ]
+    },
+    "ravana": {
+      "name": "Demon King Ravana",
+      "bible_section": "ep09 Ravana",
+      "assets": [
+        {
+          "filename": "char-ravana-wounded-lying.png",
+          "type": "cutout",
+          "angle": "side",
+          "expression": "stoic",
+          "transparent": true,
+          "notes": "Wounded Ravana reclining on battlefield"
+        },
+        {
+          "filename": "char-ravana-eyes-ecu.png",
+          "type": "cutout",
+          "angle": "close-up",
+          "expression": "wise-sorrow",
+          "transparent": true,
+          "notes": "Ravana ECU piercing amber eyes"
+        }
+      ]
+    },
+    "shri_ram": {
+      "name": "Shri Ram",
+      "bible_section": "ep09 Shri Ram",
+      "assets": [
+        {
+          "filename": "char-shri-ram-calm.png",
+          "type": "cutout",
+          "angle": "three-quarter",
+          "expression": "calm",
+          "transparent": true,
+          "notes": "Calm Shri Ram with Kodanda bow lowered"
+        }
+      ]
+    },
+    "lakshmana": {
+      "name": "Lakshmana",
+      "bible_section": "ep09 Lakshmana",
+      "assets": [
+        {
+          "filename": "char-lakshmana-proud-march.png",
+          "type": "cutout",
+          "angle": "low-angle",
+          "expression": "fierce",
+          "transparent": true,
+          "notes": "Proud Lakshmana marching with bow"
+        },
+        {
+          "filename": "char-lakshmana-humble-namaskar.png",
+          "type": "cutout",
+          "angle": "front",
+          "expression": "humble",
+          "transparent": true,
+          "notes": "Humble Lakshmana with folded hands"
+        }
+      ]
+    },
+    "hanuman": {
+      "name": "Hanuman & Vanara Army",
+      "bible_section": "ep09 Hanuman",
+      "assets": [
+        {
+          "filename": "char-hanuman-vanara-charge.png",
+          "type": "cutout",
+          "angle": "low-angle",
+          "expression": "fierce",
+          "transparent": true,
+          "notes": "Hanuman raising golden gada with Vanara army"
+        }
+      ]
+    },
+    "vibhishana": {
+      "name": "Vibhishana",
+      "bible_section": "ep09 Vibhishana",
+      "assets": [
+        {
+          "filename": "char-vibhishana-solemn.png",
+          "type": "cutout",
+          "angle": "three-quarter",
+          "expression": "solemn",
+          "transparent": true,
+          "notes": "Solemn Vibhishana in royal indigo-gold robes"
+        }
+      ]
+    },
+    "shiva": {
+      "name": "Lord Shiva",
+      "bible_section": "ep09 Shiva",
+      "assets": [
+        {
+          "filename": "char_shiva_trishul_silhouette.png",
+          "type": "cutout",
+          "angle": "low-angle",
+          "expression": "fierce",
+          "transparent": true,
+          "notes": "Wrathful Shiva silhouette holding Trishul"
+        },
+        {
+          "filename": "char_shiva_eyes_ecu.png",
+          "type": "cutout",
+          "angle": "close-up",
+          "expression": "solemn",
+          "transparent": true,
+          "notes": "Shiva ECU with glowing third eye"
+        }
+      ]
+    },
+    "bal_ganesha": {
+      "name": "Bal Ganesha",
+      "bible_section": "ep09 Ganesha",
+      "assets": [
+        {
+          "filename": "char_bal_ganesha_radiant.png",
+          "type": "cutout",
+          "angle": "low-angle",
+          "expression": "serene",
+          "transparent": true,
+          "notes": "Radiant Bal Ganesha in abhaya mudra"
+        },
+        {
+          "filename": "char_adi_ganesh_shila.png",
+          "type": "cutout",
+          "angle": "front",
+          "expression": "sacred-shila",
+          "transparent": true,
+          "notes": "Sacred Adi Ganesh stone shila with marigold garland"
+        }
+      ]
+    },
+    "puri_priest": {
+      "name": "Jagannath Puri Priest (Daitapati)",
+      "bible_section": "ep11 Puri Priest",
+      "assets": [
+        {
+          "filename": "char-priest-blindfold.png",
+          "type": "cutout",
+          "angle": "front",
+          "expression": "blindfolded",
+          "transparent": true,
+          "notes": "Chest-up Daitapati priest tying silk blindfold"
+        },
+        {
+          "filename": "char-priest-shocked-hands.png",
+          "type": "cutout",
+          "angle": "three-quarter",
+          "expression": "awe",
+          "transparent": true,
+          "notes": "Chest-up blindfolded priest recoiling with silk-wrapped hands"
+        }
+      ]
+    },
+    "brahma": {
+      "name": "Lord Brahma",
+      "bible_section": "ep11 Brahma",
+      "assets": [
+        {
+          "filename": "char-brahma-smiling.png",
+          "type": "cutout",
+          "angle": "front",
+          "expression": "serene-smile",
+          "transparent": true,
+          "notes": "Waist-up four-headed Lord Brahma smiling gently with kamandalu"
+        }
+      ]
+    },
+    "kakudmi": {
+      "name": "King Kakudmi",
+      "bible_section": "ep11 Kakudmi",
+      "assets": [
+        {
+          "filename": "char-kakudmi-calm.png",
+          "type": "cutout",
+          "angle": "front",
+          "expression": "calm",
+          "transparent": true,
+          "notes": "Chest-up Satya Yuga King Kakudmi listening calmly"
+        }
+      ]
+    },
+    "balarama_revati": {
+      "name": "Balarama & Revati",
+      "bible_section": "ep11 Balarama & Revati",
+      "assets": [
+        {
+          "filename": "char-balarama-revati.png",
+          "type": "cutout",
+          "angle": "front",
+          "expression": "serene",
+          "transparent": true,
+          "notes": "Waist-up Balarama and Revati standing side by side"
+        }
+      ]
     }
   }
 }

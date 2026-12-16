@@ -1,0 +1,38 @@
+<template>
+  <style>
+    #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: transparent; }
+    #scene-grade { position: absolute; inset: 0; overflow: hidden; filter: contrast(1.08) saturate(1.12); }
+    #camera { position: absolute; inset: 0; transform-origin: 35% 55%; }
+    .bg-layer { position: absolute; width: 126%; height: 126%; left: -13%; top: -13%; object-fit: cover; }
+    #dust-back, #dust-front, #light-layer { position: absolute; inset: 0; pointer-events: none; }
+  </style>
+  <div id="root" data-composition-id="beat11" data-width="1080" data-height="1920">
+    <div id="scene-grade">
+      <div id="camera">
+        <img id="bg" class="bg-layer" src="assets/beat11_balarama_hero_bg.png" alt="Lord Balarama standing with glowing golden Hal" />
+        <div id="dust-back"></div>
+        <div id="light-layer"></div>
+        <div id="dust-front"></div>
+      </div>
+    </div>
+  </div>
+  <script src="assets/vfx/vfx-kit.js"></script>
+  <script src="assets/vfx/living-motion-kit.js"></script>
+  <script>
+    (function () {
+      const dur = 3.2;
+      const tl = gsap.timeline({ paused: true });
+      const root = document.getElementById("root");
+      const camera = document.getElementById("camera");
+
+      // WHIP_TRANSITION (0.28s) + Diagonal Drift camera
+      tl.fromTo(root, { x: -1080, scaleX: 1.18 }, { x: 0, scaleX: 1, duration: 0.28, ease: "power4.out", immediateRender: false }, 0)
+        .fromTo(camera, { x: -20, y: 18, scale: 1.04 }, { x: 24, y: -16, scale: 1.12, duration: dur, ease: "power1.inOut" }, 0);
+
+      LivingMotionKit.applyDynamicLight(tl, document.getElementById("light-layer"), dur, "divine", { seed: 2101 });
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["beat11"] = tl;
+    })();
+  </script>
+</template>

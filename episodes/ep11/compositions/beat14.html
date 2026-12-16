@@ -1,0 +1,74 @@
+<template>
+  <style>
+    #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: transparent; }
+    #scene-grade { position: absolute; inset: 0; overflow: hidden; filter: contrast(1.08) saturate(1.12); clip-path: circle(0% at 50% 45%); }
+    #camera { position: absolute; inset: 0; transform-origin: 50% 50%; }
+    .bg-layer { position: absolute; width: 126%; height: 126%; left: -13%; top: -13%; object-fit: cover; }
+    #char-wrap {
+      position: absolute; left: 50%; transform: translateX(-50%); bottom: 0; width: 1020px; height: 1460px;
+      pointer-events: none;
+    }
+    #char-couple {
+      width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%;
+      filter: drop-shadow(0 0 30px rgba(255, 210, 74, 0.4)) drop-shadow(0 0 16px rgba(56, 214, 255, 0.3));
+      opacity: 1;
+    }
+    #char-mist {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 480px;
+      background: linear-gradient(to top, rgba(9, 8, 20, 0.94) 0%, rgba(19, 34, 66, 0.52) 45%, transparent 100%);
+      pointer-events: none; z-index: 12;
+    }
+    #eye-glow {
+      position: absolute; left: 50%; top: 330px; width: 320px; height: 60px; margin-left: -160px;
+      pointer-events: none; opacity: 0; z-index: 15;
+    }
+    #mandala-ring {
+      position: absolute; left: 50%; top: 45%; width: 980px; height: 980px;
+      margin-left: -490px; margin-top: -490px; pointer-events: none; z-index: 25; opacity: 0;
+    }
+    #dust-back, #dust-front, #light-layer { position: absolute; inset: 0; pointer-events: none; }
+  </style>
+  <div id="root" data-composition-id="beat14" data-width="1080" data-height="1920">
+    <div id="scene-grade">
+      <div id="camera">
+        <img id="bg" class="bg-layer" src="assets/divine-aura-sky.png" alt="Golden divine aura sky" />
+        <div id="dust-back"></div>
+        <div id="char-wrap">
+          <img id="char-couple" src="assets/beat14_balarama_revati_portrait.png" alt="Lord Balarama and Princess Revati standing side by side" />
+          <div id="char-mist"></div>
+          <div id="eye-glow"></div>
+        </div>
+        <div id="light-layer"></div>
+        <div id="dust-front"></div>
+      </div>
+    </div>
+    <svg id="mandala-ring" viewBox="0 0 400 400" aria-hidden="true">
+      <circle cx="200" cy="200" r="185" fill="none" stroke="#ffd24a" stroke-width="4" stroke-dasharray="16 8" />
+    </svg>
+  </div>
+  <script src="assets/vfx/vfx-kit.js"></script>
+  <script src="assets/vfx/living-motion-kit.js"></script>
+  <script>
+    (function () {
+      const dur = 1.96;
+      const tl = gsap.timeline({ paused: true });
+      const grade = document.getElementById("scene-grade");
+      const ring = document.getElementById("mandala-ring");
+      const camera = document.getElementById("camera");
+      const charWrap = document.getElementById("char-wrap");
+
+      // MANDALA_IRIS_REVEAL (0.36s) + Pull-Back camera
+      tl.fromTo(grade, { clipPath: "circle(0% at 50% 45%)" }, { clipPath: "circle(95% at 50% 45%)", duration: 0.36, ease: "power3.out", immediateRender: false }, 0)
+        .set(ring, { opacity: 0 }, 0)
+        .fromTo(ring, { opacity: 0.9, scale: 0.25, rotation: 0 }, { opacity: 0, scale: 1.5, rotation: -90, duration: 0.38, ease: "power3.out", immediateRender: false }, 0)
+        .fromTo(camera, { scale: 1.14, y: -10 }, { scale: 1.02, y: 12, duration: dur, ease: "power1.inOut" }, 0);
+
+      LivingMotionKit.applyBreathing(tl, charWrap, dur, "spiritual");
+      LivingMotionKit.applyEyeGlowOrBlink(tl, document.getElementById("eye-glow"), 1.05, "blink", { color: "#ffd24a" });
+      LivingMotionKit.applyDynamicLight(tl, document.getElementById("light-layer"), dur, "divine", { seed: 2401 });
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["beat14"] = tl;
+    })();
+  </script>
+</template>

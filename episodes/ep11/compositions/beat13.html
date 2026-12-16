@@ -1,0 +1,49 @@
+<template>
+  <style>
+    #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: transparent; }
+    #scene-grade { position: absolute; inset: 0; overflow: hidden; filter: contrast(1.08) saturate(1.12); clip-path: inset(0 100% 0 0); }
+    #camera { position: absolute; inset: 0; transform-origin: 55% 45%; }
+    .bg-layer { position: absolute; width: 126%; height: 126%; left: -13%; top: -13%; object-fit: cover; }
+    #pillar-wiper {
+      position: absolute; top: -60px; height: 2040px; width: 340px; left: -340px;
+      object-fit: cover; pointer-events: none; z-index: 30;
+      filter: drop-shadow(18px 0 28px rgba(0, 0, 0, 0.75));
+    }
+    #dust-back, #dust-front, #light-layer { position: absolute; inset: 0; pointer-events: none; }
+  </style>
+  <div id="root" data-composition-id="beat13" data-width="1080" data-height="1920">
+    <div id="scene-grade">
+      <div id="camera">
+        <img id="bg" class="bg-layer" src="assets/beat13_revati_height_shrink.png" alt="Revati shrinking smoothly beside Balarama in golden dust" />
+        <div id="dust-back"></div>
+        <div id="light-layer"></div>
+        <div id="dust-front"></div>
+      </div>
+    </div>
+    <img id="pillar-wiper" src="assets/royal-stone-pillar.png" alt="" />
+  </div>
+  <script src="assets/vfx/vfx-kit.js"></script>
+  <script src="assets/vfx/living-motion-kit.js"></script>
+  <script>
+    (function () {
+      const dur = 3.0;
+      const tl = gsap.timeline({ paused: true });
+      const grade = document.getElementById("scene-grade");
+      const wiper = document.getElementById("pillar-wiper");
+      const camera = document.getElementById("camera");
+      const bg = document.getElementById("bg");
+      const dustFront = document.getElementById("dust-front");
+
+      // OBJECT_PASS_WIPE (identical 0.32s power4.inOut) + Pan Left
+      tl.fromTo(grade, { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.32, ease: "power4.inOut", immediateRender: false }, 0)
+        .fromTo(wiper, { x: 0 }, { x: 1460, duration: 0.32, ease: "power4.inOut", immediateRender: false }, 0)
+        .fromTo(camera, { x: 26, scale: 1.05 }, { x: -24, scale: 1.12, duration: dur, ease: "power1.inOut" }, 0);
+
+      LivingMotionKit.applyRackFocus(tl, bg, dustFront, 0.4, 1.8, { bgFromBlur: 2.5, bgToBlur: 0, fgFromBlur: 0, fgToBlur: 2 });
+      LivingMotionKit.applyDynamicLight(tl, document.getElementById("light-layer"), dur, "divine", { seed: 2301 });
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["beat13"] = tl;
+    })();
+  </script>
+</template>
