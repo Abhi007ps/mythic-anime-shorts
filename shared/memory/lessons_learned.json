@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "max_rules": 40,
+  "lessons": [
+    {
+      "id": "adhoc-transition-seam-drift",
+      "category": "transitions",
+      "symptom": "Hand-coded clipPath and wiper/slash tweens drift out of sync across beat boundaries or use scale < 1.0 exposing rectangular edges.",
+      "root_cause": "Beats duplicated custom clipPath polygons and separate wiper tweens with mismatched eases/durations instead of a shared progress proxy.",
+      "prevention_rule": "Always copy shared/vfx/transitions-kit.js into assets/vfx/ and use TransitionsKit.* for all beat boundaries; never scale root containers below 1.0.",
+      "episode": "ep11",
+      "engine_files": [
+        "shared/vfx/transitions-kit.js",
+        "scripts/self_audit.py"
+      ]
+    },
+    {
+      "id": "dynamic-light-preset-alias",
+      "category": "vfx-api",
+      "symptom": "LivingMotionKit.applyDynamicLight(..., 'storm'|'divine'|'fire') silently falls back to divine-shimmer instead of the requested lighting.",
+      "root_cause": "applyDynamicLight only matched full preset names ('storm-flash', 'divine-shimmer', 'firelight') without normalizing shorthand aliases.",
+      "prevention_rule": "Normalize 'storm'->'storm-flash', 'divine'->'divine-shimmer', 'fire'->'firelight' in living-motion-kit.js and flag unknown presets in self_audit.py.",
+      "episode": "ep11",
+      "engine_files": [
+        "shared/vfx/living-motion-kit.js",
+        "scripts/self_audit.py"
+      ]
+    },
+    {
+      "id": "rack-focus-options-seek-pop",
+      "category": "vfx-api",
+      "symptom": "applyRackFocus ignores explicit bgFromBlur/bgToBlur options and pops on initial frame seek because blur was initialized via onComplete.",
+      "root_cause": "applyRackFocus only read {maxBlur, direction} and relied on tl.set(..., {onComplete}) which fails on arbitrary HyperFrames frame seeks.",
+      "prevention_rule": "Support both explicit and shorthand rack-focus options, initialize deterministically at t=0 via gsap.set + proxy tween, and validate keys in self_audit.py.",
+      "episode": "ep11",
+      "engine_files": [
+        "shared/vfx/living-motion-kit.js",
+        "scripts/self_audit.py"
+      ]
+    },
+    {
+      "id": "vfxkit-alias-mismatch",
+      "category": "vfx-api",
+      "symptom": "Scene scripts calling VFXKit.IMPACT_FLASH(tl, targetEl, at, opts) silently fail when only window.MythicVFX is exported or flashEl is omitted.",
+      "root_cause": "vfx-kit.js only exported window.MythicVFX and required a 5-argument IMPACT_FLASH(tl, cameraEl, flashEl, at, opts) signature.",
+      "prevention_rule": "Export both window.MythicVFX and window.VFXKit pointing to the same API, support 4-arg and 5-arg IMPACT_FLASH with auto #impact-flash-auto, and audit calls in self_audit.py.",
+      "episode": "ep11",
+      "engine_files": [
+        "shared/vfx/vfx-kit.js",
+        "scripts/self_audit.py"
+      ]
+    }
+  ]
+}

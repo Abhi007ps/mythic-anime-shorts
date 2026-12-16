@@ -48,9 +48,13 @@
 
   /**
    * 1. applyBreathing(el, duration, mood, opts) [or (tl, el, duration, mood, opts)]
-   * Sets transformOrigin to "50% 100%" (feet/waist anchor) and animates subtle
-   * rhythmic scaleY (1.00 -> 1.015) with inverse scaleX (1.00 -> 0.995) and
-   * micro y-shift over finite cycles.
+   * Sets transformOrigin and animates rhythmic scaleY with inverse scaleX,
+   * micro y-shift, and subtle organic micro-rotation over finite cycles.
+   * Modes:
+   * - "cutout" (default): waist-up/close-up cutouts (+10% intensity: ampScaleY 0.0165, ampScaleX 0.0055, ampY -2.2, ampRot 0.22deg)
+   * - "panel": multi-panel character boxes with transformOrigin "50% 85%"
+   * - "integrated-bg": subtle grounded character-scene breathing (ampScaleY 0.011, ampScaleX 0.0033, ampY -1.65)
+   *   safe inside 126%+ overscaled full-body character BGs so edges never expose.
    * Pace adapts to mood: "battle" (1.6s), "drama" (2.4s), "spiritual" (3.2s).
    */
   function applyBreathing() {
@@ -59,7 +63,35 @@
     var el = resolved.rest[0];
     var duration = Number(resolved.rest[1]) || 2.4;
     var mood = (resolved.rest[2] || "drama").toLowerCase();
-    var opts = Object.assign({ startAt: 0, ampScaleY: 0.015, ampScaleX: 0.005, ampY: -2 }, resolved.rest[3] || {});
+    var rawOpts = resolved.rest[3] || {};
+    var mode = String(rawOpts.mode || "cutout").toLowerCase();
+
+    var modeDefaults =
+      mode === "integrated-bg"
+        ? {
+            transformOrigin: "50% 90%",
+            ampScaleY: 0.011,
+            ampScaleX: 0.0033,
+            ampY: -1.65,
+            ampRot: 0,
+          }
+        : mode === "panel"
+        ? {
+            transformOrigin: "50% 85%",
+            ampScaleY: 0.0165,
+            ampScaleX: 0.0055,
+            ampY: -2.2,
+            ampRot: 0,
+          }
+        : {
+            transformOrigin: "50% 100%",
+            ampScaleY: 0.0165,
+            ampScaleX: 0.0055,
+            ampY: -2.2,
+            ampRot: 0.22,
+          };
+
+    var opts = Object.assign({ startAt: 0 }, modeDefaults, rawOpts);
 
     if (!el || duration <= 0) return tl;
 
@@ -76,39 +108,45 @@
     var halfCycle = cycleDur / 2;
 
     if (global.gsap) {
-      global.gsap.set(el, { transformOrigin: "50% 100%" });
+      global.gsap.set(el, { transformOrigin: opts.transformOrigin });
     }
-    tl.set(el, { transformOrigin: "50% 100%", scaleX: 1, scaleY: 1, y: 0 }, opts.startAt);
+    var initVars = { transformOrigin: opts.transformOrigin, scaleX: 1, scaleY: 1, y: 0 };
+    if (opts.ampRot) {
+      initVars.rotation = 0;
+    }
+    tl.set(el, initVars, opts.startAt);
 
     var elapsed = 0;
     var inhale = true;
+    var rotSign = 1;
     while (elapsed < duration - 0.01) {
       var step = Math.min(halfCycle, duration - elapsed);
       var tAt = opts.startAt + elapsed;
       if (inhale) {
-        tl.to(
-          el,
-          {
-            scaleY: 1 + opts.ampScaleY,
-            scaleX: 1 - opts.ampScaleX,
-            y: opts.ampY,
-            duration: step,
-            ease: "sine.inOut",
-          },
-          tAt
-        );
+        var inVars = {
+          scaleY: 1 + opts.ampScaleY,
+          scaleX: 1 - opts.ampScaleX,
+          y: opts.ampY,
+          duration: step,
+          ease: "sine.inOut",
+        };
+        if (opts.ampRot) {
+          inVars.rotation = Number((opts.ampRot * rotSign).toFixed(3));
+        }
+        tl.to(el, inVars, tAt);
       } else {
-        tl.to(
-          el,
-          {
-            scaleY: 1,
-            scaleX: 1,
-            y: 0,
-            duration: step,
-            ease: "sine.inOut",
-          },
-          tAt
-        );
+        var outVars = {
+          scaleY: 1,
+          scaleX: 1,
+          y: 0,
+          duration: step,
+          ease: "sine.inOut",
+        };
+        if (opts.ampRot) {
+          outVars.rotation = 0;
+          rotSign *= -1;
+        }
+        tl.to(el, outVars, tAt);
       }
       elapsed += step;
       inhale = !inhale;
@@ -326,7 +364,13 @@
     var tl = ensureTimeline(resolved.tl);
     var container = resolved.rest[0];
     var duration = Number(resolved.rest[1]) || 2.5;
-    var preset = (resolved.rest[2] || "divine-shimmer").toLowerCase();
+    var rawPreset = String(resolved.rest[2] || "divine-shimmer").toLowerCase().trim();
+    var presetAlias = {
+      storm: "storm-flash",
+      divine: "divine-shimmer",
+      fire: "firelight",
+    };
+    var preset = presetAlias[rawPreset] || rawPreset;
     var opts = Object.assign({ startAt: 0, seed: 409, peaks: null }, resolved.rest[3] || {});
 
     if (!container || duration <= 0) return tl;
@@ -410,22 +454,33 @@
     return tl;
   }
 
-  function setBlurFilter(el, px) {
+  function setOpticalFilter(el, blurPx, brightnessVal) {
     if (!el) return;
-    var val = Math.max(0, Number(px) || 0);
-    var cur = (el.style.filter || "").replace(/blur\([^)]*\)/gi, "").trim();
-    if (val < 0.02) {
-      el.style.filter = cur;
-    } else {
-      el.style.filter = (cur ? cur + " " : "") + "blur(" + val.toFixed(2) + "px)";
+    var val = Math.max(0, Number(blurPx) || 0);
+    var br = brightnessVal == null ? 1 : Number(brightnessVal);
+    var cur = (el.style.filter || "")
+      .replace(/blur\([^)]*\)/gi, "")
+      .replace(/brightness\([^)]*\)/gi, "")
+      .trim();
+    var parts = [];
+    if (cur) parts.push(cur);
+    if (val >= 0.02) {
+      parts.push("blur(" + val.toFixed(2) + "px)");
     }
+    if (Math.abs(br - 1) >= 0.003) {
+      parts.push("brightness(" + br.toFixed(3) + ")");
+    }
+    el.style.filter = parts.join(" ");
   }
 
   /**
    * 5. applyRackFocus(tl, bgEl, fgEl, startTime, duration, opts) [or (bgEl, fgEl, startTime, duration, opts)]
-   * Smoothly pulls subtle CSS blur() (0px <-> 3.5px) between background and foreground
-   * layers during dramatic camera pushes. Deterministic GSAP only, zero Math.random().
-   * opts: { maxBlur: 3.5, direction: "bg-to-fg" | "fg-to-bg", ease: "power2.inOut" }
+   * Cinema-grade optical rack focus supporting BOTH API styles:
+   * - Shorthand: { maxBlur: 4.5, direction: "bg-to-fg" | "fg-to-bg", ease: "power2.inOut" }
+   * - Explicit:  { bgFromBlur, bgToBlur, fgFromBlur, fgToBlur, bgScalePull, lensGlow, ease }
+   * Pairs smooth blur() (0-4.5px BG, 0-1.8px FG) with subtle optical focus-breathing
+   * (scale pull +-0.018 on defocused layer) and depth brightness separation (0.94 when defocused).
+   * Seek-safe: initialized deterministically at t=0 via gsap.set + proxy tween (never onComplete).
    */
   function applyRackFocus() {
     var resolved = resolveArgs(arguments, 4);
@@ -434,31 +489,64 @@
     var fgEl = resolved.rest[1];
     var startTime = Number(resolved.rest[2]) || 0;
     var duration = Number(resolved.rest[3]) || 1.2;
+    var rawOpts = resolved.rest[4] || {};
     var opts = Object.assign(
       {
-        maxBlur: 3.5,
+        maxBlur: 4.2,
         direction: "bg-to-fg",
+        bgScalePull: 0.018,
+        lensGlow: false,
         ease: "power2.inOut",
       },
-      resolved.rest[4] || {}
+      rawOpts
     );
 
     if ((!bgEl && !fgEl) || duration <= 0) return tl;
 
-    var maxB = Math.max(0, Number(opts.maxBlur) || 3.5);
     var fgToBg = String(opts.direction || "bg-to-fg").toLowerCase() === "fg-to-bg";
-    var fromBg = fgToBg ? maxB : 0;
-    var toBg = fgToBg ? 0 : maxB;
-    var fromFg = fgToBg ? 0 : maxB;
-    var toFg = fgToBg ? maxB : 0;
+    var maxBg = Math.min(4.5, Math.max(0, Number(opts.maxBlur) || 4.2));
+    var maxFg = Math.min(1.8, maxBg * 0.42);
 
+    var fromBg = opts.bgFromBlur != null ? Math.min(4.5, Math.max(0, Number(opts.bgFromBlur))) : fgToBg ? maxBg : 0;
+    var toBg = opts.bgToBlur != null ? Math.min(4.5, Math.max(0, Number(opts.bgToBlur))) : fgToBg ? 0 : maxBg;
+    var fromFg = opts.fgFromBlur != null ? Math.min(1.8, Math.max(0, Number(opts.fgFromBlur))) : fgToBg ? 0 : maxFg;
+    var toFg = opts.fgToBlur != null ? Math.min(1.8, Math.max(0, Number(opts.fgToBlur))) : fgToBg ? maxFg : 0;
+
+    var pullAmp = Number(opts.bgScalePull) || 0.018;
     var state = { bgBlur: fromBg, fgBlur: fromFg };
-    function syncBlur() {
-      if (bgEl) setBlurFilter(bgEl, state.bgBlur);
-      if (fgEl) setBlurFilter(fgEl, state.fgBlur);
+
+    function syncOptical() {
+      if (bgEl) {
+        var bgRatio = maxBg > 0 ? Math.min(1, state.bgBlur / 4.5) : 0;
+        var bgBr = 1 - 0.06 * bgRatio; // 1.0 -> 0.94 when defocused
+        setOpticalFilter(bgEl, state.bgBlur, bgBr);
+        bgEl.style.scale = (1 + pullAmp * bgRatio).toFixed(4);
+      }
+      if (fgEl) {
+        var fgRatio = maxFg > 0 ? Math.min(1, state.fgBlur / 1.8) : 0;
+        var fgBr = 1 - 0.04 * fgRatio;
+        setOpticalFilter(fgEl, state.fgBlur, fgBr);
+        fgEl.style.scale = (1 + pullAmp * 0.5 * fgRatio).toFixed(4);
+      }
     }
 
-    tl.set(state, { bgBlur: fromBg, fgBlur: fromFg, onComplete: syncBlur }, startTime);
+    // Immediate deterministic t=0 initialization (seek-safe, no onComplete dependency)
+    syncOptical();
+    if (global.gsap) {
+      global.gsap.set(state, { bgBlur: fromBg, fgBlur: fromFg });
+    }
+    tl.to(
+      state,
+      {
+        bgBlur: fromBg,
+        fgBlur: fromFg,
+        duration: 0.001,
+        ease: "none",
+        onUpdate: syncOptical,
+        immediateRender: false,
+      },
+      0
+    );
     tl.fromTo(
       state,
       { bgBlur: fromBg, fgBlur: fromFg },
@@ -468,11 +556,122 @@
         duration: duration,
         ease: opts.ease,
         immediateRender: false,
-        onUpdate: syncBlur,
+        onUpdate: syncOptical,
       },
       startTime
     );
 
+    if (opts.lensGlow && bgEl && bgEl.parentNode) {
+      var glow = document.createElement("div");
+      glow.style.cssText =
+        "position:absolute;inset:0;pointer-events:none;z-index:34;mix-blend-mode:screen;opacity:0;" +
+        "background:radial-gradient(circle at 50% 45%, rgba(255,220,140,0.22) 0%, rgba(255,190,90,0) 68%);";
+      bgEl.parentNode.appendChild(glow);
+      tl.set(glow, { opacity: 0 }, 0)
+        .to(glow, { opacity: 0.65, duration: duration * 0.5, ease: "sine.inOut", immediateRender: false }, startTime)
+        .to(glow, { opacity: 0, duration: duration * 0.5, ease: "sine.out", immediateRender: false }, startTime + duration * 0.5);
+    }
+
+    return tl;
+  }
+
+  /**
+   * 5b. applyLensBlur(tl, el, startTime, duration, opts) [or (el, startTime, duration, opts)]
+   * Single-layer cinematic lens blur pull with optical focus-breathing and depth brightness.
+   */
+  function applyLensBlur() {
+    var resolved = resolveArgs(arguments, 3);
+    var tl = ensureTimeline(resolved.tl);
+    var el = resolved.rest[0];
+    var startTime = Number(resolved.rest[1]) || 0;
+    var duration = Number(resolved.rest[2]) || 0.8;
+    var opts = Object.assign(
+      { fromBlur: 0, toBlur: 3.6, scalePull: 0.016, ease: "power2.inOut" },
+      resolved.rest[3] || {}
+    );
+    if (!el || duration <= 0) return tl;
+
+    var fromB = Math.min(4.5, Math.max(0, Number(opts.fromBlur) || 0));
+    var toB = Math.min(4.5, Math.max(0, Number(opts.toBlur) || 0));
+    var state = { blur: fromB };
+
+    function sync() {
+      var ratio = Math.min(1, state.blur / 4.5);
+      setOpticalFilter(el, state.blur, 1 - 0.06 * ratio);
+      el.style.scale = (1 + opts.scalePull * ratio).toFixed(4);
+    }
+
+    sync();
+    tl.to(state, { blur: fromB, duration: 0.001, ease: "none", onUpdate: sync, immediateRender: false }, 0);
+    tl.fromTo(
+      state,
+      { blur: fromB },
+      { blur: toB, duration: duration, ease: opts.ease, immediateRender: false, onUpdate: sync },
+      startTime
+    );
+    return tl;
+  }
+
+  /**
+   * 5c. applyMotionBlur(tl, el, startTime, duration, opts)
+   * Directional SVG <feGaussianBlur stdDeviation="peak 0"> helper for fast whip/dash motion.
+   * opts: { axis: "x" | "y", peak: 18, ease: "power2.out" }
+   */
+  function applyMotionBlur() {
+    var resolved = resolveArgs(arguments, 3);
+    var tl = ensureTimeline(resolved.tl);
+    var el = resolved.rest[0];
+    var startTime = Number(resolved.rest[1]) || 0;
+    var duration = Number(resolved.rest[2]) || 0.3;
+    var opts = Object.assign({ axis: "x", peak: 18, ease: "power2.out" }, resolved.rest[3] || {});
+    if (!el || duration <= 0) return tl;
+
+    instanceCounter += 1;
+    var filterId = "lmk-mblur-" + instanceCounter;
+    var svg = document.createElementNS(SVG_NS, "svg");
+    svg.setAttribute("width", "0");
+    svg.setAttribute("height", "0");
+    svg.style.cssText = "position:absolute;width:0;height:0;overflow:hidden;pointer-events:none;";
+
+    var defs = document.createElementNS(SVG_NS, "defs");
+    var filter = document.createElementNS(SVG_NS, "filter");
+    filter.setAttribute("id", filterId);
+    filter.setAttribute("x", "-15%");
+    filter.setAttribute("y", "-15%");
+    filter.setAttribute("width", "130%");
+    filter.setAttribute("height", "130%");
+
+    var gblur = document.createElementNS(SVG_NS, "feGaussianBlur");
+    gblur.setAttribute("in", "SourceGraphic");
+    gblur.setAttribute("stdDeviation", "0 0");
+    filter.appendChild(gblur);
+    defs.appendChild(filter);
+    svg.appendChild(defs);
+
+    var parent = el.parentNode || document.body;
+    parent.appendChild(svg);
+    el.style.filter = (el.style.filter ? el.style.filter + " " : "") + "url(#" + filterId + ")";
+
+    var isY = String(opts.axis || "x").toLowerCase() === "y";
+    var peak = Math.max(0, Number(opts.peak) || 18);
+    var state = { val: 0 };
+    function syncBlur() {
+      var v = Math.max(0, state.val).toFixed(2);
+      gblur.setAttribute("stdDeviation", isY ? "0 " + v : v + " 0");
+    }
+
+    syncBlur();
+    tl.to(state, { val: 0, duration: 0.001, ease: "none", onUpdate: syncBlur, immediateRender: false }, 0);
+    tl.fromTo(
+      state,
+      { val: 0 },
+      { val: peak, duration: duration * 0.4, ease: "power2.in", onUpdate: syncBlur, immediateRender: false },
+      startTime
+    ).to(
+      state,
+      { val: 0, duration: duration * 0.6, ease: opts.ease, onUpdate: syncBlur, immediateRender: false },
+      startTime + duration * 0.4
+    );
     return tl;
   }
 
@@ -593,6 +792,8 @@
     applyEyeGlowOrBlink: applyEyeGlowOrBlink,
     applyDynamicLight: applyDynamicLight,
     applyRackFocus: applyRackFocus,
+    applyLensBlur: applyLensBlur,
+    applyMotionBlur: applyMotionBlur,
     applyWeatherParticles: applyWeatherParticles,
   };
 })(window);

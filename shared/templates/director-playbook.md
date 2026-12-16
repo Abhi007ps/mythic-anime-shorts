@@ -15,9 +15,13 @@
 - **UNLOCKED (Bespoke Per Film — `episodes/<ep>/film_bible.json`):**
   - Before building any scene in `episodes/<ep>/`, invent a unique **`episodes/<ep>/film_bible.json`** defining:
     - `episode`: episode ID
-    - `palette`: selected palette ID from `shared/templates/palettes.json`
-    - `signature_motif`: a custom visual motif invented for THIS story (e.g., animated ancient geopolitical map, glowing arrow flight-path connector, ink-splatter reveal, split-screen dual timeline, silhouette lighting drama, sacred geometry constellation)
-    - `bespoke_transitions`: script-motivated transition mechanics tailored to this episode's story beats
+    - `palette`: selected palette ID from `shared/templates/palettes.json` (must NOT match the immediately preceding episode in `shared/memory/episode_history.json`)
+    - `signature_motif`: a custom visual motif invented for THIS story (never duplicating the last 3 episodes)
+    - `visual_invention`: a brand-new storytelling device never used in the last 5 episodes (e.g., rotating astrolabe timeline, burning parchment memory burn, split-soul mirror reflection, sacred yantra constellation map, eclipse shadow sweep)
+    - `rhythm_signature`: custom pacing & camera energy curve tailored to this script's emotional beats
+    - `opening_hook_type`: distinct from the previous 2 episodes
+    - `climax_hero_prop`: distinct from the previous 3 episodes
+    - `bespoke_transitions`: script-motivated transition mechanics tailored to this episode's story beats (executed via `TransitionsKit.*`)
     - `act_costume_lock`: explicit character wardrobe/props locked per act (`Act 1`, `Act 2`, `Act 3`) so Frame 0 matches Act 1 and never accidentally spoils a later reveal or flips outfits between beats
     - `avoid_from_previous`: explicit note of the previous episode's motif/rhythm so it is **never** reused back-to-back.
 - **AUTONOMOUS SUB-CUTTING:**
@@ -42,11 +46,11 @@ Before building any episode, analyze `script.txt` section by section and assign 
 
 ---
 
-## 2. The 8 Creative Transitions (`0.25s–0.40s` Track Overlaps)
+## 2. The 8 Creative Transitions (`shared/vfx/transitions-kit.js`, `0.25s–0.40s` Track Overlaps)
 
-All transitions MUST be:
+Copy `shared/vfx/transitions-kit.js` into every episode's `assets/vfx/` and call `TransitionsKit.*` for ALL beat boundaries so seam math and wiper/slash timing stay pixel-locked:
 - **Deterministic & seek-safe:** Pure GSAP + SVG (`paused: true`, finite duration, `immediateRender: false`, no `Math.random()`, no `repeat: -1`).
-- **Two-track overlapping & anti-blank rules:** Alternating scenes on `data-track-index="1"` and `data-track-index="2"` with **`0.25s–0.40s` overlap** (`z-index` ordered). **Every `beat*.html` MUST use `#root { background: transparent; }`**. Never shrink an outgoing beat's `clipPath` to `0%` or fade its `opacity` to `0` while the incoming beat (higher `z-index`) is revealing; keep the outgoing beat full-frame underneath. For `INK_SLASH_WIPE` and `OBJECT_PASS_WIPE`, place **both** the `clipPath` reveal and the `#slash`/foreground wiper element inside the **incoming** beat with identical `0.30s` `power4.inOut` timing so the slash rides cleanly on the wipe seam.
+- **Two-track overlapping & anti-blank rules:** Alternating scenes on `data-track-index="1"` and `data-track-index="2"` with **`0.25s–0.40s` overlap** (`z-index` ordered). **Every `beat*.html` MUST use `#root { background: transparent; }`**. Never shrink an outgoing beat's `clipPath` to `0%` or fade its `opacity` to `0` while the incoming beat (higher `z-index`) is revealing; keep the outgoing beat full-frame underneath. Never scale root containers below `1.0`.
 - **Root-SFX paired:** Every scene boundary has a unique root-level `<audio>` tag in `index.html` at `data-volume="0.55"`, peak-aligned to the exact swap frame (`npx hyperframes audio <file> --json`).
 
 | # | Transition ID | Visual Mechanic | Paired Root SFX (`data-volume="0.55"`) | Best Moods |

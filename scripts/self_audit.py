@@ -779,6 +779,298 @@ def check_hook_stamp_latency(episode_dir: Path, issues: list[dict]) -> dict:
     return {"passed": not has_err, "checked": checked, "earliest_sec": earliest_trigger}
 
 
+CHAR_BG_HINT_RE = re.compile(
+    r"(?:king|princess|lord|queen|sage|warrior|hero|portrait|standing|walking|kneeling|shrinking|"
+    r"musician|cutout|char[_-]|kakudmi|revati|balarama|brahma|eklavya|ravana|hanuman|shiva|krishna|"
+    r"arjuna|rama|sita|lakshmana|gandharva)",
+    re.IGNORECASE,
+)
+VALID_VFX_METHODS = {"mulberry32", "IMPACT_FLASH", "SPEEDLINES", "WHIP_TRANSITION", "INK_SLASH_WIPE"}
+VALID_LIGHT_PRESETS = {"firelight", "storm-flash", "divine-shimmer"}
+LIGHT_ALIAS_MAP = {"storm": "storm-flash", "divine": "divine-shimmer", "fire": "firelight"}
+VALID_RACK_KEYS = {
+    "maxBlur",
+    "direction",
+    "ease",
+    "bgFromBlur",
+    "bgToBlur",
+    "fgFromBlur",
+    "fgToBlur",
+    "bgScalePull",
+    "lensGlow",
+}
+
+
+def check_character_breathing_coverage(episode_dir: Path, issues: list[dict]) -> dict:
+    """Flag any beat with a character cutout or character-named/alt integrated BG missing applyBreathing."""
+    comp_dir = episode_dir / "compositions"
+    if not comp_dir.exists():
+        return {"passed": True, "beats_checked": 0, "character_beats": 0}
+
+    beats_checked = 0
+    char_beats = 0
+    for html_file in sorted(comp_dir.glob("beat*.html")):
+        beats_checked += 1
+        text = html_file.read_text(encoding="utf-8")
+        has_character_visual = False
+        for m in CHAR_IMG_RE.finditer(text):
+            attrs = m.group(1)
+            src = _extract_attr(attrs, "src") or ""
+            alt = _extract_attr(attrs, "alt") or ""
+            if CHAR_FILE_RE.search(src) or CHAR_BG_HINT_RE.search(src) or CHAR_BG_HINT_RE.search(alt):
+                has_character_visual = True
+                break
+
+        if not has_character_visual:
+            continue
+        char_beats += 1
+        if "applyBreathing" not in text:
+            add_issue(
+                issues,
+                "character_breathing_coverage",
+                "error",
+                html_file,
+                episode_dir,
+                1,
+                "Beat contains a character cutout or character-integrated BG without LivingMotionKit.applyBreathing(...).",
+                "Add LivingMotionKit.applyBreathing(tl, el, dur, mood, { mode: 'integrated-bg' | 'cutout' | 'panel' }).",
+            )
+
+    has_err = any(x["check"] == "character_breathing_coverage" and x["severity"] == "error" for x in issues)
+    return {"passed": not has_err, "beats_checked": beats_checked, "character_beats": char_beats}
+
+
+def check_vfx_api_integrity(episode_dir: Path, issues: list[dict]) -> dict:
+    """Flag unknown VFXKit/MythicVFX calls, invalid/alias applyDynamicLight presets, bad applyRackFocus opts, and <1.0 root zoom."""
+    comp_dir = episode_dir / "compositions"
+    if not comp_dir.exists():
+        return {"passed": True, "files_scanned": 0}
+
+    local_vfx = episode_dir / "assets" / "vfx" / "vfx-kit.js"
+    local_lmk = episode_dir / "assets" / "vfx" / "living-motion-kit.js"
+    vfx_has_alias = local_vfx.exists() and ("VFXKit" in local_vfx.read_text(encoding="utf-8"))
+    lmk_has_explicit_rack = local_lmk.exists() and ("bgFromBlur" in local_lmk.read_text(encoding="utf-8"))
+
+    files = sorted(comp_dir.glob("beat*.html"))
+    for html_file in files:
+        text = html_file.read_text(encoding="utf-8")
+
+        # 1. VFXKit / MythicVFX method & alias check
+        for vm in re.finditer(r"\b(VFXKit|MythicVFX)\s*\.\s*([A-Za-z0-9_]+)\s*\(", text):
+            ns, method = vm.group(1), vm.group(2)
+            line_no = text[: vm.start()].count("\n") + 1
+            if method not in VALID_VFX_METHODS:
+                add_issue(
+                    issues,
+                    "vfx_api_integrity",
+                    "error",
+                    html_file,
+                    episode_dir,
+                    line_no,
+                    f"Unknown {ns}.{method}() call.",
+                    f"Use one of: {', '.join(sorted(VALID_VFX_METHODS))}.",
+                )
+            elif ns == "VFXKit" and local_vfx.exists() and not vfx_has_alias:
+                add_issue(
+                    issues,
+                    "vfx_api_integrity",
+                    "error",
+                    html_file,
+                    episode_dir,
+                    line_no,
+                    "Calls VFXKit.* but episode's assets/vfx/vfx-kit.js lacks window.VFXKit export alias.",
+                    "Copy upgraded shared/vfx/vfx-kit.js into episodes/<ep>/assets/vfx/.",
+                )
+
+        # 2. applyDynamicLight preset check
+        for lm in re.finditer(r"applyDynamicLight\s*\([^;]*?,\s*[\"']([^\"']+)[\"']", text):
+            preset = lm.group(1).strip().lower()
+            line_no = text[: lm.start()].count("\n") + 1
+            if preset in LIGHT_ALIAS_MAP:
+                add_issue(
+                    issues,
+                    "vfx_api_integrity",
+                    "warning",
+                    html_file,
+                    episode_dir,
+                    line_no,
+                    f"applyDynamicLight uses shorthand preset '{preset}' (use canonical '{LIGHT_ALIAS_MAP[preset]}').",
+                    f"Replace '{preset}' with '{LIGHT_ALIAS_MAP[preset]}' and ensure v3 living-motion-kit.js is copied.",
+                )
+            elif preset not in VALID_LIGHT_PRESETS:
+                add_issue(
+                    issues,
+                    "vfx_api_integrity",
+                    "error",
+                    html_file,
+                    episode_dir,
+                    line_no,
+                    f"Invalid applyDynamicLight preset '{preset}'.",
+                    f"Use one of: {', '.join(sorted(VALID_LIGHT_PRESETS))}.",
+                )
+
+        # 3. applyRackFocus options check
+        for rm in re.finditer(r"applyRackFocus\s*\([^)]*?\{([^}]*)\}", text, re.DOTALL):
+            opts_body = rm.group(1)
+            line_no = text[: rm.start()].count("\n") + 1
+            keys = re.findall(r"\b([A-Za-z_]\w*)\s*:", opts_body)
+            unknown_keys = [k for k in keys if k not in VALID_RACK_KEYS]
+            if unknown_keys:
+                add_issue(
+                    issues,
+                    "vfx_api_integrity",
+                    "error",
+                    html_file,
+                    episode_dir,
+                    line_no,
+                    f"Unknown applyRackFocus option key(s): {', '.join(unknown_keys)}.",
+                    f"Use supported keys: {', '.join(sorted(VALID_RACK_KEYS))}.",
+                )
+            if any(k in ("bgFromBlur", "bgToBlur", "fgFromBlur", "fgToBlur") for k in keys) and local_lmk.exists() and not lmk_has_explicit_rack:
+                add_issue(
+                    issues,
+                    "vfx_api_integrity",
+                    "error",
+                    html_file,
+                    episode_dir,
+                    line_no,
+                    "Uses explicit bgFromBlur/bgToBlur in applyRackFocus, but episode's living-motion-kit.js is pre-v3.",
+                    "Copy upgraded shared/vfx/living-motion-kit.js into episodes/<ep>/assets/vfx/.",
+                )
+
+        # 4. < 1.0 root scale zoom check
+        for zm in re.finditer(
+            r"""(?:tl|gsap)\s*\.\s*(?:fromTo|from|to)\s*\(\s*(?:camera|grade|#camera|#scene-grade|#root)[^;]*?\bscale\s*:\s*(0\.[0-9]+)""",
+            text,
+            re.IGNORECASE | re.DOTALL,
+        ):
+            sc = float(zm.group(1))
+            if sc < 1.0:
+                line_no = text[: zm.start()].count("\n") + 1
+                add_issue(
+                    issues,
+                    "vfx_api_integrity",
+                    "error",
+                    html_file,
+                    episode_dir,
+                    line_no,
+                    f"Root/camera zoom uses scale {sc} (< 1.0), which exposes rectangular frame edges.",
+                    "Use TransitionsKit.ZOOM_THROUGH_IN (1.22 -> 1.0) or keep root scale >= 1.0.",
+                )
+
+    has_err = any(x["check"] == "vfx_api_integrity" and x["severity"] == "error" for x in issues)
+    return {"passed": not has_err, "files_scanned": len(files)}
+
+
+def check_transition_kit_adoption(episode_dir: Path, issues: list[dict]) -> dict:
+    """Warn if beats hand-code clipPath + wiper/slash timings instead of using TransitionsKit."""
+    comp_dir = episode_dir / "compositions"
+    if not comp_dir.exists():
+        return {"passed": True, "adhoc_beats": 0}
+
+    adhoc_beats = 0
+    for html_file in sorted(comp_dir.glob("beat*.html")):
+        text = html_file.read_text(encoding="utf-8")
+        has_clip = bool(re.search(r"clipPath|clip-path", text))
+        has_transitions_kit = "TransitionsKit." in text
+        if has_clip and not has_transitions_kit:
+            adhoc_beats += 1
+            add_issue(
+                issues,
+                "transition_kit_adoption",
+                "warning",
+                html_file,
+                episode_dir,
+                1,
+                "Hand-coded clipPath transition detected without TransitionsKit.*.",
+                "Copy shared/vfx/transitions-kit.js into assets/vfx/ and use TransitionsKit.INK_SLASH_WIPE / OBJECT_PASS_WIPE / MANDALA_IRIS_REVEAL.",
+            )
+
+    return {"passed": True, "adhoc_beats": adhoc_beats}
+
+
+def check_creative_novelty(episode_dir: Path, issues: list[dict]) -> dict:
+    """Cross-check film_bible.json against shared/memory/episode_history.json for novelty."""
+    fb_path = episode_dir / "film_bible.json"
+    hist_path = Path(__file__).resolve().parent.parent / "shared" / "memory" / "episode_history.json"
+    if not fb_path.exists():
+        return {"passed": True, "checked": False, "reason": "No film_bible.json"}
+
+    try:
+        fb = json.loads(fb_path.read_text(encoding="utf-8"))
+    except Exception:
+        return {"passed": False, "checked": False, "reason": "Invalid film_bible.json"}
+
+    for req_field in ("visual_invention", "rhythm_signature", "opening_hook_type", "climax_hero_prop"):
+        if not fb.get(req_field):
+            add_issue(
+                issues,
+                "creative_novelty",
+                "warning",
+                fb_path,
+                episode_dir,
+                1,
+                f"film_bible.json missing v3 novelty field '{req_field}'.",
+                f"Add '{req_field}' to film_bible.json per Creative Novelty Gate.",
+            )
+
+    if not hist_path.exists():
+        return {"passed": True, "checked": True, "history_entries": 0}
+
+    try:
+        hist = json.loads(hist_path.read_text(encoding="utf-8")).get("episodes", [])
+    except Exception:
+        hist = []
+
+    prior = [e for e in hist if e.get("episode") != episode_dir.name and e.get("episode") != fb.get("episode")]
+    if prior:
+        last1 = prior[-1]
+        if fb.get("palette") and fb.get("palette") == last1.get("palette"):
+            add_issue(
+                issues,
+                "creative_novelty",
+                "warning",
+                fb_path,
+                episode_dir,
+                1,
+                f"Palette '{fb.get('palette')}' matches immediately preceding episode '{last1.get('episode')}'.",
+                "Select a distinct palette from shared/templates/palettes.json to avoid back-to-back repetition.",
+            )
+
+        last3 = prior[-3:]
+        cur_motif = fb.get("signature_motif", {})
+        cur_motif_name = (cur_motif.get("name") if isinstance(cur_motif, dict) else str(cur_motif)).strip().lower()
+        cur_prop = str(fb.get("climax_hero_prop") or "").strip().lower()
+        for prev in last3:
+            prev_motif = str(prev.get("signature_motif") or "").strip().lower()
+            prev_prop = str(prev.get("climax_hero_prop") or "").strip().lower()
+            if cur_motif_name and prev_motif and cur_motif_name == prev_motif:
+                add_issue(
+                    issues,
+                    "creative_novelty",
+                    "error",
+                    fb_path,
+                    episode_dir,
+                    1,
+                    f"signature_motif '{cur_motif_name}' duplicates recent episode '{prev.get('episode')}'.",
+                    "Invent a fresh signature_motif not used in the last 3 episodes.",
+                )
+            if cur_prop and prev_prop and cur_prop == prev_prop:
+                add_issue(
+                    issues,
+                    "creative_novelty",
+                    "error",
+                    fb_path,
+                    episode_dir,
+                    1,
+                    f"climax_hero_prop '{cur_prop}' duplicates recent episode '{prev.get('episode')}'.",
+                    "Choose a distinct climax_hero_prop not used in the last 3 episodes.",
+                )
+
+    has_err = any(x["check"] == "creative_novelty" and x["severity"] == "error" for x in issues)
+    return {"passed": not has_err, "checked": True, "history_entries": len(prior)}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Run fast deterministic pre-render self-audit on an episode.")
     parser.add_argument("episode", help="Path to episode directory (e.g. episodes/ep07)")
@@ -799,8 +1091,12 @@ def main() -> int:
     c6 = check_cutout_repetition(episode_dir, issues)
     c7 = check_root_caption_mounting(episode_dir, issues)
     c8 = check_hook_stamp_latency(episode_dir, issues)
+    c9 = check_character_breathing_coverage(episode_dir, issues)
+    c10 = check_vfx_api_integrity(episode_dir, issues)
+    c11 = check_transition_kit_adoption(episode_dir, issues)
+    c12 = check_creative_novelty(episode_dir, issues)
 
-    passed = all(c["passed"] for c in (c1, c2, c3, c4, c5, c6, c7, c8))
+    passed = all(c["passed"] for c in (c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12))
     report = {
         "episode": episode_dir.name,
         "passed": passed,
@@ -814,6 +1110,10 @@ def main() -> int:
             "cutout_repetition": c6,
             "root_caption_mounting": c7,
             "hook_stamp_latency": c8,
+            "character_breathing_coverage": c9,
+            "vfx_api_integrity": c10,
+            "transition_kit_adoption": c11,
+            "creative_novelty": c12,
         },
         "issues": issues,
     }

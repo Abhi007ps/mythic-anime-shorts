@@ -19,17 +19,47 @@
 
   /**
    * IMPACT_FLASH:
+   * Backwards-compatible with both:
+   * - IMPACT_FLASH(tl, cameraEl, flashEl, at, opts)
+   * - IMPACT_FLASH(tl, targetEl, at, opts)  [auto-creates seek-safe #impact-flash-auto]
+   *
    * - 2-frame (0.07s) white-to-gold flash on flashEl
    * - Camera scale punch (+0.12 over 0.06s, settle over 0.18s) on cameraEl
    * - Tight micro-shake (±14px over 0.22s) on cameraEl
    */
-  function IMPACT_FLASH(tl, cameraEl, flashEl, at, opts) {
+  function IMPACT_FLASH(tl, cameraEl, flashElOrAt, atOrOpts, maybeOpts) {
+    var flashEl = flashElOrAt;
+    var at = atOrOpts;
+    var opts = maybeOpts;
+
+    if (typeof flashElOrAt === "number") {
+      at = flashElOrAt;
+      opts = atOrOpts;
+      flashEl = null;
+    }
+
+    at = Number(at) || 0;
     const o = Object.assign({ seed: 101, baseScale: 1, amp: 14 }, opts || {});
     const rand = mulberry32(o.seed);
+
+    if (!flashEl && typeof document !== "undefined") {
+      var host = (cameraEl && cameraEl.parentNode) || document.getElementById("root") || document.body;
+      flashEl = document.getElementById("impact-flash-auto");
+      if (!flashEl && host) {
+        flashEl = document.createElement("div");
+        flashEl.id = "impact-flash-auto";
+        flashEl.style.cssText =
+          "position:absolute;inset:0;pointer-events:none;z-index:90;opacity:0;background:#ffffff;";
+        host.appendChild(flashEl);
+      }
+    }
 
     if (flashEl) {
       if (flashEl.style) {
         flashEl.style.opacity = "0";
+      }
+      if (global.gsap) {
+        global.gsap.set(flashEl, { opacity: 0 });
       }
       tl.set(flashEl, { opacity: 0 }, 0)
         .fromTo(
@@ -46,7 +76,7 @@
         )
         .to(
           flashEl,
-          { opacity: 0, duration: 0.035, ease: "power2.out" },
+          { opacity: 0, duration: 0.035, ease: "power2.out", immediateRender: false },
           at + 0.035
         );
     }
@@ -55,11 +85,11 @@
       tl.fromTo(
         cameraEl,
         { scale: o.baseScale },
-        { scale: o.baseScale + 0.12, duration: 0.06, ease: "power4.out" },
+        { scale: o.baseScale + 0.12, duration: 0.06, ease: "power4.out", immediateRender: false },
         at
       ).to(
         cameraEl,
-        { scale: o.baseScale, duration: 0.18, ease: "power2.out" },
+        { scale: o.baseScale, duration: 0.18, ease: "power2.out", immediateRender: false },
         at + 0.06
       );
 
@@ -192,11 +222,14 @@
     return tl;
   }
 
-  global.MythicVFX = {
+  var api = {
     mulberry32: mulberry32,
     IMPACT_FLASH: IMPACT_FLASH,
     SPEEDLINES: SPEEDLINES,
     WHIP_TRANSITION: WHIP_TRANSITION,
     INK_SLASH_WIPE: INK_SLASH_WIPE,
   };
+
+  global.MythicVFX = api;
+  global.VFXKit = api;
 })(window);

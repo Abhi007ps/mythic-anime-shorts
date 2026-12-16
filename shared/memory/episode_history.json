@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "episodes": [
+    {
+      "episode": "ep05",
+      "title": "Hanuman",
+      "palette": "HIMALAYAN_SAFFRON",
+      "signature_motif": "Sunlit Leap & Divine Mace Impact",
+      "opening_framing": "Low-Angle Hero",
+      "opening_hook_type": "action-snap",
+      "climax_hero_prop": "Glowing Golden Gada",
+      "bgm": "shared/bgm/bgm-heroic.mp3",
+      "top_transitions": ["WHIP_TRANSITION", "INK_SLASH_WIPE", "ZOOM_THROUGH"]
+    },
+    {
+      "episode": "ep06",
+      "title": "Balram",
+      "palette": "ROYAL_SANDSTONE",
+      "signature_motif": "Plough-Shaped River Diversion",
+      "opening_framing": "Medium Character",
+      "opening_hook_type": "mystery-reveal",
+      "climax_hero_prop": "Halayudha Golden Plough",
+      "bgm": "shared/bgm/bgm-mystery.mp3",
+      "top_transitions": ["OBJECT_PASS_WIPE", "INK_SLASH_WIPE", "MATCH_CUT"]
+    },
+    {
+      "episode": "ep07",
+      "title": "Ashtawakra",
+      "palette": "FOREST_MYSTIC",
+      "signature_motif": "Eight-Fold Wisdom Debate Seals",
+      "opening_framing": "Backlit Silhouette",
+      "opening_hook_type": "debate-challenge",
+      "climax_hero_prop": "Luminous Vedic Scroll",
+      "bgm": "shared/bgm/bgm-mystical.mp3",
+      "top_transitions": ["LIGHT_AURA_BLOOM", "MANDALA_IRIS_REVEAL", "MANGA_SPLIT_PANELS"]
+    },
+    {
+      "episode": "Eklavya",
+      "title": "एकलव्य: अन्याय या राजधर्म?",
+      "palette": "KURUKSHETRA_CRIMSON",
+      "signature_motif": "Dhanush-Rekha & Geopolitical Alliance Thread",
+      "opening_framing": "Extreme Close-Up",
+      "opening_hook_type": "bow-hand-macro",
+      "climax_hero_prop": "Glowing Ember Bowstring & Alliance Map Vector",
+      "bgm": "shared/bgm/bgm-rebellion.mp3",
+      "top_transitions": ["INK_SLASH_WIPE", "OBJECT_PASS_WIPE", "WHIP_TRANSITION"]
+    },
+    {
+      "episode": "Ravana Teachings",
+      "title": "मरते हुए रावण के 3 राज़",
+      "palette": "MONSOON_GOLD",
+      "signature_motif": "Tri-Rahasya Golden Seals (Three Dying Wisdoms)",
+      "opening_framing": "Low-Angle Hero",
+      "opening_hook_type": "battlefield-wounded-tableau",
+      "climax_hero_prop": "Three Glowing Cel-Ink Wisdom Seals",
+      "bgm": "shared/bgm/bgm-emotional.mp3",
+      "top_transitions": ["LIGHT_AURA_BLOOM", "MANGA_SPLIT_PANELS", "INK_SLASH_WIPE"]
+    },
+    {
+      "episode": "ep08",
+      "title": "जगन्नाथ पुरी का ब्रह्म पदार्थ (~40 Seconds)",
+      "palette": "MONSOON_GOLD",
+      "signature_motif": "Nabakalebara Sanctum Pulse & Dwarka-to-Puri Sea-Chart Vector",
+      "opening_framing": "High-Angle Wide / Map",
+      "opening_hook_type": "aerial-blackout-pulse",
+      "climax_hero_prop": "Brahma-Padartha Lotus-Chakra & Sea-Chart Vector",
+      "bgm": "shared/bgm/bgm-mystery.mp3",
+      "top_transitions": ["MANDALA_IRIS_REVEAL", "ZOOM_THROUGH", "LIGHT_AURA_BLOOM"]
+    },
+    {
+      "episode": "ep11",
+      "title": "रेवती और पुराणों का टाइम ट्रैवल (~37 Seconds)",
+      "palette": "MONSOON_GOLD",
+      "signature_motif": "Cosmic Kalachakra & Time-Dilation Orbit Vector",
+      "opening_framing": "High-Angle Wide / Map",
+      "opening_hook_type": "cosmic-dive-orbit",
+      "climax_hero_prop": "Concentric Golden-Cyan Kalachakra Dial",
+      "bgm": "shared/bgm/bgm-mystical.mp3",
+      "top_transitions": ["ZOOM_THROUGH", "INK_SLASH_WIPE", "MANDALA_IRIS_REVEAL"]
+    }
+  ]
+}
