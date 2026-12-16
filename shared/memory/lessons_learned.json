@@ -98,6 +98,17 @@
       ]
     },
     {
+      "id": "hyperframes-list-transcript-and-island-bridge",
+      "category": "captions",
+      "symptom": "parse_script.py crashed with AttributeError on list-formatted hyperframes transcript.json and left micro-gaps/ghost words across same-island Whisper base outputs.",
+      "root_cause": "extract_transcript_words() assumed a dict with segments, and audio-grounding only bridged gaps <0.30s without borrowing 0.09s from adjacent words on silent-head rescues.",
+      "prevention_rule": "Support both list and dict transcript JSONs in extract_transcript_words(), bridge same-island gaps up to 0.55s, and borrow 0.09s from adjacent words during ghost-word island rescue.",
+      "episode": "ep13",
+      "engine_files": [
+        "scripts/parse_script.py"
+      ]
+    },
+    {
       "id": "rack-focus-options-seek-pop",
       "category": "vfx-api",
       "symptom": "applyRackFocus ignores explicit bgFromBlur/bgToBlur options and pops on initial frame seek because blur was initialized via onComplete.",

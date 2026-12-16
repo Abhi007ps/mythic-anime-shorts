@@ -88,6 +88,17 @@
       "climax_hero_prop": "Radiant Halayudha Golden Plough & Emerald Aura Arc",
       "bgm": "shared/bgm/bgm-om-chant.mp3",
       "top_transitions": ["ZOOM_THROUGH", "INK_SLASH_WIPE", "OBJECT_PASS_WIPE"]
+    },
+    {
+      "episode": "ep13",
+      "title": "गणेश जी का असली सिर आज कहाँ है? (~40 Seconds)",
+      "palette": "HIMALAYAN_SAFFRON",
+      "signature_motif": "Subterranean 90-Foot Depth Descent & 108-Petal Amrit Resonance",
+      "opening_framing": "Backlit Silhouette",
+      "opening_hook_type": "cave-torchlight-dive",
+      "climax_hero_prop": "Luminous Amrit Droplet & 108-Petal Brahmakamal Ripple Ring",
+      "bgm": "shared/bgm/bgm-mystery.mp3",
+      "top_transitions": ["ZOOM_THROUGH", "INK_SLASH_WIPE", "LIGHT_AURA_BLOOM"]
     }
   ]
 }

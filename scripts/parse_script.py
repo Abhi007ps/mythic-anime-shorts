@@ -211,9 +211,22 @@ def normalize_for_match(word: str) -> str:
     return w
 
 
-def extract_transcript_words(transcript_data: dict) -> tuple[list[dict], float]:
+def extract_transcript_words(transcript_data: dict | list) -> tuple[list[dict], float]:
     """Extract chronological word timestamps from hyperframes transcribe JSON."""
     words: list[dict] = []
+    if isinstance(transcript_data, list):
+        for w in transcript_data:
+            if not isinstance(w, dict):
+                continue
+            txt = str(w.get("word") or w.get("text") or "").strip()
+            if not txt:
+                continue
+            ws = float(w.get("start", 0.0))
+            we = float(w.get("end", ws + 0.05))
+            words.append({"word": txt, "start": ws, "end": max(ws + 0.02, we)})
+        duration = words[-1]["end"] if words else 0.0
+        return words, duration
+
     duration = float(transcript_data.get("duration") or 0.0)
     segments = transcript_data.get("segments") or []
 
@@ -739,7 +752,7 @@ def align_script_words(
             # If prev word and current word lie inside the same continuous speech island,
             # bridge the artificial Whisper micro-gap so karaoke flow stays continuous.
             same_island = False
-            if k > 0 and gap < 0.30:
+            if k > 0 and gap < 0.55:
                 for is_s, is_e in islands:
                     if is_s <= prev_end <= is_e and is_s <= w["start"] <= is_e:
                         same_island = True
@@ -748,19 +761,24 @@ def align_script_words(
                 result[k - 1]["end"] = round(max(result[k - 1]["end"], w["start"] - 0.05), 3)
                 prev_end = result[k - 1]["end"]
             else:
-                # Allow snapping forward or backward up to 0.30s to hit the true speech island onset
+                # Allow snapping forward or backward up to 0.45s to hit the true speech island onset
                 nearest = min(islands, key=lambda isl: abs(isl[0] - w["start"]))
-                if abs(nearest[0] - w["start"]) <= 0.30 and prev_end <= nearest[0] <= next_start - 0.09:
-                    w["start"] = round(nearest[0], 3)
-                    if w["end"] < w["start"] + 0.09:
-                        w["end"] = round(min(next_start, w["start"] + 0.12), 3)
+                if abs(nearest[0] - w["start"]) <= 0.45 and prev_end <= nearest[0]:
+                    if nearest[0] <= next_start - 0.09:
+                        w["start"] = round(nearest[0], 3)
+                        if w["end"] < w["start"] + 0.09:
+                            w["end"] = round(min(next_start, w["start"] + 0.12), 3)
+                    elif k + 1 < len(result) and result[k + 1]["end"] - nearest[0] >= 0.20:
+                        w["start"] = round(nearest[0], 3)
+                        w["end"] = round(nearest[0] + 0.09, 3)
+                        result[k + 1]["start"] = w["end"]
 
         # Silence-tail / ghost-word rescue
         if islands and _active_ratio(w["start"], w["end"]) < 0.25:
             overlapping = [
                 (is_s, is_e)
                 for is_s, is_e in islands
-                if min(w["end"], is_e) - max(w["start"], is_s) > 0.01
+                if min(w["end"], is_e) - max(w["start"], is_s) > 0.0
             ]
             if overlapping:
                 # Pick the island with the largest overlap
@@ -768,14 +786,21 @@ def align_script_words(
                 new_s = max(prev_end, is_s if w["start"] < is_s else w["start"])
                 new_e = min(next_start, is_e + 0.02 if w["end"] > is_e else w["end"])
                 if new_e - new_s < 0.09:
-                    new_s = max(prev_end, min(new_s, is_e - 0.09))
-                    new_e = min(next_start, max(new_e, new_s + 0.09))
+                    if new_s + 0.09 <= next_start:
+                        new_e = new_s + 0.09
+                    elif k + 1 < len(result) and result[k + 1]["end"] - new_s >= 0.20:
+                        new_e = new_s + 0.09
+                        result[k + 1]["start"] = round(new_e, 3)
+                    else:
+                        new_s = max(prev_end, min(new_s, is_e - 0.09))
+                        new_e = min(next_start, max(new_e, new_s + 0.09))
                 if _active_ratio(new_s, new_e) > _active_ratio(w["start"], w["end"]):
                     w["start"] = round(new_s, 3)
                     w["end"] = round(new_e, 3)
             else:
                 # Word landed completely in silence: check nearest island within 0.35s
-                nearest = min(islands, key=lambda isl: min(abs(w["start"] - isl[1]), abs(isl[0] - w["end"])))
+                next_islands = [isl for isl in islands if isl[0] >= w["end"] - 0.02 and isl[0] - w["end"] <= 0.35]
+                nearest = next_islands[0] if next_islands else min(islands, key=lambda isl: min(abs(w["start"] - isl[1]), abs(isl[0] - w["end"])))
                 is_s, is_e = nearest
                 if w["start"] >= is_e and w["start"] - is_e <= 0.35:
                     # Just after an island: borrow the tail of that island (and trim prev if needed)
@@ -786,16 +811,33 @@ def align_script_words(
                     if prev_end <= slot_s:
                         w["start"] = round(slot_s, 3)
                         w["end"] = round(min(next_start, is_e + 0.02), 3)
-                elif is_s >= w["end"] and is_s - w["end"] <= 0.35 and is_s + 0.09 <= next_start:
-                    # Just before an island: snap into the head of that island
-                    w["start"] = round(max(prev_end, is_s), 3)
-                    w["end"] = round(min(next_start, max(w["start"] + 0.12, min(is_e, w["start"] + 0.25))), 3)
+                elif is_s >= w["end"] and is_s - w["end"] <= 0.35:
+                    # Just before an island: snap into the head of that island (borrowing 0.09s from next word if needed)
+                    if is_s + 0.09 <= next_start:
+                        w["start"] = round(max(prev_end, is_s), 3)
+                        w["end"] = round(min(next_start, max(w["start"] + 0.12, min(is_e, w["start"] + 0.25))), 3)
+                    elif k + 1 < len(result) and result[k + 1]["end"] - is_s >= 0.20:
+                        w["start"] = round(max(prev_end, is_s), 3)
+                        w["end"] = round(w["start"] + 0.09, 3)
+                        result[k + 1]["start"] = w["end"]
+                    elif k + 2 < len(result) and result[k + 2]["end"] - is_s >= 0.28:
+                        span_s = max(prev_end, is_s)
+                        span_e = result[k + 2]["end"]
+                        step = (span_e - span_s) / 3.0
+                        w["start"] = round(span_s, 3)
+                        w["end"] = round(span_s + step, 3)
+                        result[k + 1]["start"] = w["end"]
+                        result[k + 1]["end"] = round(span_s + 2.0 * step, 3)
+                        result[k + 2]["start"] = result[k + 1]["end"]
 
         # Enforce minimum word duration >= 0.09s
         if w["end"] - w["start"] < 0.09:
             cand_end = min(next_start, w["start"] + 0.09)
             if cand_end - w["start"] >= 0.09:
                 w["end"] = round(cand_end, 3)
+            elif k + 1 < len(result) and result[k + 1]["end"] - w["start"] >= 0.19:
+                w["end"] = round(w["start"] + 0.09, 3)
+                result[k + 1]["start"] = w["end"]
             else:
                 w["start"] = round(max(prev_end, cand_end - 0.09), 3)
                 w["end"] = round(max(w["start"] + 0.085, cand_end), 3)
