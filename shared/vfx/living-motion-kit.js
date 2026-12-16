@@ -248,7 +248,13 @@
     var tl = ensureTimeline(resolved.tl);
     var container = resolved.rest[0];
     var timestamp = Number(resolved.rest[1]) || 0.5;
-    var mode = (resolved.rest[2] || "flare").toLowerCase();
+    var rawMode = resolved.rest[2];
+    var rawOpts = resolved.rest[3];
+    if (rawMode && typeof rawMode === "object") {
+      rawOpts = rawMode;
+      rawMode = rawMode.mode || "flare";
+    }
+    var mode = String(rawMode || "flare").toLowerCase();
     var opts = Object.assign(
       {
         x: 540,
@@ -261,7 +267,7 @@
         lidWidth: 96,
         lidHeight: 48,
       },
-      resolved.rest[3] || {}
+      rawOpts || {}
     );
 
     if (!container) return tl;

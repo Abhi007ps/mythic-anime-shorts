@@ -98,6 +98,17 @@
       ]
     },
     {
+      "id": "eyeglow-mode-object-arg",
+      "category": "vfx-api",
+      "symptom": "Passing {mode:'flare',...} as 4th argument to LivingMotionKit.applyEyeGlowOrBlink throws TypeError and aborts scene timeline registration.",
+      "root_cause": "applyEyeGlowOrBlink called .toLowerCase() on resolved.rest[2] without checking if an options object with .mode was passed instead of a string.",
+      "prevention_rule": "Normalize object 4th argument ({mode, ...}) in LivingMotionKit.applyEyeGlowOrBlink so both string mode and options-object forms work safely.",
+      "episode": "ep13",
+      "engine_files": [
+        "shared/vfx/living-motion-kit.js"
+      ]
+    },
+    {
       "id": "hyperframes-list-transcript-and-island-bridge",
       "category": "captions",
       "symptom": "parse_script.py crashed with AttributeError on list-formatted hyperframes transcript.json and left micro-gaps/ghost words across same-island Whisper base outputs.",
