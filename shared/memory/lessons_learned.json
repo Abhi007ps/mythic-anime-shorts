@@ -71,6 +71,21 @@
       ]
     },
     {
+      "id": "css-descendant-audit-bleed-and-vfx-overlay-dur",
+      "category": "audit",
+      "symptom": "self_audit missed beat04 off-center cutout because #char-wrap img overwrote width:880px, and global vfx-*.html overlays defaulted to 3s/10s duration",
+      "root_cause": "Loose [^{]* CSS selector regex matched child rules and vfx-*.html fallback duration was 3.0s/10.0s",
+      "prevention_rule": "Match exact CSS selectors without descendant combinators in _extract_css_props_for_el and default global vfx-*.html duration lookup to parent data-duration or 65.0s",
+      "episode": "ep12",
+      "engine_files": [
+        "scripts/self_audit.py",
+        "shared/vfx/vfx-embers.html",
+        "shared/vfx/vfx-rain.html",
+        "shared/vfx/vfx-god-rays.html",
+        "shared/vfx/vfx-vignette-grain.html"
+      ]
+    },
+    {
       "id": "dynamic-light-preset-alias",
       "category": "vfx-api",
       "symptom": "LivingMotionKit.applyDynamicLight(..., 'storm'|'divine'|'fire') silently falls back to divine-shimmer instead of the requested lighting.",

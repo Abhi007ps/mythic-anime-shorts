@@ -865,14 +865,21 @@ def _extract_css_props_for_el(style_text: str, el_id: str | None, el_cls: str | 
     props: dict[str, str] = {}
     selectors: list[str] = []
     if el_id:
-        selectors.append(rf"#{re.escape(el_id)}\b")
+        selectors.append(rf"#{re.escape(el_id)}")
     if el_cls:
         for c in el_cls.split():
-            selectors.append(rf"\.{re.escape(c)}\b")
-    for sel in selectors:
-        for rm in re.finditer(rf"(?:^|[}},;\s]){sel}[^{{]*\{{([^}}]*)\}}", style_text, re.DOTALL):
-            for pm in re.finditer(r"([a-zA-Z-]+)\s*:\s*([^;]+)", rm.group(1)):
-                props[pm.group(1).strip().lower()] = pm.group(2).strip()
+            selectors.append(rf"\.{re.escape(c)}")
+    if selectors and style_text:
+        for rm in re.finditer(r"([^{}]+)\{([^}]*)\}", style_text, re.DOTALL):
+            sel_list = [s.strip() for s in rm.group(1).split(",")]
+            matched = any(
+                re.search(rf"(?:^|[\s>+~]){sel}$", single_sel)
+                for single_sel in sel_list
+                for sel in selectors
+            )
+            if matched:
+                for pm in re.finditer(r"([a-zA-Z-]+)\s*:\s*([^;]+)", rm.group(2)):
+                    props[pm.group(1).strip().lower()] = pm.group(2).strip()
     if inline_style:
         for pm in re.finditer(r"([a-zA-Z-]+)\s*:\s*([^;]+)", inline_style):
             props[pm.group(1).strip().lower()] = pm.group(2).strip()

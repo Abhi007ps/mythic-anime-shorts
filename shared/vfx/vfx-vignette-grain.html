@@ -37,7 +37,7 @@
   <script>
     (function () {
       const rootEl = document.getElementById("root");
-      const dur = parseFloat(rootEl.getAttribute("data-duration") || "10.0");
+      const dur = parseFloat(rootEl.getAttribute("data-duration") || (rootEl.parentElement && rootEl.parentElement.getAttribute("data-duration")) || "65.0");
       const tl = gsap.timeline({ paused: true });
       const steps = Math.max(1, Math.floor(dur / 0.125));
 
