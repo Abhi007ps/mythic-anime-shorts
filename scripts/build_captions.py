@@ -208,28 +208,40 @@ def build_captions_html(episode_dir: Path) -> Path:
       }});
 
       const cues = {json.dumps(cue_js_entries, ensure_ascii=False)};
-      cues.forEach((c) => {{
+      cues.forEach((c, idx) => {{
         const el = c.id;
-        gsap.set(el, {{ opacity: 0, y: 10, visibility: "hidden" }});
-        tl.set(el, {{ opacity: 0, y: 10, visibility: "hidden" }}, 0);
-
+        const coldOpen = idx === 0 && c.start <= 0.05;
         const enterDur = Math.min(0.11, Math.max(0.06, (c.end - c.start) * 0.35));
         const exitDur = Math.min(0.08, Math.max(0.05, (c.end - c.start) * 0.25));
         const exitAt = Math.max(c.start + enterDur + 0.02, c.end - exitDur);
 
-        tl.set(el, {{ visibility: "visible" }}, c.start)
-          .fromTo(
-            el,
-            {{ opacity: 0, y: 10 }},
-            {{ opacity: 1, y: 0, duration: enterDur, ease: "power2.out", immediateRender: false }},
-            c.start
-          )
-          .to(
-            el,
-            {{ opacity: 0, y: -4, duration: exitDur, ease: "power2.in", immediateRender: false }},
-            exitAt
-          )
-          .set(el, {{ opacity: 0, visibility: "hidden" }}, c.end);
+        if (coldOpen) {{
+          gsap.set(el, {{ opacity: 1, y: 0, visibility: "visible" }});
+          tl.set(el, {{ opacity: 1, y: 0, visibility: "visible" }}, 0)
+            .to(
+              el,
+              {{ opacity: 0, y: -4, duration: exitDur, ease: "power2.in", immediateRender: false }},
+              exitAt
+            )
+            .set(el, {{ opacity: 0, visibility: "hidden" }}, c.end);
+        }} else {{
+          gsap.set(el, {{ opacity: 0, y: 10, visibility: "hidden" }});
+          tl.set(el, {{ opacity: 0, y: 10, visibility: "hidden" }}, 0);
+
+          tl.set(el, {{ visibility: "visible" }}, c.start)
+            .fromTo(
+              el,
+              {{ opacity: 0, y: 10 }},
+              {{ opacity: 1, y: 0, duration: enterDur, ease: "power2.out", immediateRender: false }},
+              c.start
+            )
+            .to(
+              el,
+              {{ opacity: 0, y: -4, duration: exitDur, ease: "power2.in", immediateRender: false }},
+              exitAt
+            )
+            .set(el, {{ opacity: 0, visibility: "hidden" }}, c.end);
+        }}
 
         // 3-State Spoken-Flow Karaoke (upcoming -> active -> spoken)
         c.words.forEach((w) => {{

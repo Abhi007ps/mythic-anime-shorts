@@ -54,6 +54,18 @@
       ]
     },
     {
+      "id": "transitions-math-and-frame0-captions",
+      "category": "transitions",
+      "symptom": "INK_SLASH_WIPE angle mismatch, OBJECT_PASS_WIPE left offset, WHIP_OUT backward-seek blur leak, and Frame 0 caption fade-in",
+      "root_cause": "Aspect-ratio tilt math inverted, missing left:0 lock, missing t=0 blur reset, and t=0 caption entrance tween",
+      "prevention_rule": "Lock INK_SLASH_WIPE tilt to (960/1080)*100*tan(angle), force left:0 on wipers, reset exit blur proxies at t=0, and render t<=0.05 first caption visible at Frame 0",
+      "episode": "ep11",
+      "engine_files": [
+        "shared/vfx/transitions-kit.js",
+        "scripts/build_captions.py"
+      ]
+    },
+    {
       "id": "vfxkit-alias-mismatch",
       "category": "vfx-api",
       "symptom": "Scene scripts calling VFXKit.IMPACT_FLASH(tl, targetEl, at, opts) silently fail when only window.MythicVFX is exported or flashEl is omitted.",

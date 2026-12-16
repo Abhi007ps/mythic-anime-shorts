@@ -116,6 +116,8 @@
       ? { y: sign * o.distance, duration: dur, ease: "expo.in", immediateRender: false }
       : { x: sign * o.distance, duration: dur, ease: "expo.in", immediateRender: false };
 
+    syncBlur();
+    tl.to(state, { blur: 0, duration: 0.001, ease: "none", onUpdate: syncBlur, immediateRender: false }, 0);
     tl.to(containerEl, targetVars, at);
     tl.fromTo(
       state,
@@ -140,7 +142,10 @@
     );
     if (!tl || !gradeEl || dur <= 0) return tl;
 
-    var slopeOffset = Math.tan((o.angle * Math.PI) / 180) * 18; // ~ -8%..+8% horizontal tilt across 0..100% Y
+    var slopeOffset = (960 / 1080) * 100 * Math.tan((o.angle * Math.PI) / 180);
+    var sweepPad = Math.abs(slopeOffset) + 12;
+    var sweepStart = -sweepPad;
+    var sweepEnd = 100 + sweepPad;
     if (slashContainer) {
       slashContainer.innerHTML =
         '<svg viewBox="0 0 1080 1920" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;">' +
@@ -162,10 +167,9 @@
     var proxy = { p: 0 };
     function syncWipe() {
       var p = Math.max(0, Math.min(1, proxy.p));
-      // Sweep edgeX from -22% to 122%
-      var edgeCenter = -22 + p * 144;
-      var topX = (edgeCenter - slopeOffset).toFixed(2);
-      var botX = (edgeCenter + slopeOffset).toFixed(2);
+      var edgeCenter = sweepStart + p * (sweepEnd - sweepStart);
+      var topX = (edgeCenter + slopeOffset).toFixed(2);
+      var botX = (edgeCenter - slopeOffset).toFixed(2);
       if (p <= 0.001) {
         gradeEl.style.clipPath = "polygon(0% 0%, 0% 0%, 0% 100%, 0% 100%)";
       } else if (p >= 0.999) {
@@ -206,6 +210,13 @@
     var fromRight = String(o.direction || "left").toLowerCase() === "right";
     var halfW = (Number(o.wiperWidth) || 320) / 2;
     var proxy = { p: 0 };
+
+    if (wiperEl) {
+      wiperEl.style.left = "0px";
+      if (!wiperEl.style.top) {
+        wiperEl.style.top = "0px";
+      }
+    }
 
     function syncObjectWipe() {
       var p = Math.max(0, Math.min(1, proxy.p));
@@ -304,6 +315,20 @@
     if (!tl || !cameraEl || dur <= 0) return tl;
 
     var blurState = { b: 0 };
+    setCssBlur(cameraEl, 0);
+    tl.to(
+      blurState,
+      {
+        b: 0,
+        duration: 0.001,
+        ease: "none",
+        immediateRender: false,
+        onUpdate: function () {
+          setCssBlur(cameraEl, blurState.b);
+        },
+      },
+      0
+    );
     tl.to(cameraEl, { scale: 2.15, duration: dur, ease: "power3.in", immediateRender: false }, at);
     tl.fromTo(
       blurState,
