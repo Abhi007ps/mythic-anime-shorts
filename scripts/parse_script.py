@@ -251,7 +251,7 @@ STOP_WORDS = {
 
 
 def phonetic_skeleton(word: str) -> str:
-    """Fold near-homophone Devanagari consonants and vowel lengths for robust DP matching."""
+    """Fold near-homophone Devanagari (and Whisper Urdu-script) consonants/vowels for robust DP matching."""
     w = normalize_for_match(word)
     # Multi-char ligatures / common Whisper confusions
     w = w.replace("क्ष", "कश").replace("ज्ञ", "गय").replace("श्र", "सर").replace("ऋ", "रि")
@@ -282,6 +282,19 @@ def phonetic_skeleton(word: str) -> str:
         "ो": "ओ",
         "ौ": "ओ",
         "ः": "ह",
+        # Perso-Arabic / Urdu script fallback (Whisper -l hi occasionally emits Urdu script)
+        "ا": "अ", "آ": "अ", "أ": "अ", "إ": "अ", "ع": "अ", "ٰ": "अ",
+        "ب": "ब", "پ": "प", "ت": "त", "ط": "त", "ٹ": "ट",
+        "ث": "स", "س": "स", "ص": "स", "ش": "स",
+        "ج": "ज", "ز": "ज", "ذ": "ज", "ض": "ज", "ظ": "ज", "ژ": "ज",
+        "چ": "च", "ح": "ह", "ہ": "ह", "ۃ": "ह", "ة": "ह", "ھ": "",
+        "خ": "क", "ک": "क", "ق": "क",
+        "د": "द", "ڈ": "ड", "ڑ": "ड", "ر": "र",
+        "غ": "ग", "گ": "ग", "ف": "प",
+        "ل": "ल", "م": "म", "ن": "न", "ں": "ं",
+        "و": "ओ", "ؤ": "ओ",
+        "ی": "इ", "ے": "ए", "ئ": "इ",
+        "َ": "", "ِ": "", "ُ": "", "ً": "", "ٍ": "", "ٌ": "", "ّ": "", "ْ": "",
     }
     return "".join(fold.get(ch, ch) for ch in w)
 
@@ -678,16 +691,88 @@ def align_script_words(
 
     result = [item for item in aligned if item is not None]
 
-    # Snap post-pause word starts (gap >= 0.14s) and first word to nearest local RMS speech onset (+-0.12s)
+    def _active_ratio(ws: float, we: float) -> float:
+        if not rms_frames:
+            return 1.0
+        i0 = max(0, int(math.floor(ws / 0.01)))
+        i1 = min(len(rms_frames), max(i0 + 1, int(math.ceil(we / 0.01))))
+        seg = rms_frames[i0:i1]
+        return (sum(1 for v in seg if v >= _thresh) / len(seg)) if seg else 0.0
+
+    # Audio-grounding pass:
+    # 1) Snap post-pause word starts (gap >= 0.14s) and first word to nearest local RMS speech onset (+-0.30s)
+    # 2) Trim silence tails/heads and rescue ghost words that landed in pauses
+    # 3) Enforce minimum word duration >= 0.09s
     for k, w in enumerate(result):
         prev_end = result[k - 1]["end"] if k > 0 else 0.0
+        next_start = result[k + 1]["start"] if k + 1 < len(result) else total_duration
         gap = w["start"] - prev_end
-        if k == 0 or gap >= 0.14:
-            max_t = min(w["end"] - 0.06, (result[k + 1]["start"] - 0.06) if k + 1 < len(result) else w["end"] - 0.06)
-            snapped = _snap_to_nearest_onset(w["start"], islands, prev_end, max(prev_end, max_t), window=0.12)
-            w["start"] = snapped
-            if w["end"] < w["start"] + 0.08:
-                w["end"] = round(w["start"] + 0.08, 3)
+
+        if (k == 0 or gap >= 0.14) and islands:
+            # If prev word and current word lie inside the same continuous speech island,
+            # bridge the artificial Whisper micro-gap so karaoke flow stays continuous.
+            same_island = False
+            if k > 0 and gap < 0.30:
+                for is_s, is_e in islands:
+                    if is_s <= prev_end <= is_e and is_s <= w["start"] <= is_e:
+                        same_island = True
+                        break
+            if same_island:
+                result[k - 1]["end"] = round(max(result[k - 1]["end"], w["start"] - 0.05), 3)
+                prev_end = result[k - 1]["end"]
+            else:
+                # Allow snapping forward or backward up to 0.30s to hit the true speech island onset
+                nearest = min(islands, key=lambda isl: abs(isl[0] - w["start"]))
+                if abs(nearest[0] - w["start"]) <= 0.30 and prev_end <= nearest[0] <= next_start - 0.09:
+                    w["start"] = round(nearest[0], 3)
+                    if w["end"] < w["start"] + 0.09:
+                        w["end"] = round(min(next_start, w["start"] + 0.12), 3)
+
+        # Silence-tail / ghost-word rescue
+        if islands and _active_ratio(w["start"], w["end"]) < 0.25:
+            overlapping = [
+                (is_s, is_e)
+                for is_s, is_e in islands
+                if min(w["end"], is_e) - max(w["start"], is_s) > 0.01
+            ]
+            if overlapping:
+                # Pick the island with the largest overlap
+                is_s, is_e = max(overlapping, key=lambda isl: min(w["end"], isl[1]) - max(w["start"], isl[0]))
+                new_s = max(prev_end, is_s if w["start"] < is_s else w["start"])
+                new_e = min(next_start, is_e + 0.02 if w["end"] > is_e else w["end"])
+                if new_e - new_s < 0.09:
+                    new_s = max(prev_end, min(new_s, is_e - 0.09))
+                    new_e = min(next_start, max(new_e, new_s + 0.09))
+                if _active_ratio(new_s, new_e) > _active_ratio(w["start"], w["end"]):
+                    w["start"] = round(new_s, 3)
+                    w["end"] = round(new_e, 3)
+            else:
+                # Word landed completely in silence: check nearest island within 0.35s
+                nearest = min(islands, key=lambda isl: min(abs(w["start"] - isl[1]), abs(isl[0] - w["end"])))
+                is_s, is_e = nearest
+                if w["start"] >= is_e and w["start"] - is_e <= 0.35:
+                    # Just after an island: borrow the tail of that island (and trim prev if needed)
+                    slot_s = max(is_s, is_e - 0.12)
+                    if k > 0 and result[k - 1]["end"] > slot_s and result[k - 1]["end"] - result[k - 1]["start"] > 0.18:
+                        result[k - 1]["end"] = round(slot_s, 3)
+                        prev_end = slot_s
+                    if prev_end <= slot_s:
+                        w["start"] = round(slot_s, 3)
+                        w["end"] = round(min(next_start, is_e + 0.02), 3)
+                elif is_s >= w["end"] and is_s - w["end"] <= 0.35 and is_s + 0.09 <= next_start:
+                    # Just before an island: snap into the head of that island
+                    w["start"] = round(max(prev_end, is_s), 3)
+                    w["end"] = round(min(next_start, max(w["start"] + 0.12, min(is_e, w["start"] + 0.25))), 3)
+
+        # Enforce minimum word duration >= 0.09s
+        if w["end"] - w["start"] < 0.09:
+            cand_end = min(next_start, w["start"] + 0.09)
+            if cand_end - w["start"] >= 0.09:
+                w["end"] = round(cand_end, 3)
+            else:
+                w["start"] = round(max(prev_end, cand_end - 0.09), 3)
+                w["end"] = round(max(w["start"] + 0.085, cand_end), 3)
+
         w["energy"] = _compute_word_energy(w["start"], w["end"], rms_frames, ref_rms)
 
     return result
@@ -859,7 +944,7 @@ def group_captions(aligned_words: list[dict], min_words: int = 2, max_words: int
     cues: list[dict] = []
     for idx, buf in enumerate(merged):
         start = round(buf[0]["start"], 3)
-        end = round(max(start + 0.08, buf[-1]["end"]), 3)
+        end = round(max(start + 0.12, buf[-1]["end"]), 3)
         cues.append(
             {
                 "id": f"cap-{idx + 1}",
@@ -879,6 +964,16 @@ def group_captions(aligned_words: list[dict], min_words: int = 2, max_words: int
                 ],
             }
         )
+
+    for i, c in enumerate(cues):
+        cw = c["words"]
+        dur = c["end"] - c["start"]
+        if len(cw) >= 3 and dur > 0 and (len(cw) / dur) > 6.5:
+            needed_end = round(c["start"] + len(cw) / 6.35, 3)
+            limit_end = cues[i + 1]["start"] if i + 1 < len(cues) else needed_end
+            if needed_end <= limit_end and (needed_end - c["end"]) <= 0.15:
+                c["end"] = needed_end
+                cw[-1]["end"] = needed_end
 
     for i in range(len(cues) - 1):
         gap = round(cues[i + 1]["start"] - cues[i]["end"], 3)

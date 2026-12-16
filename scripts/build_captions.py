@@ -255,7 +255,6 @@ def build_captions_html(episode_dir: Path, mode: str = "reveal") -> Path:
         // Word-level seek-safe GSAP animation ("reveal" = word-appears-as-spoken, "karaoke" = 3-state)
         c.words.forEach((w, wIdx) => {{
           const highEnergy = (w.energy || 0.5) >= 0.78;
-          const popScale = highEnergy ? 1.07 : 1.02;
           const activeShadow = highEnergy ? RIM_SHADOW_STRONG : RIM_SHADOW;
           const nextWord = c.words[wIdx + 1];
           const wordDur = Math.max(0.08, w.end - w.start);
@@ -267,8 +266,8 @@ def build_captions_html(episode_dir: Path, mode: str = "reveal") -> Path:
           if (MODE === "reveal") {{
             const isFrame0Word = coldOpen && wIdx === 0;
             if (isFrame0Word) {{
-              gsap.set(w.id, {{ opacity: 1, color: RIM_COLOR, y: 0, scale: popScale, textShadow: activeShadow }});
-              tl.set(w.id, {{ opacity: 1, color: RIM_COLOR, y: 0, scale: popScale, textShadow: activeShadow }}, 0)
+              gsap.set(w.id, {{ opacity: 1, color: RIM_COLOR, y: 0, scale: 1, textShadow: activeShadow }});
+              tl.set(w.id, {{ opacity: 1, color: RIM_COLOR, y: 0, scale: 1, textShadow: activeShadow }}, 0)
                 .to(
                   w.id,
                   {{
@@ -294,7 +293,7 @@ def build_captions_html(episode_dir: Path, mode: str = "reveal") -> Path:
                   opacity: 1,
                   color: RIM_COLOR,
                   y: 0,
-                  scale: popScale,
+                  scale: 1,
                   textShadow: activeShadow,
                   duration: popDur,
                   ease: "power2.out",
@@ -326,8 +325,8 @@ def build_captions_html(episode_dir: Path, mode: str = "reveal") -> Path:
               {{
                 opacity: 1,
                 color: RIM_COLOR,
-                y: -3,
-                scale: popScale,
+                y: 0,
+                scale: 1,
                 textShadow: activeShadow,
                 duration: popDur,
                 ease: "power2.out",
@@ -371,8 +370,8 @@ def main() -> int:
     parser.add_argument(
         "--mode",
         choices=("reveal", "karaoke"),
-        default="reveal",
-        help="Word animation mode: reveal (default, word-appears-as-spoken) or karaoke (3-state).",
+        default="karaoke",
+        help="Word animation mode: karaoke (default, 3-state highlight) or reveal (word-appears-as-spoken).",
     )
     args = parser.parse_args()
 

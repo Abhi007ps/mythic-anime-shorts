@@ -105,6 +105,19 @@
       ]
     },
     {
+      "id": "urdu-script-whisper-alignment-and-flat-karaoke",
+      "category": "captions",
+      "symptom": "Whisper -l hi emitted Urdu script causing alignment fallback to uniform spacing and 10 ghost captions; reveal mode and y/scale bounce distracted from captions.",
+      "root_cause": "phonetic_skeleton() lacked Perso-Arabic/Urdu folding, align_script_words() lacked silence-tail/ghost-word rescue, and build_captions.py defaulted to reveal with y/scale bounce.",
+      "prevention_rule": "Fold Urdu/Perso-Arabic script in phonetic_skeleton(), run RMS audio-grounding/ghost-rescue in align_script_words(), and default build_captions.py to flat karaoke highlight (zero y/scale bounce).",
+      "episode": "ep12",
+      "engine_files": [
+        "scripts/parse_script.py",
+        "scripts/build_captions.py",
+        ".agents/skills/mythic-anime-director/SKILL.md"
+      ]
+    },
+    {
       "id": "vfxkit-alias-mismatch",
       "category": "vfx-api",
       "symptom": "Scene scripts calling VFXKit.IMPACT_FLASH(tl, targetEl, at, opts) silently fail when only window.MythicVFX is exported or flashEl is omitted.",
