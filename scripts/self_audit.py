@@ -848,7 +848,9 @@ def check_vfx_api_integrity(episode_dir: Path, issues: list[dict]) -> dict:
 
     local_vfx = episode_dir / "assets" / "vfx" / "vfx-kit.js"
     local_lmk = episode_dir / "assets" / "vfx" / "living-motion-kit.js"
-    vfx_has_alias = local_vfx.exists() and ("VFXKit" in local_vfx.read_text(encoding="utf-8"))
+    vfx_text = local_vfx.read_text(encoding="utf-8") if local_vfx.exists() else ""
+    vfx_has_alias = "VFXKit" in vfx_text
+    vfx_safe_speedlines = "vfx-speedlines-layer" in vfx_text
     lmk_has_explicit_rack = local_lmk.exists() and ("bgFromBlur" in local_lmk.read_text(encoding="utf-8"))
 
     files = sorted(comp_dir.glob("beat*.html"))
@@ -880,6 +882,17 @@ def check_vfx_api_integrity(episode_dir: Path, issues: list[dict]) -> dict:
                     line_no,
                     "Calls VFXKit.* but episode's assets/vfx/vfx-kit.js lacks window.VFXKit export alias.",
                     "Copy upgraded shared/vfx/vfx-kit.js into episodes/<ep>/assets/vfx/.",
+                )
+            if method == "SPEEDLINES" and local_vfx.exists() and not vfx_safe_speedlines:
+                add_issue(
+                    issues,
+                    "vfx_api_integrity",
+                    "error",
+                    html_file,
+                    episode_dir,
+                    line_no,
+                    "SPEEDLINES() in older vfx-kit.js wipes containerEl.innerHTML and tweens container opacity to 0.",
+                    "Copy upgraded shared/vfx/vfx-kit.js (with .vfx-speedlines-layer) into episodes/<ep>/assets/vfx/.",
                 )
 
         # 2. applyDynamicLight preset check

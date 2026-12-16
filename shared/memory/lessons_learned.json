@@ -54,6 +54,18 @@
       ]
     },
     {
+      "id": "speedlines-container-wipe-blank",
+      "category": "vfx-api",
+      "symptom": "Calling VFXKit.SPEEDLINES(tl, camera, ...) turns the entire beat black except for a 0.04s flash.",
+      "root_cause": "SPEEDLINES() set containerEl.innerHTML = '' and tweened containerEl opacity to 0 instead of appending a dedicated child overlay.",
+      "prevention_rule": "Append a seek-safe .vfx-speedlines-layer child overlay in shared/vfx/vfx-kit.js and enforce vfx-speedlines-layer in scripts/self_audit.py.",
+      "episode": "ep12",
+      "engine_files": [
+        "shared/vfx/vfx-kit.js",
+        "scripts/self_audit.py"
+      ]
+    },
+    {
       "id": "transitions-math-and-frame0-captions",
       "category": "transitions",
       "symptom": "INK_SLASH_WIPE angle mismatch, OBJECT_PASS_WIPE left offset, WHIP_OUT backward-seek blur leak, and Frame 0 caption fade-in",

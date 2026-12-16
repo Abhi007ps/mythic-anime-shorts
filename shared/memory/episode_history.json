@@ -77,6 +77,17 @@
       "climax_hero_prop": "Concentric Golden-Cyan Kalachakra Dial",
       "bgm": "shared/bgm/bgm-mystical.mp3",
       "top_transitions": ["ZOOM_THROUGH", "INK_SLASH_WIPE", "MANDALA_IRIS_REVEAL"]
+    },
+    {
+      "episode": "ep12",
+      "title": "रेवती और पुराणों का टाइम ट्रैवल (~40 Seconds)",
+      "palette": "ROYAL_SANDSTONE",
+      "signature_motif": "Celestial Sand-Hourglass & Yuga-Eclipse Parallax",
+      "opening_framing": "High-Angle Wide / Map",
+      "opening_hook_type": "lotus-portal-shatter-zoom",
+      "climax_hero_prop": "Radiant Halayudha Golden Plough & Emerald Aura Arc",
+      "bgm": "shared/bgm/bgm-om-chant.mp3",
+      "top_transitions": ["ZOOM_THROUGH", "INK_SLASH_WIPE", "OBJECT_PASS_WIPE"]
     }
   ]
 }

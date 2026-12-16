@@ -151,19 +151,28 @@
       svg.appendChild(poly);
     }
 
-    containerEl.innerHTML = "";
-    containerEl.appendChild(svg);
+    var overlay = document.createElement("div");
+    overlay.className = "vfx-speedlines-layer";
+    overlay.style.cssText =
+      "position:absolute;inset:0;pointer-events:none;z-index:88;opacity:0;";
+    overlay.appendChild(svg);
+    containerEl.appendChild(overlay);
 
-    tl.fromTo(
-      containerEl,
-      { opacity: 0, scale: 0.94 },
-      { opacity: o.peakOpacity, scale: 1.04, duration: 0.04, ease: "power4.out" },
-      at
-    ).to(
-      containerEl,
-      { opacity: 0, scale: 1.12, duration: Math.max(0.05, o.duration - 0.04), ease: "power2.in" },
-      at + 0.04
-    );
+    if (global.gsap) {
+      global.gsap.set(overlay, { opacity: 0 });
+    }
+    tl.set(overlay, { opacity: 0 }, 0)
+      .fromTo(
+        overlay,
+        { opacity: 0, scale: 0.94 },
+        { opacity: o.peakOpacity, scale: 1.04, duration: 0.04, ease: "power4.out", immediateRender: false },
+        at
+      )
+      .to(
+        overlay,
+        { opacity: 0, scale: 1.12, duration: Math.max(0.05, o.duration - 0.04), ease: "power2.in", immediateRender: false },
+        at + 0.04
+      );
     return tl;
   }
 
