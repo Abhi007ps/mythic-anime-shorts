@@ -243,10 +243,10 @@ def build_captions_html(episode_dir: Path) -> Path:
             .set(el, {{ opacity: 0, visibility: "hidden" }}, c.end);
         }}
 
-        // 3-State Spoken-Flow Karaoke (upcoming -> active -> spoken)
+        // 3-State Spoken-Flow Karaoke (upcoming -> active -> spoken, zero bounce)
         c.words.forEach((w) => {{
-          gsap.set(w.id, {{ opacity: 0.58, color: "#fffdf5", y: 0, scale: 1, textShadow: BASE_SHADOW }});
-          tl.set(w.id, {{ opacity: 0.58, color: "#fffdf5", y: 0, scale: 1, textShadow: BASE_SHADOW }}, 0);
+          gsap.set(w.id, {{ opacity: 0.58, color: "#fffdf5", textShadow: BASE_SHADOW }});
+          tl.set(w.id, {{ opacity: 0.58, color: "#fffdf5", textShadow: BASE_SHADOW }}, 0);
 
           const wordDur = Math.max(0.08, w.end - w.start);
           const liftDur = Math.min(0.11, wordDur * 0.65);
@@ -254,12 +254,10 @@ def build_captions_html(episode_dir: Path) -> Path:
 
           tl.fromTo(
             w.id,
-            {{ opacity: 0.58, color: "#fffdf5", y: 0, scale: 1, textShadow: BASE_SHADOW }},
+            {{ opacity: 0.58, color: "#fffdf5", textShadow: BASE_SHADOW }},
             {{
               opacity: 1,
               color: RIM_COLOR,
-              y: -3,
-              scale: 1.04,
               textShadow: RIM_SHADOW,
               duration: liftDur,
               ease: "power2.out",
@@ -271,8 +269,6 @@ def build_captions_html(episode_dir: Path) -> Path:
             {{
               opacity: 0.94,
               color: "#fffdf5",
-              y: 0,
-              scale: 1,
               textShadow: BASE_SHADOW,
               duration: 0.10,
               ease: "power2.inOut",

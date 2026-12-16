@@ -70,7 +70,7 @@ For characters and isolated props destined for `scripts/cutout.py`, append:
   - Stroke: `-webkit-text-stroke: 2.5px #09080c; paint-order: stroke fill;`
   - Shadow: `text-shadow: 0 4px 12px rgba(0, 0, 0, 0.85), 0 0 24px rgba(0, 0, 0, 0.55);`
   - Soft edgeless radial ink scrim (`#cap-scrim`) behind the lower-third band fading smoothly with active speech.
-  - 3-state spoken-flow karaoke (`.cap-word` strictly on whitespace boundaries, seek-safe GSAP `set` + `fromTo` with zero `tl.call()`): upcoming (`opacity: 0.58`, `#fffdf5`) -> active (episode palette `rim_light` + subtle warm glow, `y: -3px`, `scale: 1.04`) -> spoken (`#fffdf5`, `opacity: 0.94`).
+  - 3-state spoken-flow karaoke (`.cap-word` strictly on whitespace boundaries, seek-safe GSAP `set` + `fromTo` with zero `tl.call()`): upcoming (`opacity: 0.58`, `#fffdf5`) -> active (episode palette `rim_light` + subtle warm glow, `opacity: 1.0`, zero vertical/scale bounce) -> spoken (`#fffdf5`, `opacity: 0.94`).
 - **Safe-Zone Placement (Zero Collision):**
   - **Lower-Third VO Subtitles:** `position: absolute; left: 60px; width: 960px; bottom: 430px–510px; text-align: center;` (default `bottom: 495px;`). Attributes: `data-layout-allow-caption-zone data-layout-allow-safe-zone`. Mounted **only** in root `compositions/captions.html` (never inside `beat*.html`).
   - **Upper-Mid Impact Stamps (`(On-screen text:)`):** `position: absolute; left: 70px; width: 940px; top: 240px–360px; text-align: center;` — MUST NEVER enter the lower-third subtitle zone (`bottom: 430px–510px`).

@@ -15,6 +15,18 @@
       ]
     },
     {
+      "id": "caption-highlight-no-bounce",
+      "category": "captions",
+      "symptom": "Active spoken-flow karaoke caption words bounced vertically (y: -3px, scale: 1.04).",
+      "root_cause": "scripts/build_captions.py animated y and scale on active .cap-word spans instead of pure color/opacity/glow.",
+      "prevention_rule": "Highlight active .cap-word spans via RIM_COLOR, opacity, and RIM_SHADOW only (zero y/scale bounce) in scripts/build_captions.py and golden-style-lock.md.",
+      "episode": "ep12",
+      "engine_files": [
+        "scripts/build_captions.py",
+        "shared/templates/golden-style-lock.md"
+      ]
+    },
+    {
       "id": "cinema-spoken-flow-captions",
       "category": "captions",
       "symptom": "Hand-coded captions.html had mid-word Devanagari span splits, 1-word orphans like 'गए।', and static 0.04s blinking blocks.",
