@@ -505,12 +505,12 @@
 
     var fgToBg = String(opts.direction || "bg-to-fg").toLowerCase() === "fg-to-bg";
     var maxBg = Math.min(4.5, Math.max(0, Number(opts.maxBlur) || 4.2));
-    var maxFg = Math.min(1.8, maxBg * 0.42);
+    var maxFg = 0;
 
     var fromBg = opts.bgFromBlur != null ? Math.min(4.5, Math.max(0, Number(opts.bgFromBlur))) : fgToBg ? maxBg : 0;
     var toBg = opts.bgToBlur != null ? Math.min(4.5, Math.max(0, Number(opts.bgToBlur))) : fgToBg ? 0 : maxBg;
-    var fromFg = opts.fgFromBlur != null ? Math.min(1.8, Math.max(0, Number(opts.fgFromBlur))) : fgToBg ? 0 : maxFg;
-    var toFg = opts.fgToBlur != null ? Math.min(1.8, Math.max(0, Number(opts.fgToBlur))) : fgToBg ? maxFg : 0;
+    var fromFg = opts.fgFromBlur != null ? Math.min(1.8, Math.max(0, Number(opts.fgFromBlur))) : 0;
+    var toFg = opts.fgToBlur != null ? Math.min(1.8, Math.max(0, Number(opts.fgToBlur))) : 0;
 
     var pullAmp = Number(opts.bgScalePull) || 0.018;
     var state = { bgBlur: fromBg, fgBlur: fromFg };

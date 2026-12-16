@@ -57,6 +57,20 @@
       ]
     },
     {
+      "id": "clean-4plus-uniform-captions-and-bg-only-blur",
+      "category": "captions",
+      "symptom": "Captions had punctuation, <4 words per cue, inconsistent scaling (50px/42px/38px), and blur applied to characters or non-cutout beats.",
+      "root_cause": "parse_script.py kept punctuation and 2-4 word chunks, build_captions.py used per-cue cap-compact/cap-wide font sizes, and applyRackFocus blurred fgEl by default.",
+      "prevention_rule": "Strip all punctuation and enforce >=4 words/cue in parse_script.py; use uniform 42px karaoke with #cap-scrim blur in build_captions.py; keep fgBlur=0 in applyRackFocus and only blur bg behind CHAR cutouts.",
+      "episode": "ep12",
+      "engine_files": [
+        "scripts/parse_script.py",
+        "scripts/build_captions.py",
+        "shared/vfx/living-motion-kit.js",
+        ".agents/skills/mythic-anime-director/SKILL.md"
+      ]
+    },
+    {
       "id": "dynamic-light-preset-alias",
       "category": "vfx-api",
       "symptom": "LivingMotionKit.applyDynamicLight(..., 'storm'|'divine'|'fire') silently falls back to divine-shimmer instead of the requested lighting.",

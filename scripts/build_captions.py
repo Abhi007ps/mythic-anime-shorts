@@ -88,9 +88,7 @@ def build_captions_html(episode_dir: Path, mode: str = "reveal") -> Path:
         if not words:
             words = [{"word": tok, "start": c_start, "end": c_end} for tok in str(cue.get("text", "")).split()]
 
-        full_text = " ".join(str(w["word"]) for w in words)
-        is_long = len(full_text) > 26
-        cls_extra = " cap-compact" if is_long else ""
+        cls_extra = ""
 
         span_parts: list[str] = []
         word_timings: list[dict] = []
@@ -153,6 +151,10 @@ def build_captions_html(episode_dir: Path, mode: str = "reveal") -> Path:
       height: 220px;
       bottom: 415px;
       background: radial-gradient(ellipse at 50% 50%, rgba(7, 6, 11, 0.58) 0%, rgba(7, 6, 11, 0.26) 44%, rgba(7, 6, 11, 0) 72%);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      mask-image: radial-gradient(ellipse at 50% 50%, #000 20%, transparent 72%);
+      -webkit-mask-image: radial-gradient(ellipse at 50% 50%, #000 20%, transparent 72%);
       pointer-events: none;
       opacity: 0;
     }}
@@ -164,20 +166,18 @@ def build_captions_html(episode_dir: Path, mode: str = "reveal") -> Path:
       text-align: center;
       font-family: "NotoDevanagari", "KhandDevanagari", sans-serif;
       font-weight: 800;
-      font-size: 50px;
+      font-size: 42px;
       line-height: 1.38;
       padding-block: 12px;
       letter-spacing: 0.01em;
-      white-space: nowrap;
+      white-space: normal;
+      text-wrap: balance;
       color: #fffdf5;
-      -webkit-text-stroke: 2.5px #09080c;
+      -webkit-text-stroke: 3px #09080c;
       paint-order: stroke fill;
-      text-shadow: 0 4px 12px rgba(0, 0, 0, 0.85), 0 0 24px rgba(0, 0, 0, 0.55);
+      text-shadow: 0 3px 0 #09080c;
       opacity: 0;
       visibility: hidden;
-    }}
-    .cap-group.cap-compact {{
-      font-size: 44px;
     }}
     .cap-word {{
       display: inline-block;
@@ -195,9 +195,9 @@ def build_captions_html(episode_dir: Path, mode: str = "reveal") -> Path:
     (function () {{
       const MODE = {json.dumps(mode)};
       const RIM_COLOR = {json.dumps(rim_color)};
-      const RIM_SHADOW = "0 0 18px {rim_glow}, 0 4px 12px rgba(0, 0, 0, 0.85), 0 0 24px rgba(0, 0, 0, 0.55)";
-      const RIM_SHADOW_STRONG = "0 0 26px {rim_glow_strong}, 0 4px 12px rgba(0, 0, 0, 0.85), 0 0 28px rgba(0, 0, 0, 0.65)";
-      const BASE_SHADOW = "0 4px 12px rgba(0, 0, 0, 0.85), 0 0 24px rgba(0, 0, 0, 0.55)";
+      const RIM_SHADOW = "0 3px 0 #09080c";
+      const RIM_SHADOW_STRONG = "0 3px 0 #09080c";
+      const BASE_SHADOW = "0 3px 0 #09080c";
       const TOTAL_DURATION = {round(total_duration, 3)};
       const tl = gsap.timeline({{ paused: true }});
 

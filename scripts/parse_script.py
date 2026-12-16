@@ -801,8 +801,13 @@ def _chunk_char_len(words: list[dict]) -> int:
     return sum(len(x["word"]) for x in words) + max(0, len(words) - 1)
 
 
-def _split_segment_naturally(seg: list[dict], min_words: int = 2, max_words: int = 4, max_chars: int = 26) -> list[list[dict]]:
-    """Split a pause/clause-bounded word list into natural 2-4 word mobile-legible chunks."""
+def _strip_all_punct(word: str) -> str:
+    """Remove all punctuation characters from a caption token while preserving Devanagari/Latin letters & marks."""
+    return "".join(ch for ch in word if ch not in PUNCT_STRIP).strip()
+
+
+def _split_segment_naturally(seg: list[dict], min_words: int = 4, max_words: int = 6, max_chars: int = 42) -> list[list[dict]]:
+    """Split a pause/clause-bounded word list into natural >=4-word mobile-legible chunks."""
     if not seg:
         return []
 
@@ -830,39 +835,35 @@ def _split_segment_naturally(seg: list[dict], min_words: int = 2, max_words: int
             chunks.append(buf)
             buf = []
         elif len(buf) >= min_words and not in_quote:
-            # Flush if adding the next word would exceed max_chars (unless next word is a short trailing aux that fits <= 28)
             if next_w is not None:
                 projected_len = char_len + 1 + len(next_w["word"])
-                if projected_len > max_chars and not (next_is_aux and projected_len <= max_chars + 2 and len(buf) < max_words):
+                if projected_len > max_chars and not (next_is_aux and projected_len <= max_chars + 4 and len(buf) < max_words):
                     chunks.append(buf)
                     buf = []
-                elif char_len >= 22 and not next_is_aux:
+                elif char_len >= 34 and not next_is_aux:
                     chunks.append(buf)
                     buf = []
 
     if buf:
         chunks.append(buf)
 
-    # Orphan Prevention & 4+1 -> 3+2 Rebalance Pass within this segment
+    # Ensure every chunk has >= min_words where possible (rebalance or merge short trailing chunks)
     i = 0
     while i < len(chunks):
         cur = chunks[i]
-        if len(cur) == 1 and not EXCLAMATION_END_RE.search(cur[0]["word"]):
+        if len(cur) < min_words:
             if i > 0:
                 prev = chunks[i - 1]
-                # Rebalance 4+1 -> 3+2 (or 2+3)
-                if len(prev) >= 4:
-                    moved = prev.pop()
-                    cur.insert(0, moved)
-                    if _chunk_char_len(prev) > max_chars and len(prev) >= 3:
-                        cur.insert(0, prev.pop())
-                elif len(prev) + 1 <= max_words and _chunk_char_len(prev + cur) <= max_chars + 2:
+                if len(prev) + len(cur) <= max_words + 1:
                     prev.extend(cur)
                     chunks.pop(i)
                     continue
+                elif len(prev) > min_words:
+                    while len(cur) < min_words and len(prev) > min_words:
+                        cur.insert(0, prev.pop())
             elif i + 1 < len(chunks):
                 nxt = chunks[i + 1]
-                if len(nxt) + 1 <= max_words and _chunk_char_len(cur + nxt) <= max_chars + 2:
+                if len(cur) + len(nxt) <= max_words + 1:
                     chunks[i + 1] = cur + nxt
                     chunks.pop(i)
                     continue
@@ -880,14 +881,9 @@ def _split_segment_naturally(seg: list[dict], min_words: int = 2, max_words: int
     return [c for c in chunks if c]
 
 
-def group_captions(aligned_words: list[dict], min_words: int = 2, max_words: int = 4) -> list[dict]:
+def group_captions(aligned_words: list[dict], min_words: int = 4, max_words: int = 6) -> list[dict]:
     """
-    Group aligned Devanagari words into natural Hindi speech phrases (2-4 words, <=26 chars).
-    1. Splits first on acoustic pauses (>= 0.22s), section boundaries, and clause punctuation.
-    2. Prevents 1-word trailing orphans (rebalancing 5-word spans to 3+2 / 2+3).
-    3. Keeps quoted expressions and trailing Hindi auxiliaries/postpositions attached.
-    4. Bridges tiny micro-gaps (<= 0.16s) for continuous cinema subtitle flow.
-    Splits ONLY on whitespace boundaries so Hindi conjuncts/matras are never split.
+    Group aligned Devanagari words into clean, punctuation-free Hindi speech phrases (>= 4 words/cue).
     """
     if not aligned_words:
         return []
@@ -903,7 +899,7 @@ def group_captions(aligned_words: list[dict], min_words: int = 2, max_words: int
             gap = round(w["start"] - prev["end"], 3)
             sec_changed = w["section_index"] != prev["section_index"]
             clause_ended = is_clause_end(prev["word"])
-            if sec_changed or gap >= 0.22 or clause_ended:
+            if sec_changed or gap >= 0.35 or clause_ended:
                 segments.append((cur_seg, pause_before))
                 cur_seg = []
                 pause_before = max(0.0, gap)
@@ -915,43 +911,54 @@ def group_captions(aligned_words: list[dict], min_words: int = 2, max_words: int
     # Step 2: Chunk each segment naturally
     all_chunks: list[tuple[list[dict], float]] = []
     for seg_words, seg_pause in segments:
-        sub_chunks = _split_segment_naturally(seg_words, min_words=min_words, max_words=max_words, max_chars=26)
+        sub_chunks = _split_segment_naturally(seg_words, min_words=min_words, max_words=max_words, max_chars=42)
         for s_idx, ch in enumerate(sub_chunks):
             all_chunks.append((ch, seg_pause if s_idx == 0 else 0.0))
 
-    # Step 3: Cross-clause orphan prevention (merge 1-word non-exclamation cue if pause < 0.40s)
+    # Step 3: Cross-clause merge so every cue has >= min_words (4+)
     merged: list[list[dict]] = []
-    for ch, pause_sec in all_chunks:
-        if (
-            len(ch) == 1
-            and not EXCLAMATION_END_RE.search(ch[0]["word"])
-            and pause_sec < 0.40
-            and merged
-            and merged[-1][-1]["section_index"] == ch[0]["section_index"]
-        ):
+    for ch, _pause_sec in all_chunks:
+        if len(ch) < min_words and merged:
             prev = merged[-1]
-            if len(prev) >= 4:
-                moved = prev.pop()
-                ch.insert(0, moved)
-                merged.append(ch)
-                continue
-            elif len(prev) + 1 <= max_words and _chunk_char_len(prev + ch) <= 28:
+            if len(prev) + len(ch) <= max_words + 2:
                 prev.extend(ch)
                 continue
+            elif len(prev) > min_words:
+                while len(ch) < min_words and len(prev) > min_words:
+                    ch.insert(0, prev.pop())
         merged.append(ch)
 
-    # Step 4: Build cue objects and bridge tiny micro-gaps (<= 0.16s)
+    # Forward pass in case the very first chunk has < min_words
+    i = 0
+    while i < len(merged) - 1:
+        if len(merged[i]) < min_words:
+            if len(merged[i]) + len(merged[i + 1]) <= max_words + 2:
+                merged[i].extend(merged[i + 1])
+                merged.pop(i + 1)
+                continue
+            while len(merged[i]) < min_words and len(merged[i + 1]) > min_words:
+                merged[i].append(merged[i + 1].pop(0))
+        i += 1
+
+    # Step 4: Strip all punctuation from words & cue text, build cue objects
     cues: list[dict] = []
     for idx, buf in enumerate(merged):
-        start = round(buf[0]["start"], 3)
-        end = round(max(start + 0.12, buf[-1]["end"]), 3)
+        clean_buf = []
+        for w in buf:
+            cw = _strip_all_punct(w["word"])
+            if cw:
+                clean_buf.append({**w, "word": cw})
+        if not clean_buf:
+            continue
+        start = round(clean_buf[0]["start"], 3)
+        end = round(max(start + 0.12, clean_buf[-1]["end"]), 3)
         cues.append(
             {
-                "id": f"cap-{idx + 1}",
+                "id": f"cap-{len(cues) + 1}",
                 "start": start,
                 "end": end,
-                "text": " ".join(w["word"] for w in buf),
-                "section_index": buf[0]["section_index"],
+                "text": " ".join(w["word"] for w in clean_buf),
+                "section_index": clean_buf[0]["section_index"],
                 "words": [
                     {
                         "word": w["word"],
@@ -960,7 +967,7 @@ def group_captions(aligned_words: list[dict], min_words: int = 2, max_words: int
                         "energy": w.get("energy", 0.5),
                         "alignment_source": w.get("alignment_source", "anchor"),
                     }
-                    for w in buf
+                    for w in clean_buf
                 ],
             }
         )
@@ -1080,8 +1087,10 @@ def main() -> int:
 
         script_words: list[dict] = []
         for sec in parsed["sections"]:
-            for tok in sec["vo_text"].split():
-                script_words.append({"word": tok, "section_index": sec["index"]})
+            for raw_tok in sec["vo_text"].split():
+                for tok in re.split(r"[—–]+", raw_tok):
+                    if tok:
+                        script_words.append({"word": tok, "section_index": sec["index"]})
 
         audio_path: Path | None = None
         if args.audio:
