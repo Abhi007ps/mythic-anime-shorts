@@ -15,6 +15,21 @@
       ]
     },
     {
+      "id": "cinema-spoken-flow-captions",
+      "category": "captions",
+      "symptom": "Hand-coded captions.html had mid-word Devanagari span splits, 1-word orphans like 'गए।', and static 0.04s blinking blocks.",
+      "root_cause": "parse_script.py lacked pause/orphan-aware Hindi chunking and captions.html was hand-written with partial-word .kw spans.",
+      "prevention_rule": "Use upgraded group_captions() in parse_script.py and auto-generate 3-state seek-safe .cap-word karaoke via scripts/build_captions.py; enforce with self_audit.py.",
+      "episode": "ep11",
+      "engine_files": [
+        "scripts/parse_script.py",
+        "scripts/build_captions.py",
+        "scripts/self_audit.py",
+        "shared/templates/golden-style-lock.md",
+        ".agents/skills/mythic-anime-director/SKILL.md"
+      ]
+    },
+    {
       "id": "dynamic-light-preset-alias",
       "category": "vfx-api",
       "symptom": "LivingMotionKit.applyDynamicLight(..., 'storm'|'divine'|'fire') silently falls back to divine-shimmer instead of the requested lighting.",

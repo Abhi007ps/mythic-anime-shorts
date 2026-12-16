@@ -1071,6 +1071,78 @@ def check_creative_novelty(episode_dir: Path, issues: list[dict]) -> dict:
     return {"passed": not has_err, "checked": True, "history_entries": len(prior)}
 
 
+DEVANAGARI_COMBINING_RE = r"[\u0900-\u0903\u093A-\u094F\u0951-\u0957\u0962-\u0963]"
+SPAN_STARTS_MARK_RE = re.compile(rf"<span\b[^>]*>{DEVANAGARI_COMBINING_RE}")
+SPAN_SPLIT_BEFORE_RE = re.compile(r"[^\s>\"'“‘(\[—–-]<span\b", re.IGNORECASE)
+SPAN_SPLIT_AFTER_RE = re.compile(r"</span>([^\s<।,?\.!;:\"'”’)\]\—–-])", re.IGNORECASE)
+
+
+def check_devanagari_span_integrity(episode_dir: Path, issues: list[dict]) -> dict:
+    """Flag any <span> boundary in captions.html that splits a word without whitespace or starts with a Devanagari matra."""
+    cap_path = episode_dir / "compositions" / "captions.html"
+    if not cap_path.exists():
+        return {"passed": True, "checked": False}
+
+    lines = cap_path.read_text(encoding="utf-8").splitlines()
+    violations = 0
+    for idx, line in enumerate(lines, start=1):
+        if "<span" not in line:
+            continue
+        if SPAN_STARTS_MARK_RE.search(line) or SPAN_SPLIT_BEFORE_RE.search(line) or SPAN_SPLIT_AFTER_RE.search(line):
+            violations += 1
+            add_issue(
+                issues,
+                "devanagari_span_integrity",
+                "error",
+                cap_path,
+                episode_dir,
+                idx,
+                "<span> boundary splits a Devanagari word or matra without whitespace.",
+                "Regenerate captions.html with python scripts/build_captions.py episodes/<ep> (wraps whole words only).",
+            )
+
+    has_err = any(x["check"] == "devanagari_span_integrity" and x["severity"] == "error" for x in issues)
+    return {"passed": not has_err, "checked": True, "violations": violations}
+
+
+def check_spoken_flow_karaoke(episode_dir: Path, issues: list[dict]) -> dict:
+    """Verify captions.html uses per-word .cap-word spans with seek-safe GSAP timing (no tl.call())."""
+    cap_path = episode_dir / "compositions" / "captions.html"
+    if not cap_path.exists():
+        return {"passed": True, "checked": False}
+
+    text = cap_path.read_text(encoding="utf-8")
+    has_cap_words = 'class="cap-word"' in text
+    has_tl_call = bool(re.search(r"\btl\s*\.\s*call\s*\(", text))
+    has_word_loop = "c.words.forEach" in text or "cap-word" in text
+
+    if not has_cap_words or not has_word_loop:
+        add_issue(
+            issues,
+            "spoken_flow_karaoke",
+            "error",
+            cap_path,
+            episode_dir,
+            1,
+            "captions.html uses static block captions instead of per-word .cap-word spoken-flow karaoke.",
+            "Run python scripts/build_captions.py episodes/<ep> to generate 3-state seek-safe karaoke captions.",
+        )
+    if has_tl_call:
+        add_issue(
+            issues,
+            "spoken_flow_karaoke",
+            "error",
+            cap_path,
+            episode_dir,
+            1,
+            "Non-seek-safe tl.call() detected in captions.html.",
+            "Use deterministic gsap.set + tl.fromTo/tl.to (via scripts/build_captions.py).",
+        )
+
+    has_err = any(x["check"] == "spoken_flow_karaoke" and x["severity"] == "error" for x in issues)
+    return {"passed": not has_err, "checked": True, "has_cap_words": has_cap_words, "has_tl_call": has_tl_call}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Run fast deterministic pre-render self-audit on an episode.")
     parser.add_argument("episode", help="Path to episode directory (e.g. episodes/ep07)")
@@ -1095,8 +1167,10 @@ def main() -> int:
     c10 = check_vfx_api_integrity(episode_dir, issues)
     c11 = check_transition_kit_adoption(episode_dir, issues)
     c12 = check_creative_novelty(episode_dir, issues)
+    c13 = check_devanagari_span_integrity(episode_dir, issues)
+    c14 = check_spoken_flow_karaoke(episode_dir, issues)
 
-    passed = all(c["passed"] for c in (c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12))
+    passed = all(c["passed"] for c in (c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12, c13, c14))
     report = {
         "episode": episode_dir.name,
         "passed": passed,
@@ -1114,6 +1188,8 @@ def main() -> int:
             "vfx_api_integrity": c10,
             "transition_kit_adoption": c11,
             "creative_novelty": c12,
+            "devanagari_span_integrity": c13,
+            "spoken_flow_karaoke": c14,
         },
         "issues": issues,
     }

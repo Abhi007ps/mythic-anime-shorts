@@ -320,45 +320,189 @@ def align_script_words(
     return [item for item in aligned if item is not None]
 
 
+CLAUSE_END_RE = re.compile(r"[।,?\.!;:\—–]+[\"'”’]*$")
+EXCLAMATION_END_RE = re.compile(r"[!?][\"'”’]*$")
+TRAILING_AUX_TOKENS = {
+    "गए", "गया", "गई", "गये", "थे", "था", "थी", "थीं",
+    "हैं", "है", "हूँ", "हो", "दिया", "दिए", "दी", "लिया",
+    "लिए", "ली", "पड़े", "पड़ा", "पड़ी", "रहा", "रहे", "रही",
+    "चुके", "चुका", "चुकी", "के", "की", "का", "में", "पर", "ने", "से", "को",
+}
+POSTPOSITION_TOKENS = {"के", "की", "का", "में", "पर", "ने", "से", "को"}
+
+
 def is_clause_end(word: str) -> bool:
-    return any(word.endswith(p) for p in ("।", ",", "?", "!", ";", ":", "”", '"'))
+    return bool(CLAUSE_END_RE.search(word.strip()))
+
+
+def _strip_token_punct(word: str) -> str:
+    return word.strip(PUNCT_STRIP)
+
+
+def _chunk_char_len(words: list[dict]) -> int:
+    return sum(len(x["word"]) for x in words) + max(0, len(words) - 1)
+
+
+def _split_segment_naturally(seg: list[dict], min_words: int = 2, max_words: int = 4, max_chars: int = 26) -> list[list[dict]]:
+    """Split a pause/clause-bounded word list into natural 2-4 word mobile-legible chunks."""
+    if not seg:
+        return []
+
+    chunks: list[list[dict]] = []
+    buf: list[dict] = []
+    in_quote = False
+
+    for idx, w in enumerate(seg):
+        tok = w["word"]
+        opens_q = any(tok.startswith(q) for q in ("'", '"', "“", "‘")) and not any(tok.endswith(q) for q in ("'", '"', "”", "’"))
+        closes_q = any(tok.endswith(q) for q in ("'", '"', "”", "’"))
+        if opens_q:
+            in_quote = True
+
+        buf.append(w)
+        char_len = _chunk_char_len(buf)
+
+        if closes_q:
+            in_quote = False
+
+        next_w = seg[idx + 1] if idx + 1 < len(seg) else None
+        next_is_aux = bool(next_w and _strip_token_punct(next_w["word"]) in TRAILING_AUX_TOKENS)
+
+        if len(buf) >= max_words:
+            chunks.append(buf)
+            buf = []
+        elif len(buf) >= min_words and not in_quote:
+            # Flush if adding the next word would exceed max_chars (unless next word is a short trailing aux that fits <= 28)
+            if next_w is not None:
+                projected_len = char_len + 1 + len(next_w["word"])
+                if projected_len > max_chars and not (next_is_aux and projected_len <= max_chars + 2 and len(buf) < max_words):
+                    chunks.append(buf)
+                    buf = []
+                elif char_len >= 22 and not next_is_aux:
+                    chunks.append(buf)
+                    buf = []
+
+    if buf:
+        chunks.append(buf)
+
+    # Orphan Prevention & 4+1 -> 3+2 Rebalance Pass within this segment
+    i = 0
+    while i < len(chunks):
+        cur = chunks[i]
+        if len(cur) == 1 and not EXCLAMATION_END_RE.search(cur[0]["word"]):
+            if i > 0:
+                prev = chunks[i - 1]
+                # Rebalance 4+1 -> 3+2 (or 2+3)
+                if len(prev) >= 4:
+                    moved = prev.pop()
+                    cur.insert(0, moved)
+                    if _chunk_char_len(prev) > max_chars and len(prev) >= 3:
+                        cur.insert(0, prev.pop())
+                elif len(prev) + 1 <= max_words and _chunk_char_len(prev + cur) <= max_chars + 2:
+                    prev.extend(cur)
+                    chunks.pop(i)
+                    continue
+            elif i + 1 < len(chunks):
+                nxt = chunks[i + 1]
+                if len(nxt) + 1 <= max_words and _chunk_char_len(cur + nxt) <= max_chars + 2:
+                    chunks[i + 1] = cur + nxt
+                    chunks.pop(i)
+                    continue
+        i += 1
+
+    # Avoid stranding a postposition at the very end of a chunk if next chunk is short
+    for j in range(len(chunks) - 1):
+        cur = chunks[j]
+        nxt = chunks[j + 1]
+        if len(cur) >= 3 and len(nxt) < max_words and _strip_token_punct(cur[-1]["word"]) in POSTPOSITION_TOKENS:
+            candidate_nxt = [cur[-1]] + nxt
+            if _chunk_char_len(candidate_nxt) <= max_chars:
+                nxt.insert(0, cur.pop())
+
+    return [c for c in chunks if c]
 
 
 def group_captions(aligned_words: list[dict], min_words: int = 2, max_words: int = 4) -> list[dict]:
     """
-    Group aligned Devanagari words into 2-4 word caption pops.
+    Group aligned Devanagari words into natural Hindi speech phrases (2-4 words, <=26 chars).
+    1. Splits first on acoustic pauses (>= 0.22s), section boundaries, and clause punctuation.
+    2. Prevents 1-word trailing orphans (rebalancing 5-word spans to 3+2 / 2+3).
+    3. Keeps quoted expressions and trailing Hindi auxiliaries/postpositions attached.
+    4. Bridges tiny micro-gaps (<= 0.16s) for continuous cinema subtitle flow.
     Splits ONLY on whitespace boundaries so Hindi conjuncts/matras are never split.
     """
-    cues: list[dict] = []
-    buf: list[dict] = []
+    if not aligned_words:
+        return []
 
-    def flush() -> None:
-        if not buf:
-            return
-        cue_id = f"cap-{len(cues) + 1}"
+    # Step 1: Partition into natural pause/section/clause segments
+    segments: list[tuple[list[dict], float]] = []  # (words, pause_before_sec)
+    cur_seg: list[dict] = []
+    pause_before = 0.0
+
+    for idx, w in enumerate(aligned_words):
+        if cur_seg:
+            prev = cur_seg[-1]
+            gap = round(w["start"] - prev["end"], 3)
+            sec_changed = w["section_index"] != prev["section_index"]
+            clause_ended = is_clause_end(prev["word"])
+            if sec_changed or gap >= 0.22 or clause_ended:
+                segments.append((cur_seg, pause_before))
+                cur_seg = []
+                pause_before = max(0.0, gap)
+        cur_seg.append(w)
+
+    if cur_seg:
+        segments.append((cur_seg, pause_before))
+
+    # Step 2: Chunk each segment naturally
+    all_chunks: list[tuple[list[dict], float]] = []
+    for seg_words, seg_pause in segments:
+        sub_chunks = _split_segment_naturally(seg_words, min_words=min_words, max_words=max_words, max_chars=26)
+        for s_idx, ch in enumerate(sub_chunks):
+            all_chunks.append((ch, seg_pause if s_idx == 0 else 0.0))
+
+    # Step 3: Cross-clause orphan prevention (merge 1-word non-exclamation cue if pause < 0.40s)
+    merged: list[list[dict]] = []
+    for ch, pause_sec in all_chunks:
+        if (
+            len(ch) == 1
+            and not EXCLAMATION_END_RE.search(ch[0]["word"])
+            and pause_sec < 0.40
+            and merged
+            and merged[-1][-1]["section_index"] == ch[0]["section_index"]
+        ):
+            prev = merged[-1]
+            if len(prev) >= 4:
+                moved = prev.pop()
+                ch.insert(0, moved)
+                merged.append(ch)
+                continue
+            elif len(prev) + 1 <= max_words and _chunk_char_len(prev + ch) <= 28:
+                prev.extend(ch)
+                continue
+        merged.append(ch)
+
+    # Step 4: Build cue objects and bridge tiny micro-gaps (<= 0.16s)
+    cues: list[dict] = []
+    for idx, buf in enumerate(merged):
+        start = round(buf[0]["start"], 3)
+        end = round(max(start + 0.08, buf[-1]["end"]), 3)
         cues.append(
             {
-                "id": cue_id,
-                "start": round(buf[0]["start"], 3),
-                "end": round(max(buf[0]["start"] + 0.08, buf[-1]["end"]), 3),
+                "id": f"cap-{idx + 1}",
+                "start": start,
+                "end": end,
                 "text": " ".join(w["word"] for w in buf),
                 "section_index": buf[0]["section_index"],
                 "words": [{"word": w["word"], "start": w["start"], "end": w["end"]} for w in buf],
             }
         )
-        buf.clear()
 
-    for w in aligned_words:
-        if buf and w["section_index"] != buf[-1]["section_index"]:
-            flush()
-        buf.append(w)
-        char_len = sum(len(x["word"]) for x in buf) + max(0, len(buf) - 1)
-        if len(buf) >= max_words:
-            flush()
-        elif len(buf) >= min_words and (is_clause_end(w["word"]) or char_len >= 24):
-            flush()
+    for i in range(len(cues) - 1):
+        gap = round(cues[i + 1]["start"] - cues[i]["end"], 3)
+        if 0.0 < gap <= 0.16:
+            cues[i]["end"] = cues[i + 1]["start"]
 
-    flush()
     return cues
 
 

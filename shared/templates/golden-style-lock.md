@@ -63,22 +63,21 @@ For characters and isolated props destined for `scripts/cutout.py`, append:
   padding-block: 10px;
   ```
   so upper/lower matras (`ि`, `ी`, `ु`, `ू`, `े`, `ै`, `ो`, `ौ`, `ं`, `ँ`) and shirorekha strokes never clip.
-- **Weight & Size:** `font-weight: 800` (or `900`), `font-size: 52px`, `line-height: 1.35`, `padding-block: 10px`, `letter-spacing: 0.01em`, `white-space: nowrap;` (**single line at a time**, 2–4 words per caption pop — never split Hindi conjunct characters).
-- **Fill & Stroke:**
-  - Base text: `#ffffff`
-  - Stroke: `-webkit-text-stroke: 4px #000000; paint-order: stroke fill;`
-  - Shadow: `text-shadow: 0 6px 14px rgba(0, 0, 0, 0.85);`
-  - Keyword highlight (`.kw`): `color: #ffd24a;`
+- **Weight & Size:** `font-weight: 800`, `font-size: 50px` (auto-scaling gently down to `44px` via `.cap-compact` only if a cue exceeds 26 chars), `line-height: 1.38`, `padding-block: 12px`, `letter-spacing: 0.01em`, `white-space: nowrap;` (**single line at a time**, 2–4 words per caption pop — never split Hindi conjunct characters or matras across `<span>` boundaries).
+- **Cinema Fill, Stroke & Scrim (Auto-Generated via `scripts/build_captions.py`):**
+  - Never hand-code `captions.html`: always run `python scripts/build_captions.py episodes/<ep>` right after `parse_script.py --align`.
+  - Base text: warm cinema ivory `#fffdf5` (never harsh pure `#ffffff`)
+  - Stroke: `-webkit-text-stroke: 2.5px #09080c; paint-order: stroke fill;`
+  - Shadow: `text-shadow: 0 4px 12px rgba(0, 0, 0, 0.85), 0 0 24px rgba(0, 0, 0, 0.55);`
+  - Soft edgeless radial ink scrim (`#cap-scrim`) behind the lower-third band fading smoothly with active speech.
+  - 3-state spoken-flow karaoke (`.cap-word` strictly on whitespace boundaries, seek-safe GSAP `set` + `fromTo` with zero `tl.call()`): upcoming (`opacity: 0.58`, `#fffdf5`) -> active (episode palette `rim_light` + subtle warm glow, `y: -3px`, `scale: 1.04`) -> spoken (`#fffdf5`, `opacity: 0.94`).
 - **Safe-Zone Placement (Zero Collision):**
-  - **Lower-Third VO Subtitles:** `position: absolute; left: 70px; width: 940px; bottom: 430px–510px; text-align: center;` (default `bottom: 505px;`). Attributes: `data-layout-allow-caption-zone data-layout-allow-safe-zone`. Mounted **only** in root `compositions/captions.html` (never inside `beat*.html`).
+  - **Lower-Third VO Subtitles:** `position: absolute; left: 60px; width: 960px; bottom: 430px–510px; text-align: center;` (default `bottom: 495px;`). Attributes: `data-layout-allow-caption-zone data-layout-allow-safe-zone`. Mounted **only** in root `compositions/captions.html` (never inside `beat*.html`).
   - **Upper-Mid Impact Stamps (`(On-screen text:)`):** `position: absolute; left: 70px; width: 940px; top: 240px–360px; text-align: center;` — MUST NEVER enter the lower-third subtitle zone (`bottom: 430px–510px`).
   - **Split-Panel / High-Face Close-Up Stamp Safe-Zone:** When a split-panel layout or high-face close-up is active, automatically place the `(On-screen text:)` stamp inside the upper dark letterbox margin (`top: 110px–170px`) so text never crosses eyes, faces, or chests.
   - **Immediate Hook Stamp Timing:** Always trigger the opening Hook `(On-screen text:)` stamp at `0.15s` (strictly `<= 0.30s`) so viewers see it before they can swipe away.
-- **Cue Animation (Word-Locked via `scripts/parse_script.py --align`):**
-  - `tl.set(c.id, { visibility: "visible" }, c.start)`
-  - `tl.fromTo(c.id, { opacity: 0, scale: 0.95 }, { opacity: 1, scale: 1, duration: 0.04, ease: "power3.out" }, c.start)`
-  - `tl.to(c.id, { opacity: 0, duration: 0.04, ease: "power2.in" }, c.end - 0.04)`
-  - `tl.set(c.id, { opacity: 0, visibility: "hidden" }, c.end)`
+- **Cue Animation (Word-Locked via `scripts/parse_script.py --align` + `scripts/build_captions.py`):**
+  - Phrase entrance/exit: `0.11s` upward float-in (`y: 10 -> 0`, `opacity: 0 -> 1`, `power2.out`) and `0.08s` clean fade-out (`y: 0 -> -4`, `opacity: 1 -> 0`, `power2.in`) with `immediateRender: false` and `tl.to({}, { duration: totalDuration }, 0)`.
 
 ---
 
