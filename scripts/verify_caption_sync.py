@@ -117,10 +117,9 @@ def verify_episode_sync(episode_dir: Path, audio_override: Path | None = None, w
         if (idx == 0 or (ws - prev_end) >= 0.14) and islands:
             nearest = min(islands, key=lambda isl: abs(isl[0] - ws))
             diff_ms = round(abs(ws - nearest[0]) * 1000.0, 1)
-            if diff_ms <= 600.0:
-                latencies_ms.append(diff_ms)
-                if diff_ms > 200.0:
-                    latency_outliers.append({"word": w["word"], "start": ws, "onset": nearest[0], "latency_ms": diff_ms})
+            latencies_ms.append(diff_ms)
+            if diff_ms > 200.0:
+                latency_outliers.append({"word": w["word"], "start": ws, "onset": nearest[0], "latency_ms": diff_ms})
 
     median_ms = round(statistics.median(latencies_ms), 1) if latencies_ms else 0.0
     max_ms = round(max(latencies_ms), 1) if latencies_ms else 0.0
@@ -173,7 +172,11 @@ def verify_episode_sync(episode_dir: Path, audio_override: Path | None = None, w
     if write_artifacts:
         (episode_dir / "caption_sync_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
         _write_sync_svg(episode_dir / "sync_timeline.svg", rms_frames, total_dur, all_words, frame_sec)
-        _write_sync_html(episode_dir / "sync_check.html", audio_path.name, rms_frames, total_dur, cues, report)
+        try:
+            audio_rel = str(audio_path.relative_to(episode_dir)).replace("\\", "/")
+        except ValueError:
+            audio_rel = audio_path.name
+        _write_sync_html(episode_dir / "sync_check.html", audio_rel, rms_frames, total_dur, cues, report)
 
     return report
 
@@ -277,16 +280,32 @@ def _write_sync_html(out_path: Path, audio_name: str, rms_frames: list[float], t
       ctx.fillRect(playX, 0, 2, wave.height);
     }}
 
+    let lastCueId = null;
+    let wordSpans = [];
+
     function render() {{
       const t = aud.currentTime || 0;
       const activeCue = cues.find(c => t >= c.start && t <= c.end);
       if (activeCue) {{
-        stage.innerHTML = activeCue.words.map(w => {{
-          const cls = t >= w.start && t <= w.end ? "w active" : (t > w.end ? "w spoken" : "w");
-          return `<span class="${{cls}}">${{w.word}}</span>`;
-        }}).join(" ");
+        if (lastCueId !== activeCue.id) {{
+          lastCueId = activeCue.id;
+          stage.innerHTML = activeCue.words.map(w => `<span class="w">${{w.word}}</span>`).join(" ");
+          wordSpans = Array.from(stage.querySelectorAll(".w"));
+        }}
+        activeCue.words.forEach((w, idx) => {{
+          const span = wordSpans[idx];
+          if (!span) return;
+          const isActive = t >= w.start && t <= w.end;
+          const isSpoken = t > w.end;
+          span.classList.toggle("active", isActive);
+          span.classList.toggle("spoken", !isActive && isSpoken);
+        }});
       }} else {{
-        stage.textContent = "…";
+        if (lastCueId !== "__empty__") {{
+          lastCueId = "__empty__";
+          wordSpans = [];
+          stage.textContent = "…";
+        }}
       }}
       drawWave(t);
       requestAnimationFrame(render);

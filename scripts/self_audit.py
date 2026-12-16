@@ -703,7 +703,16 @@ def check_root_caption_mounting(episode_dir: Path, issues: list[dict]) -> dict:
 
 
 def check_hook_stamp_latency(episode_dir: Path, issues: list[dict]) -> dict:
-    """Flag if the first (On-screen text:) stamp starts later than 0.40s."""
+    """Flag if the first (On-screen text:) stamp starts later than 0.40s when stamp elements exist."""
+    comp_dir = episode_dir / "compositions"
+    beat_files = sorted(comp_dir.glob("beat*.html")) if comp_dir.exists() else []
+    has_stamp_elements = any(
+        re.search(r"""\bid\s*=\s*["']stamp[^"']*["']""", bf.read_text(encoding="utf-8"), re.IGNORECASE)
+        for bf in beat_files
+    )
+    if not has_stamp_elements:
+        return {"passed": True, "checked": False, "omitted_by_default": True}
+
     checked = False
     earliest_trigger: float | None = None
 
@@ -838,6 +847,128 @@ def check_character_breathing_coverage(episode_dir: Path, issues: list[dict]) ->
 
     has_err = any(x["check"] == "character_breathing_coverage" and x["severity"] == "error" for x in issues)
     return {"passed": not has_err, "beats_checked": beats_checked, "character_beats": char_beats}
+
+
+def _parse_css_len_pct(val: str | None) -> tuple[float, str] | None:
+    if not val:
+        return None
+    m = re.match(r"^\s*(-?[0-9]+(?:\.[0-9]+)?)\s*(px|%)\s*$", val.strip(), re.IGNORECASE)
+    if not m:
+        return None
+    return float(m.group(1)), m.group(2).lower()
+
+
+def _extract_css_props_for_el(text: str, style_text: str, el_id: str | None, el_cls: str | None, inline_style: str) -> dict[str, str]:
+    props: dict[str, str] = {}
+    selectors: list[str] = []
+    if el_id:
+        selectors.append(rf"#{re.escape(el_id)}\b")
+    if el_cls:
+        for c in el_cls.split():
+            selectors.append(rf"\.{re.escape(c)}\b")
+    for sel in selectors:
+        for rm in re.finditer(rf"(?:^|[}},;\s]){sel}[^{{]*\{{([^}}]*)\}}", text, re.DOTALL):
+            for pm in re.finditer(r"([a-zA-Z-]+)\s*:\s*([^;]+)", rm.group(1)):
+                props[pm.group(1).strip().lower()] = pm.group(2).strip()
+    if inline_style:
+        for pm in re.finditer(r"([a-zA-Z-]+)\s*:\s*([^;]+)", inline_style):
+            props[pm.group(1).strip().lower()] = pm.group(2).strip()
+    return props
+
+
+def check_character_cutout_centering(episode_dir: Path, issues: list[dict]) -> dict:
+    """Flag any solo CHAR cutout wrapper using off-center left/right offsets (outside 42%..58% of 1080px)."""
+    comp_dir = episode_dir / "compositions"
+    if not comp_dir.exists():
+        return {"passed": True, "solo_cutouts_checked": 0}
+
+    solo_checked = 0
+    for html_file in sorted(comp_dir.glob("beat*.html")):
+        text = html_file.read_text(encoding="utf-8")
+        style_text = "\n".join(STYLE_BLOCK_RE.findall(text))
+        char_matches = []
+        for m in CHAR_IMG_RE.finditer(text):
+            attrs = m.group(1)
+            src = _extract_attr(attrs, "src") or ""
+            if CHAR_FILE_RE.search(src):
+                char_matches.append((m, attrs, src))
+
+        # Only enforce center lock on solo CHAR cutout scenes (dual-character scenes may use left/right)
+        if len(char_matches) != 1:
+            continue
+
+        solo_checked += 1
+        m, attrs, src = char_matches[0]
+        el_id = _extract_attr(attrs, "id")
+        el_cls = _extract_attr(attrs, "class")
+        inline_style = _extract_attr(attrs, "style") or ""
+        props = _extract_css_props_for_el(text, style_text, el_id, el_cls, inline_style)
+
+        # Also inspect immediate enclosing <div ...> wrapper if present
+        prefix = text[: m.start()]
+        div_matches = list(re.finditer(r"<div\b([^>]*)>", prefix, re.IGNORECASE | re.DOTALL))
+        if div_matches:
+            wrap_attrs = div_matches[-1].group(1)
+            wrap_props = _extract_css_props_for_el(
+                text,
+                style_text,
+                _extract_attr(wrap_attrs, "id"),
+                _extract_attr(wrap_attrs, "class"),
+                _extract_attr(wrap_attrs, "style") or "",
+            )
+            for k, v in wrap_props.items():
+                props.setdefault(k, v)
+
+        left_val = props.get("left")
+        right_val = props.get("right")
+        width_val = props.get("width")
+        transform_val = props.get("transform", "")
+        has_center_tx = bool(re.search(r"translateX\s*\(\s*-50%\s*\)|translate\s*\(\s*-50%", transform_val, re.IGNORECASE))
+
+        # left: 0 + right: 0 (with margin: 0 auto) is centered
+        l_parsed = _parse_css_len_pct(left_val)
+        r_parsed = _parse_css_len_pct(right_val)
+        w_parsed = _parse_css_len_pct(width_val)
+
+        if l_parsed and r_parsed and l_parsed[0] == 0.0 and r_parsed[0] == 0.0:
+            continue
+
+        width_pct: float | None = None
+        if w_parsed:
+            width_pct = w_parsed[0] if w_parsed[1] == "%" else (w_parsed[0] / 1080.0) * 100.0
+
+        est_center_pct: float | None = None
+        if l_parsed:
+            l_pct = l_parsed[0] if l_parsed[1] == "%" else (l_parsed[0] / 1080.0) * 100.0
+            if has_center_tx:
+                est_center_pct = l_pct
+            elif width_pct is not None:
+                est_center_pct = l_pct + width_pct / 2.0
+            else:
+                est_center_pct = l_pct
+        elif r_parsed:
+            r_pct = r_parsed[0] if r_parsed[1] == "%" else (r_parsed[0] / 1080.0) * 100.0
+            if has_center_tx:
+                est_center_pct = 100.0 - r_pct
+            elif width_pct is not None:
+                est_center_pct = 100.0 - r_pct - width_pct / 2.0
+            else:
+                est_center_pct = 100.0 - r_pct
+
+        if est_center_pct is not None and (est_center_pct < 42.0 or est_center_pct > 58.0):
+            add_issue(
+                issues,
+                "character_cutout_centering",
+                "error",
+                html_file,
+                episode_dir,
+                1,
+                f"Solo CHAR cutout '{Path(src).name}' is off-center (estimated center {est_center_pct:.1f}%, must be 42%..58% of 1080px).",
+                "Center-lock solo CHAR cutouts using left: 50%; transform: translateX(-50%); (or left: 0; right: 0; margin: 0 auto;) with object-position: 50% 100%.",
+            )
+
+    has_err = any(x["check"] == "character_cutout_centering" and x["severity"] == "error" for x in issues)
+    return {"passed": not has_err, "solo_cutouts_checked": solo_checked}
 
 
 def check_vfx_api_integrity(episode_dir: Path, issues: list[dict]) -> dict:
@@ -1192,7 +1323,7 @@ def check_caption_audio_sync(episode_dir: Path, issues: list[dict]) -> dict:
                 episode_dir,
                 1,
                 f"Caption-to-audio sync check '{cname}' failed ({cdata}).",
-                "Re-run parse_script.py --align --audio, build_captions.py --mode reveal, and verify_caption_sync.py.",
+                "Re-run parse_script.py --align --audio, build_captions.py --mode karaoke, and verify_caption_sync.py.",
             )
 
     lat = checks.get("post_pause_onset_latency", {})
@@ -1231,8 +1362,9 @@ def main() -> int:
     c13 = check_devanagari_span_integrity(episode_dir, issues)
     c14 = check_spoken_flow_karaoke(episode_dir, issues)
     c15 = check_caption_audio_sync(episode_dir, issues)
+    c16 = check_character_cutout_centering(episode_dir, issues)
 
-    passed = all(c["passed"] for c in (c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12, c13, c14, c15))
+    passed = all(c["passed"] for c in (c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12, c13, c14, c15, c16))
     report = {
         "episode": episode_dir.name,
         "passed": passed,
@@ -1253,6 +1385,7 @@ def main() -> int:
             "devanagari_span_integrity": c13,
             "spoken_flow_karaoke": c14,
             "caption_audio_sync": c15,
+            "character_cutout_centering": c16,
         },
         "issues": issues,
     }

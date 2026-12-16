@@ -56,24 +56,27 @@
   /**
    * 1a. WHIP_IN(tl, containerEl, duration, opts)
    * Incoming whip-entry across the 0.30s overlap using directional SVG <feGaussianBlur>
-   * streak + expo.out easing.
+   * streak + expo.out easing. Uses exact 1080/1920 canvas size + 12px overlap cushion.
    */
   function WHIP_IN(tl, containerEl, duration, opts) {
     var dur = Number(duration) || 0.3;
-    var o = Object.assign({ direction: "left", motionBlur: 22, distance: 1120, startAt: 0 }, opts || {});
+    var o = Object.assign({ direction: "left", motionBlur: 22, distance: null, cushion: 12, startAt: 0 }, opts || {});
     if (!tl || !containerEl || dur <= 0) return tl;
 
     var dir = String(o.direction || "left").toLowerCase();
     var isVertical = dir === "up" || dir === "down";
     var sign = dir === "right" || dir === "down" ? -1 : 1;
-    var blurCtrl = attachDirectionalBlurFilter(containerEl, isVertical ? "y" : "x");
-    var state = { blur: o.motionBlur };
+    var baseDist = o.distance != null ? Number(o.distance) : (isVertical ? 1920 : 1080);
+    var travelDist = baseDist + (Number(o.cushion) || 0);
+    var motionBlurVal = Math.max(0, Number(o.motionBlur) || 0);
+    var blurCtrl = motionBlurVal > 0 ? attachDirectionalBlurFilter(containerEl, isVertical ? "y" : "x") : null;
+    var state = { blur: motionBlurVal };
 
     function syncBlur() {
       if (blurCtrl) blurCtrl.setBlur(state.blur);
     }
 
-    var startPos = isVertical ? { x: 0, y: sign * o.distance } : { x: sign * o.distance, y: 0 };
+    var startPos = isVertical ? { x: 0, y: sign * travelDist } : { x: sign * travelDist, y: 0 };
     var endPos = { x: 0, y: 0, duration: dur, ease: "expo.out", immediateRender: false };
 
     if (global.gsap) {
@@ -82,30 +85,45 @@
     syncBlur();
 
     tl.fromTo(containerEl, startPos, endPos, o.startAt);
-    tl.fromTo(
-      state,
-      { blur: o.motionBlur },
-      { blur: 0, duration: dur, ease: "expo.out", onUpdate: syncBlur, immediateRender: false },
-      o.startAt
-    );
+    if (blurCtrl) {
+      tl.fromTo(
+        state,
+        { blur: motionBlurVal },
+        {
+          blur: 0,
+          duration: dur,
+          ease: "expo.out",
+          onUpdate: syncBlur,
+          onComplete: function () {
+            state.blur = 0;
+            syncBlur();
+          },
+          immediateRender: false,
+        },
+        o.startAt
+      );
+    }
     return tl;
   }
 
   /**
    * 1b. WHIP_OUT(tl, containerEl, startAt, duration, opts)
    * Outgoing whip-exit across the 0.30s overlap using directional SVG <feGaussianBlur>
-   * streak + expo.in easing.
+   * streak + expo.in easing. Uses exact 1080/1920 canvas size + 12px overlap cushion.
    */
   function WHIP_OUT(tl, containerEl, startAt, duration, opts) {
     var at = Number(startAt) || 0;
     var dur = Number(duration) || 0.3;
-    var o = Object.assign({ direction: "left", motionBlur: 22, distance: 1120 }, opts || {});
+    var o = Object.assign({ direction: "left", motionBlur: 22, distance: null, cushion: 12 }, opts || {});
     if (!tl || !containerEl || dur <= 0) return tl;
 
     var dir = String(o.direction || "left").toLowerCase();
     var isVertical = dir === "up" || dir === "down";
     var sign = dir === "right" || dir === "down" ? 1 : -1;
-    var blurCtrl = attachDirectionalBlurFilter(containerEl, isVertical ? "y" : "x");
+    var baseDist = o.distance != null ? Number(o.distance) : (isVertical ? 1920 : 1080);
+    var travelDist = baseDist + (Number(o.cushion) || 0);
+    var motionBlurVal = Math.max(0, Number(o.motionBlur) || 0);
+    var blurCtrl = motionBlurVal > 0 ? attachDirectionalBlurFilter(containerEl, isVertical ? "y" : "x") : null;
     var state = { blur: 0 };
 
     function syncBlur() {
@@ -113,18 +131,22 @@
     }
 
     var targetVars = isVertical
-      ? { y: sign * o.distance, duration: dur, ease: "expo.in", immediateRender: false }
-      : { x: sign * o.distance, duration: dur, ease: "expo.in", immediateRender: false };
+      ? { y: sign * travelDist, duration: dur, ease: "expo.in", immediateRender: false }
+      : { x: sign * travelDist, duration: dur, ease: "expo.in", immediateRender: false };
 
     syncBlur();
-    tl.to(state, { blur: 0, duration: 0.001, ease: "none", onUpdate: syncBlur, immediateRender: false }, 0);
+    if (blurCtrl && at > 0) {
+      tl.to(state, { blur: 0, duration: 0.001, ease: "none", onUpdate: syncBlur, immediateRender: false }, 0);
+    }
     tl.to(containerEl, targetVars, at);
-    tl.fromTo(
-      state,
-      { blur: 0 },
-      { blur: o.motionBlur, duration: dur, ease: "expo.in", onUpdate: syncBlur, immediateRender: false },
-      at
-    );
+    if (blurCtrl) {
+      tl.fromTo(
+        state,
+        { blur: 0 },
+        { blur: motionBlurVal, duration: dur, ease: "expo.in", onUpdate: syncBlur, immediateRender: false },
+        at
+      );
+    }
     return tl;
   }
 
@@ -186,11 +208,23 @@
     }
 
     syncWipe();
-    tl.to(proxy, { p: 0, duration: 0.001, ease: "none", onUpdate: syncWipe, immediateRender: false }, 0);
+    if (o.startAt > 0) {
+      tl.to(proxy, { p: 0, duration: 0.001, ease: "none", onUpdate: syncWipe, immediateRender: false }, 0);
+    }
     tl.fromTo(
       proxy,
       { p: 0 },
-      { p: 1, duration: dur, ease: "power4.inOut", onUpdate: syncWipe, immediateRender: false },
+      {
+        p: 1,
+        duration: dur,
+        ease: "power4.inOut",
+        onUpdate: syncWipe,
+        onComplete: function () {
+          proxy.p = 1;
+          syncWipe();
+        },
+        immediateRender: false,
+      },
       o.startAt
     );
     return tl;
@@ -235,11 +269,23 @@
     }
 
     syncObjectWipe();
-    tl.to(proxy, { p: 0, duration: 0.001, ease: "none", onUpdate: syncObjectWipe, immediateRender: false }, 0);
+    if (o.startAt > 0) {
+      tl.to(proxy, { p: 0, duration: 0.001, ease: "none", onUpdate: syncObjectWipe, immediateRender: false }, 0);
+    }
     tl.fromTo(
       proxy,
       { p: 0 },
-      { p: 1, duration: dur, ease: o.ease, onUpdate: syncObjectWipe, immediateRender: false },
+      {
+        p: 1,
+        duration: dur,
+        ease: o.ease,
+        onUpdate: syncObjectWipe,
+        onComplete: function () {
+          proxy.p = 1;
+          syncObjectWipe();
+        },
+        immediateRender: false,
+      },
       o.startAt
     );
     return tl;
@@ -247,26 +293,40 @@
 
   /**
    * 4a. ZOOM_THROUGH_IN(tl, cameraEl, gradeEl, duration, opts)
-   * Incoming enters overscaled (1.22 -> 1.0, power3.out, never < 1.0 so zero
-   * rectangular border gap ever appears) with subtle chromatic/golden flare settle.
+   * Incoming enters overscaled (1.26 -> 1.0, expo.out, never < 1.0 so zero
+   * rectangular border gap ever appears) paired with a fast smooth opacity blend
+   * (0 -> 1 over the first 45% of dur, power2.inOut) + subtle radial light flare.
    */
   function ZOOM_THROUGH_IN(tl, cameraEl, gradeEl, duration, opts) {
     var dur = Number(duration) || 0.35;
-    var o = Object.assign({ flareColor: "rgba(255, 210, 74, 0.55)", startScale: 1.22, startAt: 0 }, opts || {});
+    var o = Object.assign({ flareColor: "rgba(255, 210, 74, 0.55)", startScale: 1.26, startAt: 0 }, opts || {});
     if (!tl || !cameraEl || dur <= 0) return tl;
 
-    var startScale = Math.max(1.0, Number(o.startScale) || 1.22);
+    var startScale = Math.max(1.0, Number(o.startScale) || 1.26);
     if (global.gsap) {
       global.gsap.set(cameraEl, { scale: startScale });
     }
     tl.fromTo(
       cameraEl,
       { scale: startScale },
-      { scale: 1.0, duration: dur, ease: "power3.out", immediateRender: false },
+      { scale: 1.0, duration: dur, ease: "expo.out", immediateRender: false },
       o.startAt
     );
 
     if (gradeEl) {
+      if (global.gsap) {
+        global.gsap.set(gradeEl, { opacity: 0 });
+      }
+      if (o.startAt > 0) {
+        tl.set(gradeEl, { opacity: 0 }, 0);
+      }
+      tl.fromTo(
+        gradeEl,
+        { opacity: 0 },
+        { opacity: 1, duration: dur * 0.45, ease: "power2.inOut", immediateRender: false },
+        o.startAt
+      );
+
       var blurState = { b: 3.2 };
       setCssBlur(gradeEl, 3.2);
       tl.fromTo(
@@ -279,6 +339,9 @@
           immediateRender: false,
           onUpdate: function () {
             setCssBlur(gradeEl, blurState.b);
+          },
+          onComplete: function () {
+            setCssBlur(gradeEl, 0);
           },
         },
         o.startAt
@@ -374,11 +437,23 @@
     }
 
     syncIris();
-    tl.to(proxy, { p: 0, duration: 0.001, ease: "none", onUpdate: syncIris, immediateRender: false }, 0);
+    if (o.startAt > 0) {
+      tl.to(proxy, { p: 0, duration: 0.001, ease: "none", onUpdate: syncIris, immediateRender: false }, 0);
+    }
     tl.fromTo(
       proxy,
       { p: 0 },
-      { p: 1, duration: dur, ease: "expo.out", onUpdate: syncIris, immediateRender: false },
+      {
+        p: 1,
+        duration: dur,
+        ease: "expo.out",
+        onUpdate: syncIris,
+        onComplete: function () {
+          proxy.p = 1;
+          syncIris();
+        },
+        immediateRender: false,
+      },
       o.startAt
     );
     return tl;
@@ -429,18 +504,30 @@
 
   /**
    * 7. MATCH_CUT_IN(tl, gradeEl, anchorEl, duration, opts)
-   * Smooth geometric anchor alignment (power3.inOut) with brief optical micro-blur bridge.
+   * Smooth geometric anchor alignment (scaleFrom: 1.14 -> 1.0, power3.inOut)
+   * paired with clean opacity cross-blend (0 -> 1 over first 40% of dur, power2.inOut)
+   * and optical micro-blur bridge.
    */
   function MATCH_CUT_IN(tl, gradeEl, anchorEl, duration, opts) {
     var dur = Number(duration) || 0.34;
-    var o = Object.assign({ scaleFrom: 1.16, rotFrom: -8, startAt: 0 }, opts || {});
+    var o = Object.assign({ scaleFrom: 1.14, rotFrom: -8, startAt: 0 }, opts || {});
     if (!tl || !gradeEl || dur <= 0) return tl;
 
     var target = anchorEl || gradeEl;
-    var startScale = Math.max(1.0, Number(o.scaleFrom) || 1.16);
+    var startScale = Math.max(1.0, Number(o.scaleFrom) || 1.14);
     if (global.gsap) {
       global.gsap.set(target, { scale: startScale, rotation: o.rotFrom });
+      global.gsap.set(gradeEl, { opacity: 0 });
     }
+    if (o.startAt > 0) {
+      tl.set(gradeEl, { opacity: 0 }, 0);
+    }
+    tl.fromTo(
+      gradeEl,
+      { opacity: 0 },
+      { opacity: 1, duration: dur * 0.4, ease: "power2.inOut", immediateRender: false },
+      o.startAt
+    );
     tl.fromTo(
       target,
       { scale: startScale, rotation: o.rotFrom },
@@ -461,6 +548,9 @@
         onUpdate: function () {
           setCssBlur(gradeEl, blurState.b);
         },
+        onComplete: function () {
+          setCssBlur(gradeEl, 0);
+        },
       },
       o.startAt
     );
@@ -469,14 +559,29 @@
 
   /**
    * 8. MANGA_SPLIT_PANELS(tl, panelEls, duration, opts)
-   * Chamfered double-bevel panel stagger with overshoot settle (back.out(1.2))
-   * and soft motion blur clearing on lock.
+   * Chamfered double-bevel panel stagger with overshoot settle (back.out(1.2)),
+   * soft motion blur clearing on lock, and smooth backdrop fade (opts.gradeEl).
    */
   function MANGA_SPLIT_PANELS(tl, panelEls, duration, opts) {
     var panels = Array.prototype.slice.call(panelEls || []);
     var dur = Number(duration) || 0.36;
-    var o = Object.assign({ stagger: 0.07, startAt: 0, direction: "left" }, opts || {});
+    var o = Object.assign({ stagger: 0.07, startAt: 0, direction: "left", gradeEl: null }, opts || {});
     if (!tl || !panels.length || dur <= 0) return tl;
+
+    if (o.gradeEl) {
+      if (global.gsap) {
+        global.gsap.set(o.gradeEl, { opacity: 0 });
+      }
+      if (o.startAt > 0) {
+        tl.set(o.gradeEl, { opacity: 0 }, 0);
+      }
+      tl.fromTo(
+        o.gradeEl,
+        { opacity: 0 },
+        { opacity: 1, duration: Math.min(0.16, dur), ease: "power2.out", immediateRender: false },
+        o.startAt
+      );
+    }
 
     var fromX = String(o.direction || "left").toLowerCase() === "right" ? 180 : -180;
     panels.forEach(function (panel, idx) {
@@ -506,10 +611,56 @@
             onUpdate: function () {
               setCssBlur(panel, blurState.b);
             },
+            onComplete: function () {
+              setCssBlur(panel, 0);
+            },
           },
           at
         );
     });
+    return tl;
+  }
+
+  /**
+   * 9. CROSS_DISSOLVE_CAMERA(tl, gradeEl, cameraEl, duration, opts)
+   * Film-editor momentum dissolve: smooth 0.32s power2.inOut opacity ramp paired
+   * with matching directional camera carry-through for emotional/dialogue cuts.
+   */
+  function CROSS_DISSOLVE_CAMERA(tl, gradeEl, cameraEl, duration, opts) {
+    var dur = Number(duration) || 0.32;
+    var o = Object.assign({ dx: 0, dy: 0, scaleFrom: 1.04, scaleTo: 1.0, startAt: 0 }, opts || {});
+    if (!tl || (!gradeEl && !cameraEl) || dur <= 0) return tl;
+
+    if (gradeEl) {
+      if (global.gsap) {
+        global.gsap.set(gradeEl, { opacity: 0 });
+      }
+      if (o.startAt > 0) {
+        tl.set(gradeEl, { opacity: 0 }, 0);
+      }
+      tl.fromTo(
+        gradeEl,
+        { opacity: 0 },
+        { opacity: 1, duration: dur, ease: "power2.inOut", immediateRender: false },
+        o.startAt
+      );
+    }
+
+    if (cameraEl) {
+      var sFrom = Math.max(1.0, Number(o.scaleFrom) || 1.04);
+      var sTo = Math.max(1.0, Number(o.scaleTo) || 1.0);
+      var dx = Number(o.dx) || 0;
+      var dy = Number(o.dy) || 0;
+      if (global.gsap) {
+        global.gsap.set(cameraEl, { scale: sFrom, x: dx, y: dy });
+      }
+      tl.fromTo(
+        cameraEl,
+        { scale: sFrom, x: dx, y: dy },
+        { scale: sTo, x: 0, y: 0, duration: dur * 1.15, ease: "power2.out", immediateRender: false },
+        o.startAt
+      );
+    }
     return tl;
   }
 
@@ -524,5 +675,6 @@
     LIGHT_AURA_BLOOM: LIGHT_AURA_BLOOM,
     MATCH_CUT_IN: MATCH_CUT_IN,
     MANGA_SPLIT_PANELS: MANGA_SPLIT_PANELS,
+    CROSS_DISSOLVE_CAMERA: CROSS_DISSOLVE_CAMERA,
   };
 })(window);

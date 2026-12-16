@@ -679,15 +679,42 @@ def align_script_words(
             if gap_end_idx < n
             else max(prev_end + 0.25 * (gap_end_idx - gap_start_idx), total_duration)
         )
-        span_words = script_words[gap_start_idx:gap_end_idx]
-        spans, src = _distribute_words_weighted(span_words, prev_end, next_start, islands)
-        for offset, (ws, we) in enumerate(spans):
-            aligned[gap_start_idx + offset] = {
-                **script_words[gap_start_idx + offset],
-                "start": ws,
-                "end": we,
-                "alignment_source": src,
-            }
+        if gap_end_idx < n and aligned[gap_end_idx] is not None and (next_start - prev_end) < 0.09:
+            fused_start = max(prev_end, min(next_start, aligned[gap_end_idx]["start"]))
+            fused_end = aligned[gap_end_idx]["end"]
+            span_start = prev_end if prev_end < fused_start else fused_start
+            fused_words = script_words[gap_start_idx : gap_end_idx + 1]
+            span_end = max(fused_end, span_start + 0.08 * len(fused_words))
+            weights = [max(1, count_aksharas(w["word"])) for w in fused_words]
+            total_w = float(sum(weights))
+            cur_t = span_start
+            total_span = max(0.08 * len(fused_words), span_end - span_start)
+            for offset, wt in enumerate(weights):
+                ws = round(cur_t, 3)
+                cur_t += total_span * (wt / total_w)
+                we = round(cur_t, 3)
+                target_idx = gap_start_idx + offset
+                src_label = (
+                    aligned[target_idx]["alignment_source"]
+                    if aligned[target_idx] is not None
+                    else "fused_split"
+                )
+                aligned[target_idx] = {
+                    **script_words[target_idx],
+                    "start": ws,
+                    "end": max(round(ws + 0.02, 3), we),
+                    "alignment_source": src_label,
+                }
+        else:
+            span_words = script_words[gap_start_idx:gap_end_idx]
+            spans, src = _distribute_words_weighted(span_words, prev_end, next_start, islands)
+            for offset, (ws, we) in enumerate(spans):
+                aligned[gap_start_idx + offset] = {
+                    **script_words[gap_start_idx + offset],
+                    "start": ws,
+                    "end": we,
+                    "alignment_source": src,
+                }
 
     result = [item for item in aligned if item is not None]
 
@@ -774,6 +801,18 @@ def align_script_words(
                 w["end"] = round(max(w["start"] + 0.085, cand_end), 3)
 
         w["energy"] = _compute_word_energy(w["start"], w["end"], rms_frames, ref_rms)
+
+    # Strict monotonic non-overlap guarantee: w[k].end <= w[k+1].start
+    for k in range(len(result) - 1):
+        if result[k]["end"] > result[k + 1]["start"]:
+            if result[k + 1]["start"] - result[k]["start"] >= 0.05:
+                result[k]["end"] = round(result[k + 1]["start"], 3)
+            else:
+                mid = round((result[k]["end"] + result[k + 1]["start"]) / 2.0, 3)
+                result[k]["end"] = mid
+                result[k + 1]["start"] = mid
+                if result[k + 1]["end"] <= result[k + 1]["start"]:
+                    result[k + 1]["end"] = round(result[k + 1]["start"] + 0.05, 3)
 
     return result
 
@@ -916,28 +955,37 @@ def group_captions(aligned_words: list[dict], min_words: int = 4, max_words: int
             all_chunks.append((ch, seg_pause if s_idx == 0 else 0.0))
 
     # Step 3: Cross-clause merge so every cue has >= min_words (4+)
+    # Never merge across a pause >= 0.45s or across different section_index boundaries when pause >= 0.30s.
     merged: list[list[dict]] = []
-    for ch, _pause_sec in all_chunks:
+    for ch, pause_sec in all_chunks:
         if len(ch) < min_words and merged:
             prev = merged[-1]
-            if len(prev) + len(ch) <= max_words + 2:
-                prev.extend(ch)
-                continue
-            elif len(prev) > min_words:
-                while len(ch) < min_words and len(prev) > min_words:
-                    ch.insert(0, prev.pop())
+            sec_diff = ch[0]["section_index"] != prev[-1]["section_index"]
+            gap_sec = max(pause_sec, round(ch[0]["start"] - prev[-1]["end"], 3))
+            can_merge = gap_sec < 0.45 and not (sec_diff and gap_sec >= 0.30)
+            if can_merge:
+                if len(prev) + len(ch) <= max_words + 2:
+                    prev.extend(ch)
+                    continue
+                elif len(prev) > min_words:
+                    while len(ch) < min_words and len(prev) > min_words:
+                        ch.insert(0, prev.pop())
         merged.append(ch)
 
     # Forward pass in case the very first chunk has < min_words
     i = 0
     while i < len(merged) - 1:
         if len(merged[i]) < min_words:
-            if len(merged[i]) + len(merged[i + 1]) <= max_words + 2:
-                merged[i].extend(merged[i + 1])
-                merged.pop(i + 1)
-                continue
-            while len(merged[i]) < min_words and len(merged[i + 1]) > min_words:
-                merged[i].append(merged[i + 1].pop(0))
+            gap_sec = round(merged[i + 1][0]["start"] - merged[i][-1]["end"], 3)
+            sec_diff = merged[i + 1][0]["section_index"] != merged[i][-1]["section_index"]
+            can_merge = gap_sec < 0.45 and not (sec_diff and gap_sec >= 0.30)
+            if can_merge:
+                if len(merged[i]) + len(merged[i + 1]) <= max_words + 2:
+                    merged[i].extend(merged[i + 1])
+                    merged.pop(i + 1)
+                    continue
+                while len(merged[i]) < min_words and len(merged[i + 1]) > min_words:
+                    merged[i].append(merged[i + 1].pop(0))
         i += 1
 
     # Step 4: Strip all punctuation from words & cue text, build cue objects
@@ -1126,7 +1174,7 @@ def main() -> int:
         captions_out.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
         print("=== Caption Truth Alignment ===")
         print(f"Transcript Words: {len(t_words)} -> Script Words: {len(script_words)}")
-        print(f"Locked Cues:      {len(cues)} (2-4 words/pop, exact script Devanagari)")
+        print(f"Locked Cues:      {len(cues)} (4-6 words/cue, punctuation-free Devanagari)")
         print(f"Output:           {captions_out}")
 
     return 0

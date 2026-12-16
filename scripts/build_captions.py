@@ -61,7 +61,7 @@ def compute_speech_bands(cues: list[dict]) -> list[tuple[float, float]]:
     return [(round(b[0], 3), round(b[1], 3)) for b in bands]
 
 
-def build_captions_html(episode_dir: Path, mode: str = "reveal") -> Path:
+def build_captions_html(episode_dir: Path, mode: str = "karaoke") -> Path:
     locked_path = episode_dir / "captions_locked.json"
     if not locked_path.exists():
         raise FileNotFoundError(f"captions_locked.json not found in {episode_dir}")
@@ -207,13 +207,16 @@ def build_captions_html(episode_dir: Path, mode: str = "reveal") -> Path:
       // Soft feathered ink scrim fading smoothly with active speech bands
       const scrim = "#cap-scrim";
       const speechBands = {json.dumps(speech_bands)};
-      gsap.set(scrim, {{ opacity: 0 }});
-      tl.set(scrim, {{ opacity: 0 }}, 0);
-      speechBands.forEach(([bStart, bEnd]) => {{
+      const hasOpeningBand = speechBands.length > 0 && speechBands[0][0] <= 0.08;
+      gsap.set(scrim, {{ opacity: hasOpeningBand ? 1 : 0 }});
+      tl.set(scrim, {{ opacity: hasOpeningBand ? 1 : 0 }}, 0);
+      speechBands.forEach(([bStart, bEnd], bIdx) => {{
         const inAt = Math.max(0, bStart - 0.08);
         const outAt = Math.max(inAt + 0.12, bEnd - 0.04);
-        tl.to(scrim, {{ opacity: 1, duration: 0.14, ease: "power2.out", immediateRender: false }}, inAt)
-          .to(scrim, {{ opacity: 0, duration: 0.16, ease: "power2.in", immediateRender: false }}, outAt);
+        if (!(bIdx === 0 && hasOpeningBand)) {{
+          tl.to(scrim, {{ opacity: 1, duration: 0.14, ease: "power2.out", immediateRender: false }}, inAt);
+        }}
+        tl.to(scrim, {{ opacity: 0, duration: 0.16, ease: "power2.in", immediateRender: false }}, outAt);
       }});
 
       const cues = {json.dumps(cue_js_entries, ensure_ascii=False)};
@@ -316,37 +319,57 @@ def build_captions_html(episode_dir: Path, mode: str = "reveal") -> Path:
               );
             }}
           }} else {{
-            gsap.set(w.id, {{ opacity: 0.58, color: "#fffdf5", y: 0, scale: 1, textShadow: BASE_SHADOW }});
-            tl.set(w.id, {{ opacity: 0.58, color: "#fffdf5", y: 0, scale: 1, textShadow: BASE_SHADOW }}, 0);
+            const isFrame0Word = coldOpen && wIdx === 0;
+            if (isFrame0Word) {{
+              gsap.set(w.id, {{ opacity: 1, color: RIM_COLOR, y: 0, scale: 1, textShadow: activeShadow }});
+              tl.set(w.id, {{ opacity: 1, color: RIM_COLOR, y: 0, scale: 1, textShadow: activeShadow }}, 0)
+                .to(
+                  w.id,
+                  {{
+                    opacity: 0.94,
+                    color: "#fffdf5",
+                    y: 0,
+                    scale: 1,
+                    textShadow: BASE_SHADOW,
+                    duration: 0.10,
+                    ease: "power2.inOut",
+                    immediateRender: false
+                  }},
+                  settleAt
+                );
+            }} else {{
+              gsap.set(w.id, {{ opacity: 0.58, color: "#fffdf5", y: 0, scale: 1, textShadow: BASE_SHADOW }});
+              tl.set(w.id, {{ opacity: 0.58, color: "#fffdf5", y: 0, scale: 1, textShadow: BASE_SHADOW }}, 0);
 
-            tl.fromTo(
-              w.id,
-              {{ opacity: 0.58, color: "#fffdf5", y: 0, scale: 1, textShadow: BASE_SHADOW }},
-              {{
-                opacity: 1,
-                color: RIM_COLOR,
-                y: 0,
-                scale: 1,
-                textShadow: activeShadow,
-                duration: popDur,
-                ease: "power2.out",
-                immediateRender: false
-              }},
-              w.start
-            ).to(
-              w.id,
-              {{
-                opacity: 0.94,
-                color: "#fffdf5",
-                y: 0,
-                scale: 1,
-                textShadow: BASE_SHADOW,
-                duration: 0.10,
-                ease: "power2.inOut",
-                immediateRender: false
-              }},
-              settleAt
-            );
+              tl.fromTo(
+                w.id,
+                {{ opacity: 0.58, color: "#fffdf5", y: 0, scale: 1, textShadow: BASE_SHADOW }},
+                {{
+                  opacity: 1,
+                  color: RIM_COLOR,
+                  y: 0,
+                  scale: 1,
+                  textShadow: activeShadow,
+                  duration: popDur,
+                  ease: "power2.out",
+                  immediateRender: false
+                }},
+                w.start
+              ).to(
+                w.id,
+                {{
+                  opacity: 0.94,
+                  color: "#fffdf5",
+                  y: 0,
+                  scale: 1,
+                  textShadow: BASE_SHADOW,
+                  duration: 0.10,
+                  ease: "power2.inOut",
+                  immediateRender: false
+                }},
+                settleAt
+              );
+            }}
           }}
         }});
       }});

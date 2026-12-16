@@ -107,6 +107,24 @@
       ]
     },
     {
+      "id": "studio-satsuei-center-lock-and-glitchfree-transitions",
+      "category": "compositing",
+      "symptom": "Off-center solo CHAR cutouts, 40px whip gaps and hard pop-ins on zoom/match/panel transitions, flat AI cutout separation, plus sync/stamp audit edge cases",
+      "root_cause": "Rule-of-thirds cutout offsets, 1120px whip distance and missing opacity cross-ramps, no shared BG+CHAR lighting wash, and 600ms/fused-word/cold-open edge cases",
+      "prevention_rule": "Center-lock all solo CHAR cutouts, use zero-gap 1080px opacity-ramped TransitionsKit, apply unified applySatsueiComposite + 3-plane parallax, and enforce strict non-overlapping sync and centering checks in self_audit.py",
+      "episode": "ep12",
+      "engine_files": [
+        "scripts/verify_caption_sync.py",
+        "scripts/parse_script.py",
+        "scripts/build_captions.py",
+        "scripts/self_audit.py",
+        "shared/vfx/living-motion-kit.js",
+        "shared/vfx/transitions-kit.js",
+        "shared/templates/director-playbook.md",
+        ".agents/skills/mythic-anime-director/SKILL.md"
+      ]
+    },
+    {
       "id": "transitions-math-and-frame0-captions",
       "category": "transitions",
       "symptom": "INK_SLASH_WIPE angle mismatch, OBJECT_PASS_WIPE left offset, WHIP_OUT backward-seek blur leak, and Frame 0 caption fade-in",

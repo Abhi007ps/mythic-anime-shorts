@@ -513,6 +513,7 @@
     var toFg = opts.fgToBlur != null ? Math.min(1.8, Math.max(0, Number(opts.fgToBlur))) : 0;
 
     var pullAmp = Number(opts.bgScalePull) || 0.018;
+    var animateFg = fromFg > 0 || toFg > 0;
     var state = { bgBlur: fromBg, fgBlur: fromFg };
 
     function syncOptical() {
@@ -522,8 +523,8 @@
         setOpticalFilter(bgEl, state.bgBlur, bgBr);
         bgEl.style.scale = (1 + pullAmp * bgRatio).toFixed(4);
       }
-      if (fgEl) {
-        var fgRatio = maxFg > 0 ? Math.min(1, state.fgBlur / 1.8) : 0;
+      if (fgEl && animateFg) {
+        var fgRatio = Math.min(1, state.fgBlur / 1.8);
         var fgBr = 1 - 0.04 * fgRatio;
         setOpticalFilter(fgEl, state.fgBlur, fgBr);
         fgEl.style.scale = (1 + pullAmp * 0.5 * fgRatio).toFixed(4);
@@ -785,6 +786,202 @@
     return tl;
   }
 
+  /**
+   * 8. applySatsueiComposite(tl, containerEl, duration, opts)
+   * Unified anime studio photography ("satsuei") pass rendered ABOVE both BG and CHAR:
+   * - Palette-tinted ambient light wash (mix-blend-mode: soft-light, opacity 0.14-0.22)
+   * - Gently breathing directional warm/cool key-light gradient
+   * - Soft bottom contact-shadow falloff anchoring cutouts into the scene
+   */
+  function applySatsueiComposite() {
+    var resolved = resolveArgs(arguments, 2);
+    var tl = ensureTimeline(resolved.tl);
+    var containerEl = resolved.rest[0];
+    var duration = Number(resolved.rest[1]) || 3.0;
+    var rawOpts = resolved.rest[2] || {};
+    var opts = Object.assign(
+      {
+        startAt: 0,
+        zIndex: 38,
+        washColor: "rgba(255, 198, 120, 1)",
+        washOpacity: 0.18,
+        keyColor: "rgba(255, 224, 155, 0.24)",
+        fillColor: "rgba(24, 34, 68, 0.22)",
+        keyAngle: 128,
+        shadowOpacity: 0.52,
+        breatheCycles: 2,
+      },
+      rawOpts
+    );
+
+    if (!containerEl || duration <= 0 || typeof document === "undefined") return tl;
+
+    var clampedWash = Math.max(0.14, Math.min(0.22, Number(opts.washOpacity) || 0.18));
+    var overlay = document.createElement("div");
+    overlay.className = "satsuei-composite-pass";
+    overlay.style.cssText =
+      "position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:" +
+      Number(opts.zIndex) +
+      ";";
+
+    var washEl = document.createElement("div");
+    washEl.style.cssText =
+      "position:absolute;inset:0;pointer-events:none;mix-blend-mode:soft-light;" +
+      "background:" + opts.washColor + ";opacity:" + clampedWash.toFixed(3) + ";";
+
+    var keyEl = document.createElement("div");
+    keyEl.style.cssText =
+      "position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;" +
+      "background:linear-gradient(" +
+      Number(opts.keyAngle) +
+      "deg, " +
+      opts.keyColor +
+      " 0%, rgba(255,255,255,0) 52%, " +
+      opts.fillColor +
+      " 100%);opacity:0.78;";
+
+    var shadowEl = document.createElement("div");
+    shadowEl.style.cssText =
+      "position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;" +
+      "background:linear-gradient(to top, rgba(6,5,10," +
+      Number(opts.shadowOpacity).toFixed(2) +
+      ") 0%, rgba(6,5,10,0.16) 18%, rgba(6,5,10,0) 38%);";
+
+    overlay.appendChild(washEl);
+    overlay.appendChild(keyEl);
+    overlay.appendChild(shadowEl);
+    containerEl.appendChild(overlay);
+
+    var cycles = Math.max(1, Math.round(Number(opts.breatheCycles) || 2));
+    var halfCycle = duration / (cycles * 2);
+    if (global.gsap) {
+      global.gsap.set(keyEl, { opacity: 0.74 });
+    }
+    for (var i = 0; i < cycles; i++) {
+      var t0 = opts.startAt + i * 2 * halfCycle;
+      tl.to(keyEl, { opacity: 0.96, duration: halfCycle, ease: "sine.inOut", immediateRender: false }, t0);
+      tl.to(keyEl, { opacity: 0.74, duration: halfCycle, ease: "sine.inOut", immediateRender: false }, t0 + halfCycle);
+    }
+
+    return tl;
+  }
+
+  /**
+   * 9. applyParallaxCamera(tl, layers, duration, opts)
+   * True 3-plane 2.5D depth parallax:
+   * - bgEl moves at 0.35x
+   * - midEl / charEl moves at 1.0x
+   * - optional blurred fgEl occluder moves at 1.8x
+   * Uses smooth power1.inOut / sine.inOut momentum curves with scale >= 1.0.
+   */
+  function applyParallaxCamera() {
+    var resolved = resolveArgs(arguments, 2);
+    var tl = ensureTimeline(resolved.tl);
+    var layers = resolved.rest[0] || {};
+    var duration = Number(resolved.rest[1]) || 3.0;
+    var rawOpts = resolved.rest[2] || {};
+    var opts = Object.assign(
+      {
+        startAt: 0,
+        dx: -24,
+        dy: -10,
+        scaleFrom: 1.03,
+        scaleTo: 1.09,
+        ease: "power1.inOut",
+        bgFactor: 0.35,
+        midFactor: 1.0,
+        fgFactor: 1.8,
+      },
+      rawOpts
+    );
+
+    if (duration <= 0) return tl;
+
+    var bgEl = layers.bgEl || null;
+    var midEl = layers.midEl || layers.charEl || null;
+    var fgEl = layers.fgEl || null;
+    var sFrom = Math.max(1.02, Number(opts.scaleFrom) || 1.03);
+    var sTo = Math.max(1.02, Number(opts.scaleTo) || 1.09);
+    var dx = Number(opts.dx) || 0;
+    var dy = Number(opts.dy) || 0;
+
+    function animatePlane(el, factor, baseScaleOffset) {
+      if (!el) return;
+      var sx = -(dx * factor * 0.5);
+      var sy = -(dy * factor * 0.5);
+      var ex = dx * factor * 0.5;
+      var ey = dy * factor * 0.5;
+      var planeFromScale = Math.max(1.02, sFrom + baseScaleOffset);
+      var planeToScale = Math.max(1.02, sTo + baseScaleOffset);
+
+      if (global.gsap) {
+        global.gsap.set(el, { x: sx, y: sy, scale: planeFromScale });
+      }
+      tl.fromTo(
+        el,
+        { x: sx, y: sy, scale: planeFromScale },
+        { x: ex, y: ey, scale: planeToScale, duration: duration, ease: opts.ease, immediateRender: false },
+        opts.startAt
+      );
+    }
+
+    animatePlane(bgEl, Number(opts.bgFactor) || 0.35, 0.02);
+    animatePlane(midEl, Number(opts.midFactor) || 1.0, 0);
+    animatePlane(fgEl, Number(opts.fgFactor) || 1.8, 0.04);
+
+    return tl;
+  }
+
+  /**
+   * 10. applyAnimeHitStop(tl, cameraEl, at, opts)
+   * Authentic 2-frame (0.066s) anime impact freeze + micro punch-in right before
+   * major climax/action snaps so big hits feel hand-animated.
+   */
+  function applyAnimeHitStop() {
+    var resolved = resolveArgs(arguments, 2);
+    var tl = ensureTimeline(resolved.tl);
+    var cameraEl = resolved.rest[0];
+    var at = Number(resolved.rest[1]) || 0;
+    var rawOpts = resolved.rest[2] || {};
+    var opts = Object.assign(
+      {
+        freezeDuration: 0.066,
+        punchScale: 1.038,
+        baseScale: 1.0,
+        punchY: -4,
+        settleDuration: 0.14,
+      },
+      rawOpts
+    );
+
+    if (!cameraEl) return tl;
+
+    var freezeDur = Math.max(0.033, Number(opts.freezeDuration) || 0.066);
+    var punchScale = Math.max(1.0, Number(opts.punchScale) || 1.038);
+    var baseScale = Math.max(1.0, Number(opts.baseScale) || 1.0);
+    var punchY = Number(opts.punchY) || 0;
+    var settleDur = Math.max(0.06, Number(opts.settleDuration) || 0.14);
+
+    // Snap into impact pose, hold for 2 frames (0.066s), then release smoothly
+    tl.to(
+      cameraEl,
+      { scale: punchScale, y: punchY, duration: 0.024, ease: "power4.out", immediateRender: false },
+      at
+    )
+      .to(
+        cameraEl,
+        { scale: punchScale, y: punchY, duration: freezeDur, ease: "none", immediateRender: false },
+        at + 0.024
+      )
+      .to(
+        cameraEl,
+        { scale: baseScale, y: 0, duration: settleDur, ease: "expo.out", immediateRender: false },
+        at + 0.024 + freezeDur
+      );
+
+    return tl;
+  }
+
   global.LivingMotionKit = {
     mulberry32: mulberry32,
     applyBreathing: applyBreathing,
@@ -795,5 +992,8 @@
     applyLensBlur: applyLensBlur,
     applyMotionBlur: applyMotionBlur,
     applyWeatherParticles: applyWeatherParticles,
+    applySatsueiComposite: applySatsueiComposite,
+    applyParallaxCamera: applyParallaxCamera,
+    applyAnimeHitStop: applyAnimeHitStop,
   };
 })(window);

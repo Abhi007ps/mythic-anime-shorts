@@ -51,18 +51,19 @@ Before building any episode, analyze `script.txt` section by section and assign 
 Copy `shared/vfx/transitions-kit.js` into every episode's `assets/vfx/` and call `TransitionsKit.*` for ALL beat boundaries so seam math and wiper/slash timing stay pixel-locked:
 - **Deterministic & seek-safe:** Pure GSAP + SVG (`paused: true`, finite duration, `immediateRender: false`, no `Math.random()`, no `repeat: -1`).
 - **Two-track overlapping & anti-blank rules:** Alternating scenes on `data-track-index="1"` and `data-track-index="2"` with **`0.25s–0.40s` overlap** (`z-index` ordered). **Every `beat*.html` MUST use `#root { background: transparent; }`**. Never shrink an outgoing beat's `clipPath` to `0%` or fade its `opacity` to `0` while the incoming beat (higher `z-index`) is revealing; keep the outgoing beat full-frame underneath. Never scale root containers below `1.0`.
-- **Root-SFX paired:** Every scene boundary has a unique root-level `<audio>` tag in `index.html` at `data-volume="0.55"`, peak-aligned to the exact swap frame (`npx hyperframes audio <file> --json`).
+- **Root-SFX paired & Editorial J-Cuts:** Every scene boundary has a unique root-level `<audio>` tag in `index.html` at `data-volume="0.55"`, peak-aligned to the exact swap frame (`npx hyperframes audio <file> --json`), using **editorial J-cuts** (starting incoming transition/ambience SFX `0.12s–0.20s` before the visual cut where natural) and maintaining **momentum continuity** across adjacent cuts (avoid reversing camera direction harshly across cuts).
 
 | # | Transition ID | Visual Mechanic | Paired Root SFX (`data-volume="0.55"`) | Best Moods |
 | :--- | :--- | :--- | :--- | :--- |
-| 1 | **`WHIP_TRANSITION`** | Fast directional whip pan (`0.14s` `power4.in` out + `0.14s` `power4.out` in, `1.18` directional stretch) across the `0.30s` overlap. | `whoosh-whip.mp3` | Epic / Battle |
+| 1 | **`WHIP_TRANSITION`** | Fast directional whip pan (`1080px` + `12px` overlap cushion, `expo.in/out`) across the `0.30s` overlap. | `whoosh-whip.mp3` | Epic / Battle |
 | 2 | **`INK_SLASH_WIPE`** | Diagonal/curved cel-ink brush slash (`#09080c` core + `#f5b82e` gold edge, `power4.inOut`) slicing across to reveal the incoming scene at midpoint. | `whoosh-soft.mp3` or `ink-brush.mp3` | Epic / Battle, History / Mystery |
-| 3 | **`ZOOM_THROUGH`** | Outgoing scene accelerates into a foreground doorway, eye, flame, or gap (`scale: 1.0 → 2.4`, `power3.in`) while incoming scene settles from `scale: 0.85 → 1.0` (`power3.out`). | `whoosh-whip.mp3` | Epic / Battle, History / Mystery |
-| 4 | **`MATCH_CUT`** | Aligns a matching geometric anchor (sun/moon, eye, chakra, diya flame, shield, or arch) at identical screen coordinates between outgoing end and incoming start (`0.30s–0.35s` morph/cross-align). | `whoosh-soft.mp3` or `singing-bowl.mp3` | Spiritual / Devotion, Emotional / Drama, History / Mystery |
+| 3 | **`ZOOM_THROUGH`** | Outgoing scene accelerates (`1.0 → 2.15`, `power3.in`) while incoming enters overscaled (`1.26 → 1.0`, `expo.out`) with smooth opacity blend (`0 → 1` over 45% dur) + radial light flare. | `whoosh-whip.mp3` | Epic / Battle, History / Mystery |
+| 4 | **`MATCH_CUT`** | Aligns a matching geometric anchor (`1.14 → 1.0`, `power3.inOut`) with clean opacity cross-blend (`0 → 1` over 40% dur) and optical micro-blur bridge. | `whoosh-soft.mp3` or `singing-bowl.mp3` | Spiritual / Devotion, Emotional / Drama, History / Mystery |
 | 5 | **`OBJECT_PASS_WIPE`** | A foreground element (temple pillar, sword slash, fluttering cape, storm cloud, or chariot wheel) sweeps `0 → 100%` across the frame (`0.30s–0.38s`) to wipe cleanly into the incoming scene behind it. | `whoosh-whip.mp3`, `sword-clash.mp3`, or `stone-slide.mp3` | Epic / Battle, History / Mystery |
 | 6 | **`LIGHT_AURA_BLOOM`** | Expanding golden divine glow, lightning arc, or diya flare blooms from a focal point to fill the frame (`0.18s`), then recedes (`0.20s`) revealing the incoming scene. | `temple-bell.mp3`, `riser-tension.mp3`, or `reverse-cymbal.mp3` | Spiritual / Devotion, Emotional / Drama |
 | 7 | **`MANDALA_IRIS_REVEAL`** | Rotating circular sacred-geometry SVG `clipPath` / mask expanding from center (or contracting inward) over `0.35s–0.40s` with subtle gold ring stroke. | `singing-bowl.mp3` or `whoosh-soft.mp3` | Spiritual / Devotion, History / Mystery |
-| 8 | **`MANGA_SPLIT_PANELS`** | 2–3 angled dynamic comic panels (`clip-path: polygon(...)` with crisp `#000000` / `#ffd24a` borders) snap in sequentially (`0.08s–0.12s` stagger over `0.30s–0.40s`) to build the next scene. | `impact-deep.mp3` or `parchment-flip.mp3` | Epic / Battle, History / Mystery, Emotional / Drama |
+| 8 | **`MANGA_SPLIT_PANELS`** | 2–3 angled dynamic comic panels snap in sequentially (`back.out(1.2)`) while the scene backdrop (`gradeEl`) fades in smoothly over `0.16s`. | `impact-deep.mp3` or `parchment-flip.mp3` | Epic / Battle, History / Mystery, Emotional / Drama |
+| 9 | **`CROSS_DISSOLVE_CAMERA`** | Film-editor momentum dissolve: smooth `0.32s` `power2.inOut` opacity ramp paired with matching directional camera carry-through. | `whoosh-soft.mp3` or `singing-bowl.mp3` | Emotional / Drama, Spiritual / Devotion, Dialogue |
 
 ---
 
@@ -71,15 +72,16 @@ Copy `shared/vfx/transitions-kit.js` into every episode's `assets/vfx/` and call
 Cycle across these 6 distinct shot framings so the Short feels like a directed anime film rather than a slideshow of centered portraits:
 
 1. **`Extreme Close-Up` (ECU):** Tight crop on eyes, clenched fist, mudra/hands, trembling diya, or key prop (`scale` / detail focus, strong rim light).
-2. **`Medium Character` (MCU/MS):** Waist-up or chest-up character off-center (rule of thirds: left or right third, leaving breathing room for environment or props).
+2. **`Medium Character` (MCU/MS):** Waist-up or chest-up character. If using a **solo `CHAR` cutout**, it MUST be center-locked horizontally (`left: 50%; transform: translateX(-50%)` or `left: 0; right: 0; margin: 0 auto;`); reserve off-center rule-of-thirds placement strictly for **integrated full-bleed `BG` illustrations** or **dual-character scenes**.
 3. **`Low-Angle Hero` (LA):** Camera looking up (`y` offset lower, towering silhouette/hero against dramatic sky, temple, or storm clouds).
 4. **`High-Angle Wide / Map` (HA):** Elevated wide vista, battlefield overview, temple courtyard, or **animated historical map / scroll** with route/marker reveals.
 5. **`Backlit Silhouette` (SIL):** Strong rim-lit dark silhouette against glowing sun, fire, lightning, or divine aura — high contrast, minimal interior detail.
 6. **`Multi-Panel Comic Layout` (PANEL):** 2–3 angled or stacked manga/anime panels on one canvas showing simultaneous reactions, cause-and-effect, or rapid sequence.
 
-### Cutout Framing, Grounding & Repetition Cap
-- **Strict Full-Body Rule:** **BAN** full-body standing or kneeling `CHAR` cutouts pasted over complex ground, rooftop, altar, or battlefield `BG` images. Any beat showing a full-body character interacting with ground or architecture MUST be generated as **ONE integrated 9:16 `BG` frame** in Nano Banana 3 (animated with camera push/tilt, dust, embers, rack focus, and lighting overlays). Restrict `CHAR` cutouts strictly to **waist-up, chest-up, or close-up portraits** anchored cleanly to the bottom or side frame edge.
-- **Mandatory Cutout Grounding & Blend Pass:** Whenever a `CHAR` cutout is placed over a `BG`, always wrap it with (1) a soft bottom atmospheric mist/vignette gradient anchoring the lower edge into the scene, (2) a subtle scene-matched rim/lighting color tint (`mix-blend-mode` / subtle CSS filter or directional glow) matching the background's lighting temperature, and (3) full steady-state opacity (`1.0` when held).
+### Cutout Center Lock, Satsuei Grounding & Repetition Cap
+- **Strict Full-Body Rule:** **BAN** full-body standing or kneeling `CHAR` cutouts pasted over complex ground, rooftop, altar, or battlefield `BG` images. Any beat showing a full-body character interacting with ground or architecture MUST be generated as **ONE integrated 9:16 `BG` frame** in Nano Banana 3 (animated with camera push/tilt, dust, embers, rack focus, and lighting overlays). Restrict `CHAR` cutouts strictly to **waist-up, chest-up, or close-up portraits** anchored cleanly to the bottom edge.
+- **Solo Character Center Lock (MANDATORY):** Every solo `CHAR` cutout (waist-up, chest-up, or close-up) MUST be horizontally centered on the `1080×1920` canvas (`left: 50%; transform: translateX(-50%)` or `left: 0; right: 0; margin: 0 auto;` with `object-position: 50% 100%`). **Ban** off-center `Rule-of-Thirds Left / Right` placement for solo `CHAR` cutouts (reserve off-center framing strictly for integrated full-bleed `BG` illustrations or dual-character scenes).
+- **Mandatory Satsuei Composite & Grounding Pass (`applySatsueiComposite`):** On every `CHAR+BG` beat, ALWAYS call `LivingMotionKit.applySatsueiComposite(tl, containerEl, duration, opts)` to render a unified studio photography pass **ABOVE** both `BG` and `CHAR` together (palette-tinted `soft-light` ambient wash, gently breathing directional key-light gradient, and soft bottom contact-shadow falloff), paired with full steady-state cutout opacity (`1.0` when held).
 - **Max 2 Uses Rule:** No identical `CHAR` cutout asset may be used more than **2 times** in a single Short (excluding exact Frame 0 ↔ Final Frame loop bookends).
 - **Recurring Character Variation:** If a narrator or anchor character returns `3+` times (e.g., 3 lessons), either generate at least **2 distinct angles/expressions** in `image_prompts.md` OR vary framing dramatically (e.g., tight eye-level macro vs. shadowed side crop) — never repeat the same centered medium cutout.
 
@@ -87,18 +89,20 @@ Cycle across these 6 distinct shot framings so the Short feels like a directed a
 
 ## 4. Layout & Camera Move Variety Reference
 
-To satisfy the **No-Repeat Rule**, vary both **Layout** and **Camera Move** alongside Framing and Transition on every consecutive beat:
+To satisfy the **No-Repeat Rule**, vary both **Layout** and **Camera Move** alongside Framing and Transition on every consecutive beat (maintaining **momentum continuity** across adjacent cuts so camera direction never reverses harshly):
 
-- **Layout Types:** `Rule-of-Thirds Left`, `Rule-of-Thirds Right`, `Centered Monumental`, `Diagonal Split`, `Multi-Panel Grid`, `Foreground Frame-Within-Frame`, `Full-Bleed Map/Scroll`.
+- **Layout Types:** `Centered Monumental` (required for solo `CHAR` cutouts), `Rule-of-Thirds Left` (integrated `BG` / dual-char only), `Rule-of-Thirds Right` (integrated `BG` / dual-char only), `Diagonal Split`, `Multi-Panel Grid`, `Foreground Frame-Within-Frame`, `Full-Bleed Map/Scroll`.
 - **Camera Moves:** `Push-In`, `Pull-Back`, `Pan Left`, `Pan Right`, `Tilt Up (Crane)`, `Tilt Down`, `Diagonal Drift`, `Panel Snap`.
 
 ---
 
-## 5. Living Secondary Motion Rules (`shared/vfx/living-motion-kit.js`)
+## 5. Living Secondary Motion & Satsuei Rules (`shared/vfx/living-motion-kit.js`)
 
 All living secondary motion MUST be deterministic and seek-safe (finite durations derived from scene length, Mulberry32 PRNG — **never** `Math.random()` or `repeat: -1`).
 
-- **Mandatory Living Layers Rule:** Every character shot MUST include `applyBreathing(el, duration, mood)` (parenting any held or lifted prop inside the same wrapper when needed so zero-gap prop contact never breaks), and every beat MUST include at least one living environment layer (`applyDynamicLight`, `applyClothFlameRipple`, `applyRackFocus`, or depth-sandwiched weather VFX).
+- **Mandatory Satsuei & Living Layers Rule:** Every `CHAR+BG` beat MUST include `applySatsueiComposite(tl, containerEl, duration, opts)`. Every character shot MUST include `applyBreathing(el, duration, mood)` (parenting any held or lifted prop inside the same wrapper when needed so zero-gap prop contact never breaks), and every beat MUST include at least one living environment layer (`applyDynamicLight`, `applyClothFlameRipple`, `applyRackFocus`, or depth-sandwiched weather VFX).
+- **3-Plane 2.5D Parallax (`applyParallaxCamera(tl, { bgEl, midEl, fgEl }, duration, opts)`):** Use across `BG` (`0.35x`) + centered `CHAR` (`1.0x`) + optional blurred foreground atmospheric/silhouette plane (`1.8x`) whenever depth is needed.
+- **Anime Hit-Stop (`applyAnimeHitStop(tl, cameraEl, at, opts)`):** Use an authentic 2-frame (`0.066s`) impact freeze + micro punch-in right before major climax/action snaps.
 - **Strict Ripple & Timeline Scope:** `applyClothFlameRipple(tl, el, duration, intensity, opts)` takes numeric `intensity` (`0..1`) as its 4th positional argument and MUST only be applied to capes, flags, flames, water, clouds, mist, foliage, or aura layers — **never** to character faces. Likewise, `applyWeatherParticles(tl, container, duration, type, opts)` takes string `type` (`"embers" | "ash" | "rain"`) as its 4th positional argument; prefer root-level `vfx-embers.html` / `vfx-rain.html` overlays over per-beat `applyWeatherParticles` on scenes with `clipPath` transitions so negative `startAt - offset` tweens never shift GSAP timeline seeks.
 - **Close-Up Polish Rule:** Use `applyEyeGlowOrBlink` (`mode="flare"` or `mode="blink"`) on at least **2 close-up / extreme-close-up beats** per 40–60s Short (never on distant/wide figures where alignment could drift).
 - **Rack Focus (`applyRackFocus(tl, bgEl, fgEl, startTime, duration, opts)`):** Use during dramatic camera pushes to smoothly pull CSS `blur()` (`0px ↔ 3.5px`) between background and foreground layers (deterministic GSAP only, zero `Math.random()`).
