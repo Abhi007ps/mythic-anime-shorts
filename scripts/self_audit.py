@@ -1146,6 +1146,22 @@ def check_vfx_api_integrity(episode_dir: Path, issues: list[dict]) -> dict:
                         "Nest wrappers: apply applyParallaxCamera to outer #char-plane and applyBreathing to inner #char-breath.",
                     )
 
+        # 6. Flag CSS rule blocks combining clip-path with border/box-shadow (clip-path clips away panel outlines)
+        for css_m in re.finditer(r"\{([^{}]+)\}", text):
+            block = css_m.group(1)
+            if re.search(r"\bclip-path\s*:", block, re.IGNORECASE) and re.search(r"\b(?:border|box-shadow)\s*:", block, re.IGNORECASE):
+                line_no = text[: css_m.start()].count("\n") + 1
+                add_issue(
+                    issues,
+                    "vfx_api_integrity",
+                    "error",
+                    html_file,
+                    episode_dir,
+                    line_no,
+                    "CSS rule combines clip-path with border/box-shadow, which clips off panel outlines.",
+                    "Clip an inner .panel-inner wrapper and overlay an unclipped <svg class='panel-frame-svg'> sibling.",
+                )
+
     has_err = any(x["check"] == "vfx_api_integrity" and x["severity"] == "error" for x in issues)
     return {"passed": not has_err, "files_scanned": len(files)}
 

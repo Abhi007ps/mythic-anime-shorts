@@ -10,7 +10,11 @@
       "opening_hook_type": "action-snap",
       "climax_hero_prop": "Glowing Golden Gada",
       "bgm": "shared/bgm/bgm-heroic.mp3",
-      "top_transitions": ["WHIP_TRANSITION", "INK_SLASH_WIPE", "ZOOM_THROUGH"]
+      "top_transitions": [
+        "WHIP_TRANSITION",
+        "INK_SLASH_WIPE",
+        "ZOOM_THROUGH"
+      ]
     },
     {
       "episode": "ep06",
@@ -21,7 +25,11 @@
       "opening_hook_type": "mystery-reveal",
       "climax_hero_prop": "Halayudha Golden Plough",
       "bgm": "shared/bgm/bgm-mystery.mp3",
-      "top_transitions": ["OBJECT_PASS_WIPE", "INK_SLASH_WIPE", "MATCH_CUT"]
+      "top_transitions": [
+        "OBJECT_PASS_WIPE",
+        "INK_SLASH_WIPE",
+        "MATCH_CUT"
+      ]
     },
     {
       "episode": "ep07",
@@ -32,7 +40,11 @@
       "opening_hook_type": "debate-challenge",
       "climax_hero_prop": "Luminous Vedic Scroll",
       "bgm": "shared/bgm/bgm-mystical.mp3",
-      "top_transitions": ["LIGHT_AURA_BLOOM", "MANDALA_IRIS_REVEAL", "MANGA_SPLIT_PANELS"]
+      "top_transitions": [
+        "LIGHT_AURA_BLOOM",
+        "MANDALA_IRIS_REVEAL",
+        "MANGA_SPLIT_PANELS"
+      ]
     },
     {
       "episode": "Eklavya",
@@ -43,7 +55,11 @@
       "opening_hook_type": "bow-hand-macro",
       "climax_hero_prop": "Glowing Ember Bowstring & Alliance Map Vector",
       "bgm": "shared/bgm/bgm-rebellion.mp3",
-      "top_transitions": ["INK_SLASH_WIPE", "OBJECT_PASS_WIPE", "WHIP_TRANSITION"]
+      "top_transitions": [
+        "INK_SLASH_WIPE",
+        "OBJECT_PASS_WIPE",
+        "WHIP_TRANSITION"
+      ]
     },
     {
       "episode": "Ravana Teachings",
@@ -54,7 +70,11 @@
       "opening_hook_type": "battlefield-wounded-tableau",
       "climax_hero_prop": "Three Glowing Cel-Ink Wisdom Seals",
       "bgm": "shared/bgm/bgm-emotional.mp3",
-      "top_transitions": ["LIGHT_AURA_BLOOM", "MANGA_SPLIT_PANELS", "INK_SLASH_WIPE"]
+      "top_transitions": [
+        "LIGHT_AURA_BLOOM",
+        "MANGA_SPLIT_PANELS",
+        "INK_SLASH_WIPE"
+      ]
     },
     {
       "episode": "ep08",
@@ -65,7 +85,11 @@
       "opening_hook_type": "aerial-blackout-pulse",
       "climax_hero_prop": "Brahma-Padartha Lotus-Chakra & Sea-Chart Vector",
       "bgm": "shared/bgm/bgm-mystery.mp3",
-      "top_transitions": ["MANDALA_IRIS_REVEAL", "ZOOM_THROUGH", "LIGHT_AURA_BLOOM"]
+      "top_transitions": [
+        "MANDALA_IRIS_REVEAL",
+        "ZOOM_THROUGH",
+        "LIGHT_AURA_BLOOM"
+      ]
     },
     {
       "episode": "ep11",
@@ -76,7 +100,11 @@
       "opening_hook_type": "cosmic-dive-orbit",
       "climax_hero_prop": "Concentric Golden-Cyan Kalachakra Dial",
       "bgm": "shared/bgm/bgm-mystical.mp3",
-      "top_transitions": ["ZOOM_THROUGH", "INK_SLASH_WIPE", "MANDALA_IRIS_REVEAL"]
+      "top_transitions": [
+        "ZOOM_THROUGH",
+        "INK_SLASH_WIPE",
+        "MANDALA_IRIS_REVEAL"
+      ]
     },
     {
       "episode": "ep12",
@@ -87,7 +115,11 @@
       "opening_hook_type": "lotus-portal-shatter-zoom",
       "climax_hero_prop": "Radiant Halayudha Golden Plough & Emerald Aura Arc",
       "bgm": "shared/bgm/bgm-om-chant.mp3",
-      "top_transitions": ["ZOOM_THROUGH", "INK_SLASH_WIPE", "OBJECT_PASS_WIPE"]
+      "top_transitions": [
+        "ZOOM_THROUGH",
+        "INK_SLASH_WIPE",
+        "OBJECT_PASS_WIPE"
+      ]
     },
     {
       "episode": "ep13",
@@ -98,7 +130,26 @@
       "opening_hook_type": "cave-torchlight-dive",
       "climax_hero_prop": "Luminous Amrit Droplet & 108-Petal Brahmakamal Ripple Ring",
       "bgm": "shared/bgm/bgm-mystery.mp3",
-      "top_transitions": ["ZOOM_THROUGH", "INK_SLASH_WIPE", "LIGHT_AURA_BLOOM"]
+      "top_transitions": [
+        "ZOOM_THROUGH",
+        "INK_SLASH_WIPE",
+        "LIGHT_AURA_BLOOM"
+      ]
+    },
+    {
+      "episode": "ep13-rath",
+      "title": "अर्जुन का जलता रथ",
+      "palette": "KURUKSHETRA_CRIMSON",
+      "signature_motif": "Dhwaja-Vayu Seal & Ash-Ember Chariot Aura",
+      "opening_framing": "Extreme Close-Up",
+      "opening_hook_type": "chariot-ignition-shatter",
+      "climax_hero_prop": "Radiant Golden Hanuman-Dhwaja Banner & Twin Divine Aura Rings",
+      "bgm": "shared/bgm/bgm-heroic.mp3",
+      "top_transitions": [
+        "WHIP_IN",
+        "INK_SLASH_WIPE",
+        "MANDALA_IRIS_REVEAL"
+      ]
     }
   ]
 }

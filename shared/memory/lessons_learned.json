@@ -120,6 +120,18 @@
       ]
     },
     {
+      "id": "manga-panel-clippath-border-clip",
+      "category": "compositing",
+      "symptom": "Chamfered manga panel borders and box-shadows disappear when CSS clip-path: polygon(...) is applied to the same element.",
+      "root_cause": "CSS clip-path clips away border and box-shadow on the clipped element.",
+      "prevention_rule": "Clip an inner .panel-inner wrapper and overlay an unclipped <svg class='panel-frame-svg'> sibling for double-bevel ink+gold outlines and corner notches; enforce in self_audit.py and SKILL.md.",
+      "episode": "ep13",
+      "engine_files": [
+        "scripts/self_audit.py",
+        ".agents/skills/mythic-anime-director/SKILL.md"
+      ]
+    },
+    {
       "id": "rack-focus-options-seek-pop",
       "category": "vfx-api",
       "symptom": "applyRackFocus ignores explicit bgFromBlur/bgToBlur options and pops on initial frame seek because blur was initialized via onComplete.",
