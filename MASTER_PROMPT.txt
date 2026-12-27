@@ -1,0 +1,45 @@
+================================================================================
+V4 KINETIC MANGA ENGINE — MANDATORY DIRECTION & RENDERING RULES
+================================================================================
+
+1. FRAME-0 ACTION PRE-ROLL (ZERO STATIC OPENS)
+   - Never open a Short on black, a fade-in, or a still frame.
+   - At t = 0.00s, Beat 1 MUST already be mid-motion (an `eye-strip` slam,
+     diagonal panel wipe, or speedline burst) with a high-contrast visual hook
+     readable on mute.
+
+2. 1.2s-2.0s VISUAL RESET BUDGET (1 PAINTING -> 2-3 CAMERA CUTS)
+   - Do NOT hold a single static cutout drift for 3-5 seconds.
+   - Break every narrative beat into 2-3 timed cuts using `MangaKit.applyShotChain`
+     on the same high-res Nano Banana 3 artwork:
+       Cut A (0.0-1.0s): Tight `eye-strip` or detail crop at 1.35x-1.6x zoom.
+       Cut B (1.0-2.4s): `diagonal-wipe` or `low-angle` reveal with rack-focus snap.
+       Cut C (2.4s+):    `full-reveal` tableau with depth-sandwiched power word.
+
+3. MANDATORY 5-LAYER Z-STACK (POSTER DEPTH)
+   Every beat composition MUST layer elements in this exact order:
+     z-index 10 : Background plate (with rack-focus blur support)
+     z-index 20 : Giant depth-sandwiched power word (`MangaKit.mountDepthWord`)
+                  - 1-2 bold Devanagari/number words placed BEHIND the character
+     z-index 30 : Centered Character Cutout (clean defringed PNG)
+     z-index 40 : 2D Canvas VFX (`MangaKit.renderCanvasVfx` - speedlines, halftone, embers)
+     z-index 50 : 3-state Spoken-Flow Devanagari Karaoke Captions (bottom safe zone)
+
+4. AUDIO-REACTIVE MOTION & IMPACT FRAME CAP
+   - Always run `python3 scripts/audio_envelope.py <cleaned_audio.wav>` before building HTML.
+   - Drive camera micro-shake and speedline surge from `rms_curve.json` via
+     `MangaKit.sampleRms`.
+   - Trigger 2-frame monochrome impact flashes (`MangaKit.applyImpactFlash`) ONLY on
+     major reveals or narrative twists (maximum 1 impact flash per 1.5s).
+
+5. DETERMINISM & ZERO-WEBGL COMPLIANCE
+   - Never use WebGL, Three.js, PixiJS, `Math.random()`, or `Date.now()` inside beats.
+   - Every frame must compute strictly from HyperFrames' timeline `timeSec` at 30fps
+     so CPU laptops and GitHub Codespaces render identically without GPU fallback errors.
+
+6. PRE-RENDER VERIFICATION GATE (HYPERFRAMES CLI)
+   Before final export, run and pass all four checks:
+     1) `npx hyperframes lint`
+     2) `npx hyperframes check --json` (zero lint/contrast/sweep_static errors)
+     3) `npx hyperframes snapshot` (inspect mid-cut PNGs for clipping/overflow)
+     4) Draft render (`--quality draft`) before final (`--quality high`) + `-14 LUFS` master.
