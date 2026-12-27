@@ -150,6 +150,47 @@
         "INK_SLASH_WIPE",
         "MANDALA_IRIS_REVEAL"
       ]
+    },
+    {
+      "episode": "ep13-banasura",
+      "title": "जब महादेव और श्रीकृष्ण टकराए — बाणासुर की कथा",
+      "palette": "MONSOON_GOLD",
+      "signature_motif": "Twin-Aura Meridian (Cyan-vs-Gold Split Equilibrium)",
+      "opening_framing": "Backlit Silhouette",
+      "opening_hook_type": "dual-aura-silhouette-clash",
+      "climax_hero_prop": "Spinning Golden Sudarshan Chakra & Sweeping Severing Light-Arc Vector",
+      "bgm": "shared/bgm/bgm-rebellion.mp3",
+      "top_transitions": [
+        "WHIP_IN",
+        "CROSS_DISSOLVE_CAMERA",
+        "MANDALA_IRIS_REVEAL",
+        "INK_SLASH_WIPE",
+        "OBJECT_PASS_WIPE",
+        "ZOOM_THROUGH_IN",
+        "LIGHT_AURA_BLOOM",
+        "MATCH_CUT_IN"
+      ]
+    },
+    {
+      "episode": "ep13-maryada",
+      "title": "रावण ने सीता को मर्यादा से नहीं छोड़ा — नलकूबर का श्राप",
+      "palette": "KURUKSHETRA_CRIMSON",
+      "signature_motif": "Sapta-Bheda Crown Crack (Seven-Fissure Curse Seal)",
+      "opening_framing": "Extreme Close-Up",
+      "opening_hook_type": "crown-fire-ecu-stare",
+      "climax_hero_prop": "Seven-Cracked Dark Stone Crown & Blazing Sapta-Fissure SVG Vectors",
+      "bgm": "shared/bgm/bgm-mystery.mp3",
+      "top_transitions": [
+        "WHIP_IN",
+        "CROSS_DISSOLVE_CAMERA",
+        "INK_SLASH_WIPE",
+        "ZOOM_THROUGH_IN",
+        "MANDALA_IRIS_REVEAL",
+        "OBJECT_PASS_WIPE",
+        "LIGHT_AURA_BLOOM",
+        "MANGA_SPLIT_PANELS",
+        "MATCH_CUT_IN"
+      ]
     }
   ]
 }

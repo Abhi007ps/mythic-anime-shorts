@@ -314,7 +314,11 @@ def check_text_collision_and_overflow(episode_dir: Path, issues: list[dict]) -> 
     dev_files = 0
     for html_file in sorted(comp_dir.glob("*.html")):
         text = html_file.read_text(encoding="utf-8")
-        if not DEVANAGARI_RE.search(text):
+        # Ignore Devanagari inside HTML/JS comments, <script>, and <style> blocks
+        visible_text = re.sub(r"<!--.*?-->", "", text, flags=re.DOTALL)
+        visible_text = re.sub(r"<script\b[^>]*>.*?</script>", "", visible_text, flags=re.DOTALL | re.IGNORECASE)
+        visible_text = re.sub(r"<style\b[^>]*>.*?</style>", "", visible_text, flags=re.DOTALL | re.IGNORECASE)
+        if not DEVANAGARI_RE.search(visible_text):
             continue
         dev_files += 1
         is_captions = html_file.name == "captions.html"

@@ -144,6 +144,17 @@
       ]
     },
     {
+      "id": "self-audit-ignore-comment-devanagari",
+      "category": "audit",
+      "symptom": "Devanagari words inside a JS comment in beat09.html triggered false-positive text_collision_and_overflow matra errors.",
+      "root_cause": "check_text_collision_and_overflow ran DEVANAGARI_RE against raw HTML source instead of stripping comments, script, and style blocks.",
+      "prevention_rule": "Strip HTML comments, script, and style blocks before matching DEVANAGARI_RE in scripts/self_audit.py.",
+      "episode": "ep13-maryada",
+      "engine_files": [
+        "scripts/self_audit.py"
+      ]
+    },
+    {
       "id": "speedlines-container-wipe-blank",
       "category": "vfx-api",
       "symptom": "Calling VFXKit.SPEEDLINES(tl, camera, ...) turns the entire beat black except for a 0.04s flash.",
